@@ -1,0 +1,1148 @@
+[
+  {
+    "model": "admin_dashboard.category",
+    "pk": 10,
+    "fields": {
+      "name": "T-shirt",
+      "slug": "t-shirt",
+      "description": "Available",
+      "image": "media/categories/6082487257186111681_ut3iaw",
+      "is_active": true,
+      "created_at": "2026-08-21T17:42:40.920Z",
+      "updated_at": "2026-08-21T17:42:40.920Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.category",
+    "pk": 11,
+    "fields": {
+      "name": "punjabu",
+      "slug": "punjabu",
+      "description": "ksdfl sjfjsjl sdjkfh",
+      "image": "media/categories/ChatGPT_Image_Apr_26_2026_04_01_23_PM_jxedky",
+      "is_active": true,
+      "created_at": "2026-09-04T00:31:39.847Z",
+      "updated_at": "2026-09-04T00:31:39.943Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.category",
+    "pk": 12,
+    "fields": {
+      "name": "Ator",
+      "slug": "ator",
+      "description": "lk sldfkj dshf",
+      "image": "media/categories/ChatGPT_Image_Apr_26_2026_04_11_46_PM_vchqvu",
+      "is_active": true,
+      "created_at": "2026-09-04T00:33:11.700Z",
+      "updated_at": "2026-09-04T00:33:11.700Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.category",
+    "pk": 13,
+    "fields": {
+      "name": "lksfjd",
+      "slug": "lksfjd",
+      "description": "jhdfskj dkjsfh",
+      "image": "media/categories/Copilot_20260508_154034_pdghv3",
+      "is_active": true,
+      "created_at": "2026-09-04T00:33:41.905Z",
+      "updated_at": "2026-09-04T00:33:41.905Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.category",
+    "pk": 14,
+    "fields": {
+      "name": ";sldkf; fdjk",
+      "slug": "sldkf-fdjk",
+      "description": "dfjslkj fjds",
+      "image": "media/categories/Copilot_20260508_145957_p47smo",
+      "is_active": true,
+      "created_at": "2026-09-04T00:34:19.486Z",
+      "updated_at": "2026-09-04T00:34:19.486Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.category",
+    "pk": 15,
+    "fields": {
+      "name": "ksdfkj dsfkj",
+      "slug": "ksdfkj-dsfkj",
+      "description": "jkdsfkl",
+      "image": "media/categories/Copilot_20260508_153240_su7wko",
+      "is_active": true,
+      "created_at": "2026-09-04T00:34:49.489Z",
+      "updated_at": "2026-09-04T00:34:49.489Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.category",
+    "pk": 16,
+    "fields": {
+      "name": "kdfkj djfkl",
+      "slug": "kdfkj-djfkl",
+      "description": "jkdsf jkdf",
+      "image": "media/categories/Copilot_20260508_152556_eequav",
+      "is_active": true,
+      "created_at": "2026-09-04T00:36:01.169Z",
+      "updated_at": "2026-09-04T00:36:01.169Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.category",
+    "pk": 17,
+    "fields": {
+      "name": "pant",
+      "slug": "pant",
+      "description": "jjkfd fdjk",
+      "image": "media/categories/Copilot_20260508_145957_lkbeft",
+      "is_active": false,
+      "created_at": "2026-09-04T02:37:16.220Z",
+      "updated_at": "2026-09-04T02:37:16.224Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.category",
+    "pk": 18,
+    "fields": {
+      "name": "bottle",
+      "slug": "bottle",
+      "description": "premium bottle",
+      "image": "media/categories/ai-generated_ff4ref",
+      "is_active": true,
+      "created_at": "2026-09-30T13:05:49.870Z",
+      "updated_at": "2026-09-30T13:05:49.870Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsmodel",
+    "pk": 13,
+    "fields": {
+      "category": 10,
+      "name": "Drop",
+      "product_code": "SAFALOOM-KK-26-UB7CXJ0",
+      "slug": "drop-shoulder-SAFALOOM-kk-26-ub7cxj0",
+      "description": "exclusive design",
+      "price": "60.00",
+      "discount_price": null,
+      "stock": 8,
+      "image": "media/products/Copilot_20260508_154201_yu8zfl",
+      "is_available": true,
+      "is_featured": true,
+      "created_at": "2026-08-21T17:44:47.771Z",
+      "updated_at": "2026-10-09T14:02:13.252Z",
+      "status": "Stock"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsmodel",
+    "pk": 14,
+    "fields": {
+      "category": 10,
+      "name": "Polo t-shirt",
+      "product_code": "SAFALOOM-KK-26-O81QNOE",
+      "slug": "polo-t-shirt-SAFALOOM-kk-26-o81qnoe",
+      "description": "Luxury vibe",
+      "price": "456.00",
+      "discount_price": null,
+      "stock": 0,
+      "image": "media/products/Copilot_20260508_153029_z88d7q",
+      "is_available": true,
+      "is_featured": false,
+      "created_at": "2026-08-21T17:45:52.606Z",
+      "updated_at": "2026-09-18T02:42:49.462Z",
+      "status": "Out of stock"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsmodel",
+    "pk": 16,
+    "fields": {
+      "category": 10,
+      "name": "blue t-shirt",
+      "product_code": "SAFALOOM-KK-26-3383NNU",
+      "slug": "blue-t-shirt-SAFALOOM-kk-26-3383nnu",
+      "description": "slkjf sdflkj",
+      "price": "654.00",
+      "discount_price": "600.00",
+      "stock": 20,
+      "image": "media/products/Copilot_20260426_162126_naauk7",
+      "is_available": true,
+      "is_featured": false,
+      "created_at": "2026-08-21T17:48:04.992Z",
+      "updated_at": "2026-09-30T13:32:47.812Z",
+      "status": "Stock"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsmodel",
+    "pk": 17,
+    "fields": {
+      "category": 10,
+      "name": "jksdlfj s",
+      "product_code": "SAFALOOM-KK-26-T0P0NM8",
+      "slug": "jksdlfj-s-SAFALOOM-kk-26-t0p0nm8",
+      "description": "kljsdf",
+      "price": "529.00",
+      "discount_price": "450.00",
+      "stock": 18,
+      "image": "media/products/Copilot_20260508_145957_inxcaz",
+      "is_available": true,
+      "is_featured": false,
+      "created_at": "2026-08-21T17:48:49.483Z",
+      "updated_at": "2026-10-10T08:27:59.529Z",
+      "status": "Stock"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsmodel",
+    "pk": 18,
+    "fields": {
+      "category": 10,
+      "name": "skdjf",
+      "product_code": "SAFALOOM-KK-26-85WCAJO",
+      "slug": "skdjf-SAFALOOM-kk-26-85wcajo",
+      "description": "jlskdfj",
+      "price": "956.00",
+      "discount_price": null,
+      "stock": 0,
+      "image": "media/products/Copilot_20260508_151933_lvmm9c",
+      "is_available": true,
+      "is_featured": false,
+      "created_at": "2026-08-21T17:49:27.832Z",
+      "updated_at": "2026-10-06T02:05:50.714Z",
+      "status": "Stock"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsmodel",
+    "pk": 19,
+    "fields": {
+      "category": 10,
+      "name": "skdjf",
+      "product_code": "SAFALOOM-KK-26-WOMTOHG",
+      "slug": "skdjf-SAFALOOM-kk-26-womtohg",
+      "description": "jlskdfj",
+      "price": "956.00",
+      "discount_price": null,
+      "stock": 0,
+      "image": "media/products/Copilot_20260508_151933_wmjz6d",
+      "is_available": true,
+      "is_featured": true,
+      "created_at": "2026-08-21T17:49:32.364Z",
+      "updated_at": "2026-09-18T02:44:07.011Z",
+      "status": "Out of stock"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsmodel",
+    "pk": 21,
+    "fields": {
+      "category": 10,
+      "name": "kkljc",
+      "product_code": "SAFALOOM-KK-26-E9ESOGI",
+      "slug": "kkljc-SAFALOOM-kk-26-e9esogi",
+      "description": "lmljoc clkvj",
+      "price": "456.00",
+      "discount_price": "380.00",
+      "stock": 0,
+      "image": "media/products/ChatGPT_Image_Apr_26_2026_04_11_46_PM_xgev8m",
+      "is_available": true,
+      "is_featured": false,
+      "created_at": "2026-08-21T17:51:15.887Z",
+      "updated_at": "2026-09-18T02:42:10.614Z",
+      "status": "Out of stock"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsmodel",
+    "pk": 22,
+    "fields": {
+      "category": 10,
+      "name": "klgd ertlk",
+      "product_code": "SAFALOOM-KK-26-237JMNJ",
+      "slug": "klgd-ertlk-SAFALOOM-kk-26-237jmnj",
+      "description": "kljert",
+      "price": "561.00",
+      "discount_price": null,
+      "stock": 0,
+      "image": "media/products/Copilot_20260508_074356_msy42y",
+      "is_available": true,
+      "is_featured": false,
+      "created_at": "2026-08-22T01:19:52.375Z",
+      "updated_at": "2026-10-06T02:07:21.744Z",
+      "status": "Out of stock"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsmodel",
+    "pk": 23,
+    "fields": {
+      "category": 10,
+      "name": "jhkh",
+      "product_code": "SAFALOOM-KK-26-7O56MJN",
+      "slug": "jhkh-SAFALOOM-kk-26-7o56mjn",
+      "description": "jhn hjhkg",
+      "price": "451.00",
+      "discount_price": null,
+      "stock": 19,
+      "image": "media/products/Copilot_20260508_153240_ms9gou",
+      "is_available": true,
+      "is_featured": false,
+      "created_at": "2026-08-22T01:51:33.808Z",
+      "updated_at": "2026-10-10T07:13:47.636Z",
+      "status": "Stock"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsmodel",
+    "pk": 24,
+    "fields": {
+      "category": 10,
+      "name": "Black shirt",
+      "product_code": "SAFALOOM-KK-26-I0YJVA6",
+      "slug": "black-shirt-SAFALOOM-kk-26-i0yjva6",
+      "description": "Premium black t-shirt which so smart product.\r\nFabric: Cotton",
+      "price": "1500.00",
+      "discount_price": "1200.00",
+      "stock": 0,
+      "image": "media/products/Copilot_20260508_154034_dezzfg",
+      "is_available": true,
+      "is_featured": true,
+      "created_at": "2026-08-22T11:02:54.220Z",
+      "updated_at": "2026-09-28T15:28:20.686Z",
+      "status": "Out of stock"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsmodel",
+    "pk": 25,
+    "fields": {
+      "category": 10,
+      "name": "punjabi",
+      "product_code": "SAFALOOM-KK-26-RZCGNQ9",
+      "slug": "punjabi-SAFALOOM-kk-26-rzcgnq9",
+      "description": "khayrul islamKhayrul Islam is a common name shared by several notable professionals, researchers, and academics in Bangladesh and internationally, most prominently including a Lecturer in Electrical and Electronic Engineering at RUET and a Postdoctoral Researcher in Mechanical Engineering.Because \"Khayrul Islam\" can refer to multiple distinct individuals, here are the most notable figures with this name:",
+      "price": "7800.00",
+      "discount_price": null,
+      "stock": 35,
+      "image": "media/products/Copilot_20260508_145411_gib1fq",
+      "is_available": true,
+      "is_featured": true,
+      "created_at": "2026-08-22T16:51:30.553Z",
+      "updated_at": "2026-10-10T06:53:01.918Z",
+      "status": "Stock"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsmodel",
+    "pk": 27,
+    "fields": {
+      "category": 10,
+      "name": "skljf",
+      "product_code": "SAFALOOM-KK-26-27I6EM1",
+      "slug": "skljf-SAFALOOM-kk-26-27i6em1",
+      "description": "dfjkl sdfjk",
+      "price": "4556.00",
+      "discount_price": null,
+      "stock": 0,
+      "image": "media/products/Copilot_20260508_154100_a7lef4",
+      "is_available": true,
+      "is_featured": false,
+      "created_at": "2026-08-23T15:05:49.456Z",
+      "updated_at": "2026-10-06T02:08:48.186Z",
+      "status": "Out of stock"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsmodel",
+    "pk": 28,
+    "fields": {
+      "category": 10,
+      "name": "rofiq",
+      "product_code": "SAFALOOM-KK-26-Y2S12TV",
+      "slug": "ljdslkfj-SAFALOOM-kk-26-y2s12tv",
+      "description": "ndkljf sjdfkj",
+      "price": "900.00",
+      "discount_price": null,
+      "stock": 19,
+      "image": "media/products/Copilot_20260508_152556_ciorw8",
+      "is_available": true,
+      "is_featured": true,
+      "created_at": "2026-08-23T17:27:20.454Z",
+      "updated_at": "2026-10-08T10:58:48.588Z",
+      "status": "Stock"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsmodel",
+    "pk": 29,
+    "fields": {
+      "category": 10,
+      "name": "lksdjfk",
+      "product_code": "SAFALOOM-KK-26-S5FORFP",
+      "slug": "lksdjfk-SAFALOOM-kk-26-s5forfp",
+      "description": "dsjf sdjflk",
+      "price": "1000.00",
+      "discount_price": null,
+      "stock": 23,
+      "image": "media/products/Copilot_20260508_152720_hzihut",
+      "is_available": true,
+      "is_featured": false,
+      "created_at": "2026-08-24T14:04:22.309Z",
+      "updated_at": "2026-10-11T07:06:02.447Z",
+      "status": "Stock"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsmodel",
+    "pk": 31,
+    "fields": {
+      "category": 10,
+      "name": "SAFALOOM",
+      "product_code": "SAFALOOM-KK-26-ATOR5LV",
+      "slug": "SAFALOOM-SAFALOOM-kk-26-ator5lv",
+      "description": "<p>হ্যাঁ। এই HTML structure-কে <strong>exactly ধরে</strong> Quill JS তৈরি করা উচিত। বিশেষ করে আমি এমনভাবে রাখব যেন:</p><ol><li data-list=\"bullet\"><span class=\"ql-ui\" contenteditable=\"false\"></span>Quill initialize হয়</li><li data-list=\"bullet\"><span class=\"ql-ui\" contenteditable=\"false\"></span>Quill-এর HTML <code>textarea[name=\"description\"]</code>-এ যায়</li><li data-list=\"bullet\"><span class=\"ql-ui\" contenteditable=\"false\"></span>Form submit-এর আগে নিশ্চিতভাবে sync হয়</li><li data-list=\"bullet\"><span class=\"ql-ui\" contenteditable=\"false\"></span>Empty description detect হয়</li><li data-list=\"bullet\"><span class=\"ql-ui\" contenteditable=\"false\"></span>Add Product এবং Edit Product—দুই জায়গাতেই কাজ করে</li><li data-list=\"bullet\"><span class=\"ql-ui\" contenteditable=\"false\"></span><code>hidden textarea</code> নিয়ে browser validation conflict না হয়</li><li data-list=\"bullet\"><span class=\"ql-ui\" contenteditable=\"false\"></span>Quill load না হলে clear console error দেয়</li><li data-list=\"bullet\"><span class=\"ql-ui\" contenteditable=\"false\"></span>অন্য JS-এর সাথে unnecessary conflict না করে</li></ol><p>তোমার existing HTML পরিবর্তন করার দরকার নেই। এই JS file-টাই ব্যবহার করো:</p>",
+      "price": "100.00",
+      "discount_price": null,
+      "stock": 75,
+      "image": "media/products/Copilot_20260508_153759_i73zkc",
+      "is_available": true,
+      "is_featured": false,
+      "created_at": "2026-08-25T14:30:04.279Z",
+      "updated_at": "2026-10-10T07:17:02.531Z",
+      "status": "Stock"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsmodel",
+    "pk": 33,
+    "fields": {
+      "category": 13,
+      "name": "fjkdsf",
+      "product_code": "SAFALOOM-KK-26-EA9LTV5",
+      "slug": "fjkdsf-SAFALOOM-kk-26-ea9ltv5",
+      "description": "<p>kdhl sfd fjdsh</p>",
+      "price": "8754.00",
+      "discount_price": null,
+      "stock": 0,
+      "image": "media/products/6_mmahv2",
+      "is_available": true,
+      "is_featured": false,
+      "created_at": "2026-09-18T02:06:56.418Z",
+      "updated_at": "2026-09-28T15:27:16.409Z",
+      "status": "Out of stock"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsmodel",
+    "pk": 34,
+    "fields": {
+      "category": 13,
+      "name": "punjabi",
+      "product_code": "SAFALOOM-KK-26-0AIUM8O",
+      "slug": "punjabi-SAFALOOM-kk-26-0aium8o",
+      "description": "<p>hsifhkjs sdfkj</p>",
+      "price": "2145.00",
+      "discount_price": null,
+      "stock": 0,
+      "image": "media/products/4_od0qzo",
+      "is_available": true,
+      "is_featured": false,
+      "created_at": "2026-09-18T02:40:31.783Z",
+      "updated_at": "2026-09-18T02:40:31.783Z",
+      "status": "Out of stock"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsmodel",
+    "pk": 35,
+    "fields": {
+      "category": 11,
+      "name": "punjabi",
+      "product_code": "SAFALOOM-KK-26-4YNK5V1",
+      "slug": "punjabi-SAFALOOM-kk-26-4ynk5v1",
+      "description": "<p>hello</p>",
+      "price": "1000.00",
+      "discount_price": null,
+      "stock": 25,
+      "image": "media/products/2_pjxsv8",
+      "is_available": true,
+      "is_featured": true,
+      "created_at": "2026-09-30T12:59:00.067Z",
+      "updated_at": "2026-10-09T16:47:35.039Z",
+      "status": "Stock"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 1,
+    "fields": {
+      "product": 22,
+      "size": "M",
+      "stock": 0,
+      "is_available": false,
+      "created_at": "2026-08-22T01:19:53.487Z",
+      "updated_at": "2026-10-06T02:07:21.705Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 2,
+    "fields": {
+      "product": 22,
+      "size": "L",
+      "stock": 0,
+      "is_available": false,
+      "created_at": "2026-08-22T01:19:53.785Z",
+      "updated_at": "2026-10-06T02:07:21.716Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 3,
+    "fields": {
+      "product": 22,
+      "size": "XL",
+      "stock": 0,
+      "is_available": false,
+      "created_at": "2026-08-22T01:19:54.037Z",
+      "updated_at": "2026-10-06T02:07:21.721Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 4,
+    "fields": {
+      "product": 23,
+      "size": "M",
+      "stock": 12,
+      "is_available": true,
+      "created_at": "2026-08-22T01:51:33.970Z",
+      "updated_at": "2026-08-22T01:51:33.970Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 5,
+    "fields": {
+      "product": 23,
+      "size": "L",
+      "stock": 6,
+      "is_available": true,
+      "created_at": "2026-08-22T01:51:34.053Z",
+      "updated_at": "2026-10-10T07:13:47.493Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 6,
+    "fields": {
+      "product": 23,
+      "size": "XL",
+      "stock": 0,
+      "is_available": false,
+      "created_at": "2026-08-22T01:51:34.175Z",
+      "updated_at": "2026-10-10T07:13:47.497Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 7,
+    "fields": {
+      "product": 23,
+      "size": "XXL",
+      "stock": 1,
+      "is_available": true,
+      "created_at": "2026-08-22T01:51:34.407Z",
+      "updated_at": "2026-08-22T01:51:34.407Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 11,
+    "fields": {
+      "product": 25,
+      "size": "L",
+      "stock": 11,
+      "is_available": true,
+      "created_at": "2026-08-22T16:51:31.250Z",
+      "updated_at": "2026-10-09T14:34:31.426Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 12,
+    "fields": {
+      "product": 25,
+      "size": "XL",
+      "stock": 14,
+      "is_available": true,
+      "created_at": "2026-08-22T16:51:31.682Z",
+      "updated_at": "2026-10-10T06:53:01.705Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 13,
+    "fields": {
+      "product": 25,
+      "size": "XXL",
+      "stock": 10,
+      "is_available": true,
+      "created_at": "2026-08-22T16:51:31.954Z",
+      "updated_at": "2026-08-22T16:51:31.955Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 17,
+    "fields": {
+      "product": 27,
+      "size": "M",
+      "stock": 0,
+      "is_available": false,
+      "created_at": "2026-08-23T15:06:24.799Z",
+      "updated_at": "2026-10-06T02:08:48.164Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 18,
+    "fields": {
+      "product": 27,
+      "size": "L",
+      "stock": 0,
+      "is_available": false,
+      "created_at": "2026-08-23T15:06:24.801Z",
+      "updated_at": "2026-10-06T02:08:48.174Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 19,
+    "fields": {
+      "product": 27,
+      "size": "XL",
+      "stock": 0,
+      "is_available": false,
+      "created_at": "2026-08-23T15:06:24.828Z",
+      "updated_at": "2026-10-06T02:08:48.180Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 20,
+    "fields": {
+      "product": 27,
+      "size": "XXL",
+      "stock": 0,
+      "is_available": false,
+      "created_at": "2026-08-23T15:06:24.828Z",
+      "updated_at": "2026-10-06T02:08:48.183Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 21,
+    "fields": {
+      "product": 28,
+      "size": "M",
+      "stock": 4,
+      "is_available": true,
+      "created_at": "2026-08-23T17:27:42.032Z",
+      "updated_at": "2026-10-08T10:58:48.577Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 22,
+    "fields": {
+      "product": 29,
+      "size": "M",
+      "stock": 10,
+      "is_available": true,
+      "created_at": "2026-08-24T14:04:26.545Z",
+      "updated_at": "2026-10-11T07:00:32.472Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 23,
+    "fields": {
+      "product": 29,
+      "size": "XL",
+      "stock": 13,
+      "is_available": true,
+      "created_at": "2026-08-24T14:04:26.573Z",
+      "updated_at": "2026-10-11T07:06:02.440Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 25,
+    "fields": {
+      "product": 31,
+      "size": "M",
+      "stock": 75,
+      "is_available": true,
+      "created_at": "2026-08-25T14:30:15.233Z",
+      "updated_at": "2026-10-10T07:15:47.657Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 31,
+    "fields": {
+      "product": 18,
+      "size": "M",
+      "stock": 0,
+      "is_available": false,
+      "created_at": "2026-09-18T02:26:52.641Z",
+      "updated_at": "2026-10-06T02:05:50.695Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 32,
+    "fields": {
+      "product": 21,
+      "size": "M",
+      "stock": 0,
+      "is_available": false,
+      "created_at": "2026-09-18T02:42:11.050Z",
+      "updated_at": "2026-09-18T02:42:11.050Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 33,
+    "fields": {
+      "product": 14,
+      "size": "M",
+      "stock": 0,
+      "is_available": false,
+      "created_at": "2026-09-18T02:42:51.333Z",
+      "updated_at": "2026-09-18T02:42:51.333Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 34,
+    "fields": {
+      "product": 14,
+      "size": "L",
+      "stock": 0,
+      "is_available": false,
+      "created_at": "2026-09-18T02:42:51.457Z",
+      "updated_at": "2026-09-18T02:42:51.457Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 35,
+    "fields": {
+      "product": 16,
+      "size": "XXL",
+      "stock": 20,
+      "is_available": true,
+      "created_at": "2026-09-18T02:43:08.509Z",
+      "updated_at": "2026-09-30T13:32:47.314Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 36,
+    "fields": {
+      "product": 17,
+      "size": "M",
+      "stock": 18,
+      "is_available": true,
+      "created_at": "2026-09-18T02:43:33.999Z",
+      "updated_at": "2026-10-10T08:27:59.387Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 37,
+    "fields": {
+      "product": 19,
+      "size": "XXL",
+      "stock": 0,
+      "is_available": false,
+      "created_at": "2026-09-18T02:44:07.528Z",
+      "updated_at": "2026-09-18T02:44:07.528Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 38,
+    "fields": {
+      "product": 28,
+      "size": "L",
+      "stock": 5,
+      "is_available": true,
+      "created_at": "2026-09-27T06:45:31.086Z",
+      "updated_at": "2026-10-08T10:58:48.564Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 39,
+    "fields": {
+      "product": 28,
+      "size": "XL",
+      "stock": 5,
+      "is_available": true,
+      "created_at": "2026-09-27T06:45:31.116Z",
+      "updated_at": "2026-10-06T02:13:53.462Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 40,
+    "fields": {
+      "product": 28,
+      "size": "XXL",
+      "stock": 5,
+      "is_available": true,
+      "created_at": "2026-09-27T06:45:31.120Z",
+      "updated_at": "2026-10-06T02:13:53.480Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 44,
+    "fields": {
+      "product": 35,
+      "size": "M",
+      "stock": 10,
+      "is_available": true,
+      "created_at": "2026-09-30T12:59:01.005Z",
+      "updated_at": "2026-09-30T12:59:01.006Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 45,
+    "fields": {
+      "product": 35,
+      "size": "L",
+      "stock": 6,
+      "is_available": true,
+      "created_at": "2026-09-30T12:59:01.006Z",
+      "updated_at": "2026-10-09T16:47:35.033Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 46,
+    "fields": {
+      "product": 35,
+      "size": "XL",
+      "stock": 9,
+      "is_available": true,
+      "created_at": "2026-09-30T12:59:01.007Z",
+      "updated_at": "2026-10-02T13:36:43.374Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 47,
+    "fields": {
+      "product": 13,
+      "size": "M",
+      "stock": 8,
+      "is_available": true,
+      "created_at": "2026-09-30T13:06:44.918Z",
+      "updated_at": "2026-10-09T14:02:13.238Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 48,
+    "fields": {
+      "product": 22,
+      "size": "XXL",
+      "stock": 0,
+      "is_available": false,
+      "created_at": "2026-10-06T02:07:21.737Z",
+      "updated_at": "2026-10-06T02:07:21.737Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 49,
+    "fields": {
+      "product": 29,
+      "size": "L",
+      "stock": 0,
+      "is_available": false,
+      "created_at": "2026-10-11T07:00:32.525Z",
+      "updated_at": "2026-10-11T07:00:32.525Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productsize",
+    "pk": 50,
+    "fields": {
+      "product": 29,
+      "size": "XXL",
+      "stock": 0,
+      "is_available": false,
+      "created_at": "2026-10-11T07:00:32.582Z",
+      "updated_at": "2026-10-11T07:00:32.582Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productimage",
+    "pk": 1,
+    "fields": {
+      "product": 27,
+      "image": "media/products/gallery/Copilot_20260508_154043_eidmzz",
+      "image_type": "secondary",
+      "sort_order": 0,
+      "created_at": "2026-08-23T15:05:57.813Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productimage",
+    "pk": 5,
+    "fields": {
+      "product": 28,
+      "image": "media/products/gallery/5a548abf-8029-40e7-840e-b402537108b5_tcbqvd",
+      "image_type": "secondary",
+      "sort_order": 0,
+      "created_at": "2026-08-23T17:27:29.878Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productimage",
+    "pk": 6,
+    "fields": {
+      "product": 28,
+      "image": "media/products/gallery/Copilot_20260508_145247_i8piwf",
+      "image_type": "gallery",
+      "sort_order": 0,
+      "created_at": "2026-08-23T17:27:34.053Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productimage",
+    "pk": 8,
+    "fields": {
+      "product": 28,
+      "image": "media/products/gallery/Copilot_20260508_154034_d559fe",
+      "image_type": "gallery",
+      "sort_order": 1,
+      "created_at": "2026-08-23T17:27:39.188Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productimage",
+    "pk": 10,
+    "fields": {
+      "product": 28,
+      "image": "media/products/gallery/Copilot_20260508_153029_bngnpd",
+      "image_type": "gallery",
+      "sort_order": 2,
+      "created_at": "2026-08-24T13:43:02.651Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productimage",
+    "pk": 11,
+    "fields": {
+      "product": 29,
+      "image": "media/products/gallery/Copilot_20260508_153759_weulaa",
+      "image_type": "secondary",
+      "sort_order": 0,
+      "created_at": "2026-08-24T14:04:23.757Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productimage",
+    "pk": 12,
+    "fields": {
+      "product": 29,
+      "image": "media/products/gallery/Copilot_20260508_154100_l9kbi0",
+      "image_type": "gallery",
+      "sort_order": 1,
+      "created_at": "2026-08-24T14:04:24.827Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productimage",
+    "pk": 13,
+    "fields": {
+      "product": 29,
+      "image": "media/products/gallery/Copilot_20260508_154201_crriiy",
+      "image_type": "gallery",
+      "sort_order": 2,
+      "created_at": "2026-08-24T14:04:26.511Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productimage",
+    "pk": 18,
+    "fields": {
+      "product": 31,
+      "image": "media/products/gallery/Copilot_20260508_154201_cn2bfn",
+      "image_type": "secondary",
+      "sort_order": 0,
+      "created_at": "2026-08-25T14:30:10.240Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productimage",
+    "pk": 19,
+    "fields": {
+      "product": 31,
+      "image": "media/products/gallery/Copilot_20260508_154034_bwbjz5",
+      "image_type": "gallery",
+      "sort_order": 1,
+      "created_at": "2026-08-25T14:30:11.966Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productimage",
+    "pk": 20,
+    "fields": {
+      "product": 31,
+      "image": "media/products/gallery/Copilot_20260508_154043_mky1zb",
+      "image_type": "gallery",
+      "sort_order": 2,
+      "created_at": "2026-08-25T14:30:13.462Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productimage",
+    "pk": 21,
+    "fields": {
+      "product": 31,
+      "image": "media/products/gallery/Copilot_20260508_154100_ehpigj",
+      "image_type": "gallery",
+      "sort_order": 3,
+      "created_at": "2026-08-25T14:30:15.143Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productimage",
+    "pk": 25,
+    "fields": {
+      "product": 33,
+      "image": "media/products/gallery/4_whrdaj",
+      "image_type": "secondary",
+      "sort_order": 0,
+      "created_at": "2026-09-18T02:06:57.232Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productimage",
+    "pk": 26,
+    "fields": {
+      "product": 33,
+      "image": "media/products/gallery/1_pmqcoi",
+      "image_type": "gallery",
+      "sort_order": 0,
+      "created_at": "2026-09-18T02:06:58.234Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productimage",
+    "pk": 27,
+    "fields": {
+      "product": 33,
+      "image": "media/products/gallery/2_hi8vlv",
+      "image_type": "gallery",
+      "sort_order": 1,
+      "created_at": "2026-09-18T02:06:58.929Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productimage",
+    "pk": 28,
+    "fields": {
+      "product": 33,
+      "image": "media/products/gallery/3_lqkmlv",
+      "image_type": "gallery",
+      "sort_order": 2,
+      "created_at": "2026-09-18T02:06:59.800Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productimage",
+    "pk": 29,
+    "fields": {
+      "product": 34,
+      "image": "media/products/gallery/5_wlbhwc",
+      "image_type": "secondary",
+      "sort_order": 0,
+      "created_at": "2026-09-18T02:40:33.202Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productimage",
+    "pk": 30,
+    "fields": {
+      "product": 34,
+      "image": "media/products/gallery/1_rkjtxw",
+      "image_type": "gallery",
+      "sort_order": 1,
+      "created_at": "2026-09-18T02:40:34.249Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productimage",
+    "pk": 31,
+    "fields": {
+      "product": 34,
+      "image": "media/products/gallery/2_s9f1bq",
+      "image_type": "gallery",
+      "sort_order": 2,
+      "created_at": "2026-09-18T02:40:34.984Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productimage",
+    "pk": 32,
+    "fields": {
+      "product": 34,
+      "image": "media/products/gallery/3_i6lzil",
+      "image_type": "gallery",
+      "sort_order": 3,
+      "created_at": "2026-09-18T02:40:35.763Z"
+    }
+  },
+  {
+    "model": "admin_dashboard.productimage",
+    "pk": 33,
+    "fields": {
+      "product": 35,
+      "image": "media/products/gallery/f4ccfd28a13db8127fab3acb479e0a96_ctcvh5",
+      "image_type": "secondary",
+      "sort_order": 0,
+      "created_at": "2026-09-30T12:59:01.004Z"
+    }
+  },
+  {
+    "model": "experiment1.homepage",
+    "pk": 1,
+    "fields": {
+      "second_hero_image": "media/home/second-hero/Untitled_design_13_wxrbgq",
+      "second_hero_is_active": true,
+      "hero_subtitle": "PREMIUM MEN'S FASHION",
+      "hero_title": "STYLE THAT DEFINES YOU.",
+      "hero_button_text": "EXPLORE",
+      "hero_button_link": "/shop/",
+      "hero_is_active": true,
+      "categories_is_active": false,
+      "all_products_is_active": true,
+      "featured_is_active": true,
+      "new_arrivals_is_active": true,
+      "updated_at": "2026-09-23T00:23:40.457Z"
+    }
+  }
+]
