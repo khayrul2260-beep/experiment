@@ -106,7 +106,7 @@ class HomePage(models.Model):
     )
 
     def __str__(self):
-        return "NAFI Homepage Settings"
+        return "SAFALOOM Homepage Settings"
 
     class Meta:
         verbose_name = "Home Page"
@@ -613,7 +613,7 @@ class OrderItem(models.Model):
 
 
 # =========================================================
-# NAFI ORDER — RETURN / EXCHANGE REQUEST
+# SAFALOOM ORDER — RETURN / EXCHANGE REQUEST
 # =========================================================
 
 class OrderReturnExchange(models.Model):

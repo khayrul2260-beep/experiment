@@ -193,7 +193,7 @@ SOCIAL_AUTH_PIPELINE = (
     "social_core.pipeline.social_auth.auth_allowed",
     "social_core.pipeline.social_auth.social_user",
 
-    # Match an existing NAFI account using verified Google email.
+    # Match an existing SAFALOOM account using verified Google email.
     "account.social_pipeline.associate_verified_google_email",
 
     "social_core.pipeline.user.get_username",

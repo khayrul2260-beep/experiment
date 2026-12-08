@@ -152,7 +152,7 @@ class AboutPageAdmin(admin.ModelAdmin):
 
         # AESTHETIC
         (
-            "NAFI Aesthetic",
+            "SAFALOOM Aesthetic",
             {
                 "fields": (
                     "aesthetic_title",
@@ -184,9 +184,9 @@ class AboutPageAdmin(admin.ModelAdmin):
             },
         ),
 
-        # WHY NAFI
+        # WHY SAFALOOM
         (
-            "Why NAFI",
+            "Why SAFALOOM",
             {
                 "fields": (
                     "why_title",
@@ -197,7 +197,7 @@ class AboutPageAdmin(admin.ModelAdmin):
 
         # PROFILE
         (
-            "NAFI at a Glance",
+            "SAFALOOM at a Glance",
             {
                 "fields": (
                     "profile_title",

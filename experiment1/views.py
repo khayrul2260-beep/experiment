@@ -585,7 +585,7 @@ def category_products_page(request, slug):
 
 def about_page(request):
     """
-    Display the published NAFI About Page.
+    Display the published SAFALOOM About Page.
     Content is managed from Django Admin.
     """
 
@@ -1167,7 +1167,7 @@ def buy_now_checkout(request, product_id):
     return redirect("checkout_page")
 
 # =========================================================
-# NAFI CART
+# SAFALOOM CART
 # =========================================================
 
 def add_to_cart(request, product_id):
@@ -3946,7 +3946,7 @@ def order_details_page(request, order_number):
         {
             "key": "Confirmed",
             "title": "Order Confirmed",
-            "description": "Your order has been confirmed by NAFI.",
+            "description": "Your order has been confirmed by SAFALOOM.",
         },
         {
             "key": "Processing",

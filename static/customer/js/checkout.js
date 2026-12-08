@@ -634,7 +634,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 } catch (error) {
 
                     console.error(
-                        "NAFI: Apply coupon error:",
+                        "SAFALOOM: Apply coupon error:",
                         error
                     );
 
@@ -750,7 +750,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 } catch (error) {
 
                     console.error(
-                        "NAFI: Remove coupon error:",
+                        "SAFALOOM: Remove coupon error:",
                         error
                     );
 
@@ -959,7 +959,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 /* =========================================================
-   NAFI ORDER SUCCESS MODAL
+   SAFALOOM ORDER SUCCESS MODAL
    AUTO REDIRECT TO ORDER DETAILS
 ========================================================= */
 
@@ -1040,7 +1040,7 @@ document.addEventListener(
 
 
 /* =========================================================
-   NAFI — CITY / DISTRICT → AREA
+   SAFALOOM — CITY / DISTRICT → AREA
    DEPENDENT DROPDOWN
 ========================================================= */
 
@@ -1105,7 +1105,7 @@ document.addEventListener(
         } catch (error) {
 
             console.error(
-                "NAFI: Unable to load district/area data.",
+                "SAFALOOM: Unable to load district/area data.",
                 error
             );
 

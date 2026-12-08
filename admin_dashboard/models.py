@@ -335,12 +335,12 @@ class Coupon(models.Model):
         verbose_name_plural = "Coupons"
 
 # =========================================================
-# NAFI ABOUT PAGE
+# SAFALOOM ABOUT PAGE
 # =========================================================
 
 class AboutPage(models.Model):
     """
-    Main editable content for the NAFI public About / Brand Profile page.
+    Main editable content for the SAFALOOM public About / Brand Profile page.
     Keep only ONE active AboutPage record.
     """
 
@@ -349,7 +349,7 @@ class AboutPage(models.Model):
     # -----------------------------------------------------
     hero_eyebrow = models.CharField(
         max_length=80,
-        default="NAFI"
+        default="SAFALOOM"
     )
 
     hero_title = models.CharField(
@@ -372,7 +372,7 @@ class AboutPage(models.Model):
     # -----------------------------------------------------
     who_title = models.CharField(
         max_length=160,
-        default="WHO IS NAFI?"
+        default="WHO IS SAFALOOM?"
     )
 
     who_content = models.TextField(
@@ -427,11 +427,11 @@ class AboutPage(models.Model):
     )
 
     # -----------------------------------------------------
-    # NAFI AESTHETIC
+    # SAFALOOM AESTHETIC
     # -----------------------------------------------------
     aesthetic_title = models.CharField(
         max_length=160,
-        default="THE NAFI AESTHETIC"
+        default="THE SAFALOOM AESTHETIC"
     )
 
     aesthetic_content = models.TextField(
@@ -469,11 +469,11 @@ class AboutPage(models.Model):
     )
 
     # -----------------------------------------------------
-    # WHY NAFI
+    # WHY SAFALOOM
     # -----------------------------------------------------
     why_title = models.CharField(
         max_length=160,
-        default="WHY NAFI?"
+        default="WHY SAFALOOM?"
     )
 
     why_content = models.TextField(
@@ -481,11 +481,11 @@ class AboutPage(models.Model):
     )
 
     # -----------------------------------------------------
-    # NAFI AT A GLANCE
+    # SAFALOOM AT A GLANCE
     # -----------------------------------------------------
     profile_title = models.CharField(
         max_length=160,
-        default="NAFI AT A GLANCE"
+        default="SAFALOOM AT A GLANCE"
     )
 
     profile_category = models.CharField(
@@ -557,11 +557,11 @@ class AboutPage(models.Model):
         verbose_name_plural = "About Page"
 
     def __str__(self):
-        return "NAFI About Page"
+        return "SAFALOOM About Page"
 
 
 # =========================================================
-# NAFI ABOUT — BRAND VALUES
+# SAFALOOM ABOUT — BRAND VALUES
 # =========================================================
 
 class AboutValue(models.Model):
@@ -603,7 +603,7 @@ class AboutValue(models.Model):
 
 
 # =========================================================
-# NAFI ABOUT — QUALITY COMMITMENTS
+# SAFALOOM ABOUT — QUALITY COMMITMENTS
 # =========================================================
 
 class AboutQuality(models.Model):
@@ -648,7 +648,7 @@ class AboutQuality(models.Model):
 
 
 # =========================================================
-# NAFI ABOUT — BRAND JOURNEY
+# SAFALOOM ABOUT — BRAND JOURNEY
 # =========================================================
 
 class AboutJourney(models.Model):
@@ -698,7 +698,7 @@ class AboutJourney(models.Model):
 
 
 # =========================================================
-# NAFI CONTACT PAGE
+# SAFALOOM CONTACT PAGE
 # =========================================================
 
 class ContactPage(models.Model):
@@ -709,7 +709,7 @@ class ContactPage(models.Model):
 
     hero_eyebrow = models.CharField(
         max_length=80,
-        default="CONTACT NAFI"
+        default="CONTACT SAFALOOM"
     )
 
     hero_title = models.CharField(
@@ -740,7 +740,7 @@ class ContactPage(models.Model):
 
     image_alt = models.CharField(
         max_length=255,
-        default="NAFI Contact"
+        default="SAFALOOM Contact"
     )
 
     # -----------------------------------------------------
@@ -906,11 +906,11 @@ class ContactPage(models.Model):
         verbose_name_plural = "Contact Page"
 
     def __str__(self):
-        return "NAFI Contact Page"
+        return "SAFALOOM Contact Page"
 
 
 # =========================================================
-# NAFI CONTACT — SERVICES
+# SAFALOOM CONTACT — SERVICES
 # =========================================================
 
 class ContactService(models.Model):
@@ -954,7 +954,7 @@ class ContactService(models.Model):
         return self.title
 
 # =========================================================
-# NAFI CONTACT — FAQ
+# SAFALOOM CONTACT — FAQ
 # =========================================================
 
 class ContactFAQ(models.Model):
@@ -994,7 +994,7 @@ class ContactFAQ(models.Model):
 
 
 # =========================================================
-# NAFI CONTACT — SOCIAL LINKS
+# SAFALOOM CONTACT — SOCIAL LINKS
 # =========================================================
 
 class ContactSocialLink(models.Model):
@@ -1041,7 +1041,7 @@ class ContactSocialLink(models.Model):
 
 
 # =========================================================
-# NAFI CONTACT — CUSTOMER MESSAGES
+# SAFALOOM CONTACT — CUSTOMER MESSAGES
 # =========================================================
 
 class ContactMessage(models.Model):
@@ -1084,7 +1084,7 @@ class ContactMessage(models.Model):
         return f"{self.name} — {self.subject or 'No Subject'}"
 
 # =========================================================
-# NAFI ADMIN INVITATION
+# SAFALOOM ADMIN INVITATION
 # =========================================================
 
 class AdminInvitation(models.Model):

@@ -1,5 +1,5 @@
 /* =========================================================
-   NAFI ADMIN DASHBOARD
+   SAFALOOM ADMIN DASHBOARD
    DEMO CHART DATA
    Frontend only — No Backend Connection
 ========================================================= */

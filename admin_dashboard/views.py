@@ -3576,7 +3576,7 @@ def update_about_page(request):
 
 
     # -----------------------------------------------------
-    # NAFI AESTHETIC
+    # SAFALOOM AESTHETIC
     # -----------------------------------------------------
 
     about.aesthetic_title = request.POST.get(
@@ -3620,7 +3620,7 @@ def update_about_page(request):
 
 
     # -----------------------------------------------------
-    # WHY NAFI
+    # WHY SAFALOOM
     # -----------------------------------------------------
 
     about.why_title = request.POST.get(
@@ -3633,7 +3633,7 @@ def update_about_page(request):
 
 
     # -----------------------------------------------------
-    # NAFI AT A GLANCE
+    # SAFALOOM AT A GLANCE
     # -----------------------------------------------------
 
     about.profile_title = request.POST.get(

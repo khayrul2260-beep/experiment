@@ -1,5 +1,5 @@
 /* =========================================================
-   NAFI ADMIN DASHBOARD
+   SAFALOOM ADMIN DASHBOARD
    Dashboard Interaction
    Demo Data Mode
 ========================================================= */

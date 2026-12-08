@@ -1,5 +1,5 @@
 /* =========================================================
-   NAFI CONTACT MANAGEMENT
+   SAFALOOM CONTACT MANAGEMENT
    SERVICE + FAQ + SOCIAL
 ========================================================= */
 

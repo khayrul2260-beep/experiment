@@ -26,11 +26,11 @@ def contact_management(request):
     if contact_page is None:
 
         contact_page = ContactPage.objects.create(
-            hero_eyebrow="CONTACT NAFI",
+            hero_eyebrow="CONTACT SAFALOOM",
             hero_title="GET IN TOUCH",
             hero_description=(
                 "Have a question, need support, "
-                "or want to work with NAFI?"
+                "or want to work with SAFALOOM?"
             ),
             form_button_text="SEND MESSAGE",
             contact_info_title="CONTACT INFORMATION",
@@ -769,7 +769,7 @@ def add_contact_social_link(request):
 
     if not contact_page:
         contact_page = ContactPage.objects.create(
-            hero_eyebrow="CONTACT NAFI",
+            hero_eyebrow="CONTACT SAFALOOM",
             hero_title="GET IN TOUCH",
         )
 

@@ -1,5 +1,5 @@
 """
-NAFI Admin Dashboard
+SAFALOOM Admin Dashboard
 
 Centralized role-based access control (RBAC).
 Roles: Owner, Manager, Support, Warehouse.
@@ -19,7 +19,7 @@ ADMIN_ROLES = {
 
 def get_admin_role(user):
     """
-    Return the user's NAFI admin role.
+    Return the user's SAFALOOM admin role.
     Superusers are treated as Owner.
     """
 

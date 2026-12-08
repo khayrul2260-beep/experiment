@@ -335,7 +335,7 @@ def admin_google_verify_begin(request):
     if not linked_google:
         messages.error(
             request,
-            "No Google account is linked to your NAFI account. "
+            "No Google account is linked to your SAFALOOM account. "
             "Please use your account password."
         )
         return redirect("admin_password_verify")

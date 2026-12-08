@@ -1,5 +1,5 @@
 """
-NAFI
+SAFALOOM
 ===========================================================
 Bangladesh District → Area / Upazila Location Data
 
@@ -757,7 +757,7 @@ OFFICIAL_UPAZILAS = {
     # =====================================================
     #
     # These are added on top of the official Dhaka district
-    # upazilas because NAFI is an e-commerce business.
+    # upazilas because SAFALOOM is an e-commerce business.
     #
     # This makes Dhaka checkout much more practical.
     #

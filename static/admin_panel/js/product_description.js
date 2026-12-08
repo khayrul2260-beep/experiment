@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", function () {
 
     // =====================================================
-    // NAFI — PRODUCT DESCRIPTION / QUILL EDITOR
+    // SAFALOOM — PRODUCT DESCRIPTION / QUILL EDITOR
     // =====================================================
 
 
@@ -239,7 +239,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // =====================================================
 
     console.log(
-        "NAFI Product Description — Quill initialized successfully."
+        "SAFALOOM Product Description — Quill initialized successfully."
     );
 
 });

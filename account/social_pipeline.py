@@ -99,7 +99,7 @@ def verify_admin_google_identity(
     if not linked:
         request.session.pop("nafi_admin_google_verify_user_id", None)
         raise PermissionDenied(
-            "This Google account is not linked to your NAFI account."
+            "This Google account is not linked to your SAFALOOM account."
         )
 
     return {}
