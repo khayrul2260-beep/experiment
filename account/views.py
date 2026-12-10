@@ -1,135 +1,109 @@
-from django.shortcuts import render, redirect
-# from django.contrib.auth.models import AbstractUser
-from django.contrib.auth.models import User
-from django.contrib.auth import authenticate, login, logout
-from .forms import *
-from django.contrib import messages
-from django.contrib.auth import get_user_model
-from django.contrib.auth import authenticate, login
-from django.contrib.auth.decorators import login_required
-from django.contrib.auth import update_session_auth_hash
-from experiment1.models import Cart, CartItem
-from admin_dashboard.models import *
+
+"""
+Customer account views for SAFALOOM.
+
+Handles customer registration, authentication, profile management,
+guest cart merging, password management, and secure admin verification.
+"""
+
 import uuid
+
+from django.contrib import messages
+from django.contrib.auth import (
+    authenticate,
+    get_user_model,
+    login,
+    logout,
+    update_session_auth_hash,
+)
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.hashers import check_password
 from django.db import IntegrityError, transaction
+from django.http import Http404
+from django.shortcuts import redirect, render
+from django.urls import reverse
+
+from social_django.models import UserSocialAuth
+
+from admin_dashboard.models import ProductSize, ProductsModel
+from admin_dashboard.permissions import get_admin_role
+from experiment1.models import Cart, CartItem
+
+from .forms import (
+    CustomerLoginForm,
+    CustomerPasswordChangeForm,
+    CustomerProfileForm,
+    CustomerRegistrationForm,
+)
 
 
 def merge_guest_cart_into_user_cart(request, user):
+    """Merge valid guest cart items into the authenticated user's cart."""
 
-    guest_cart = request.session.get(
-        "guest_cart",
-        {}
-    )
-
+    guest_cart = request.session.get("guest_cart", {})
 
     if not guest_cart:
-
         return
 
-
-    cart, created = Cart.objects.get_or_create(
-        user=user
-    )
-
+    cart, _ = Cart.objects.get_or_create(user=user)
 
     for data in guest_cart.values():
-
         product = ProductsModel.objects.filter(
             id=data.get("product_id"),
-            is_available=True
+            is_available=True,
         ).first()
 
-
-        if not product:
-
+        if product is None:
             continue
-
 
         product_size = ProductSize.objects.filter(
             id=data.get("size_id"),
             product=product,
             is_available=True,
-            stock__gt=0
+            stock__gt=0,
         ).first()
 
-
-        if not product_size:
-
+        if product_size is None:
             continue
 
-
-        quantity = int(
-            data.get(
-                "quantity",
-                1
-            )
-        )
-
+        try:
+            quantity = int(data.get("quantity", 1))
+        except (TypeError, ValueError):
+            continue
 
         if quantity <= 0:
-
             continue
 
-
-        if quantity > product_size.stock:
-
-            quantity = product_size.stock
-
+        quantity = min(quantity, product_size.stock)
 
         cart_item, created = CartItem.objects.get_or_create(
-
             cart=cart,
-
             product=product,
-
             size=product_size.size,
-
-            defaults={
-                "quantity": quantity
-            }
-
+            defaults={"quantity": quantity},
         )
 
-
         if not created:
-
-            new_quantity = (
-                cart_item.quantity +
-                quantity
+            new_quantity = min(
+                cart_item.quantity + quantity,
+                product_size.stock,
             )
 
+            if new_quantity != cart_item.quantity:
+                cart_item.quantity = new_quantity
+                cart_item.save(update_fields=["quantity"])
 
-            if new_quantity > product_size.stock:
-
-                new_quantity = product_size.stock
-
-
-            cart_item.quantity = (
-                new_quantity
-            )
-
-            cart_item.save()
-
-
-    request.session.pop(
-        "guest_cart",
-        None
-    )
-
+    request.session.pop("guest_cart", None)
     request.session.modified = True
 
 
-
-User = get_user_model()
-
 def customer_register(request):
+    """Register a new customer account."""
 
     if request.method == "POST":
-
         form = CustomerRegistrationForm(request.POST)
 
         if form.is_valid():
-
             user = form.save(commit=False)
 
             full_name = form.cleaned_data["full_name"].strip()
@@ -141,16 +115,13 @@ def customer_register(request):
             )
 
             # Generate a unique internal username.
-            # Phone number is no longer used as username.
             user.username = f"nafi_{uuid.uuid4().hex}"
 
             user.email = form.cleaned_data["email"]
             user.phone = form.cleaned_data.get("phone", "")
 
-            # Secure password hashing
-            user.set_password(
-                form.cleaned_data["password"]
-            )
+            # Use Django's secure password hashing.
+            user.set_password(form.cleaned_data["password"])
 
             try:
                 with transaction.atomic():
@@ -159,15 +130,14 @@ def customer_register(request):
             except IntegrityError:
                 form.add_error(
                     "email",
-                    "An account with this email already exists."
+                    "An account with this email already exists.",
                 )
 
             else:
                 messages.success(
                     request,
-                    "Account created successfully."
+                    "Account created successfully.",
                 )
-
                 return redirect("customer_login")
 
     else:
@@ -176,71 +146,61 @@ def customer_register(request):
     return render(
         request,
         "account/register.html",
-        {
-            "form": form
-        }
+        {"form": form},
     )
 
 
 def customer_login(request):
+    """Authenticate customers using their email and password."""
 
     if request.method == "POST":
-
         form = CustomerLoginForm(request.POST)
 
         if form.is_valid():
-
             email = form.cleaned_data["email"]
             password = form.cleaned_data["password"]
 
             # Find the customer using their email address.
-            user_account = User.objects.filter(
-                email__iexact=email
+            user_account = get_user_model().objects.filter(
+                email__iexact=email,
             ).first()
 
             user = None
 
             if user_account is not None:
-
-                # Authenticate through Django's existing backend.
+                # Authenticate through Django's configured backend.
                 user = authenticate(
                     request,
                     username=user_account.username,
-                    password=password
+                    password=password,
                 )
 
             if user is not None and user.is_active:
-
                 login(request, user)
 
                 # Preserve existing guest cart merge behavior.
-                merge_guest_cart_into_user_cart(
-                    request,
-                    user
-                )
+                merge_guest_cart_into_user_cart(request, user)
 
                 return redirect("customer_profile")
 
             messages.error(
                 request,
-                "Invalid email address or password."
+                "Invalid email address or password.",
             )
 
     else:
-
         form = CustomerLoginForm()
 
     return render(
         request,
         "account/login.html",
-        {
-            "form": form
-        }
+        {"form": form},
     )
 
 
 @login_required(login_url="login")
 def customer_logout(request):
+    """Log out the authenticated customer."""
 
     logout(request)
 
@@ -249,30 +209,26 @@ def customer_logout(request):
 
 @login_required(login_url="login")
 def customer_profile(request):
-
-    from admin_dashboard.permissions import get_admin_role
+    """Display the authenticated customer's profile."""
 
     is_admin = get_admin_role(request.user) is not None
 
     return render(
         request,
         "account/customer_profile.html",
-        {
-            "is_admin": is_admin,
-        }
+        {"is_admin": is_admin},
     )
+
 
 @login_required(login_url="login")
 def admin_password_verify(request):
+    """Verify the current password before granting admin dashboard access."""
 
-    from django.contrib.auth.hashers import check_password
-    from admin_dashboard.permissions import get_admin_role
-    from django.http import Http404
-    # Verify current admin authorization
+    # Verify current admin authorization.
     if get_admin_role(request.user) is None:
         raise Http404("Page not found.")
 
-    # Already verified Admin: skip password verification
+    # Already verified admin: skip password verification.
     if (
         request.session.get("admin_verified") is True
         and request.session.get("admin_verified_user_id") == request.user.pk
@@ -282,48 +238,38 @@ def admin_password_verify(request):
         return redirect("dashboard_page")
 
     if request.method == "POST":
-
         password = request.POST.get("password", "")
 
         if check_password(password, request.user.password):
-
             request.session["admin_verified"] = True
-
-            request.session["admin_verified_user_id"] = (
-                request.user.pk
-            )
-
+            request.session["admin_verified_user_id"] = request.user.pk
             request.session["admin_verified_auth_hash"] = (
                 request.user.get_session_auth_hash()
             )
 
             messages.success(
                 request,
-                "Admin access verified successfully."
+                "Admin access verified successfully.",
             )
 
             return redirect("dashboard_page")
 
         messages.error(
             request,
-            "Incorrect password. Please try again."
+            "Incorrect password. Please try again.",
         )
 
     return render(
         request,
-        "account/admin_password_verify.html"
+        "account/admin_password_verify.html",
     )
+
 
 @login_required(login_url="login")
 def admin_google_verify_begin(request):
-    from django.contrib import messages
-    from django.shortcuts import redirect
-    from django.urls import reverse
-    from social_django.models import UserSocialAuth
-    from admin_dashboard.permissions import get_admin_role
+    """Start Google identity verification for an authorized administrator."""
 
     if not request.user.is_active or get_admin_role(request.user) is None:
-        from django.http import Http404
         raise Http404("Page not found.")
 
     # Only an already-linked Google identity is accepted.
@@ -336,7 +282,7 @@ def admin_google_verify_begin(request):
         messages.error(
             request,
             "No Google account is linked to your SAFALOOM account. "
-            "Please use your account password."
+            "Please use your account password.",
         )
         return redirect("admin_password_verify")
 
@@ -349,85 +295,69 @@ def admin_google_verify_begin(request):
         {
             "social_begin_url": reverse(
                 "social:begin",
-                kwargs={"backend": "google-oauth2"}
+                kwargs={"backend": "google-oauth2"},
             )
-        }
+        },
     )
+
 
 @login_required
 def customer_edit_profile(request):
+    """Allow the authenticated customer to update their profile."""
 
     if request.method == "POST":
-
         form = CustomerProfileForm(
             request.POST,
             request.FILES,
-            instance=request.user
+            instance=request.user,
         )
 
         if form.is_valid():
-
             form.save()
-
             return redirect("customer_profile")
 
     else:
-
-        form = CustomerProfileForm(
-            instance=request.user
-        )
+        form = CustomerProfileForm(instance=request.user)
 
     return render(
         request,
         "account/customer_edit_profile.html",
-        {
-            "form": form
-        }
+        {"form": form},
     )
 
 
-
-      
 @login_required(login_url="login")
 def customer_change_password(request):
+    """Allow customers to change their password securely."""
 
     if request.method == "POST":
-
         form = CustomerPasswordChangeForm(
             request.user,
-            request.POST
+            request.POST,
         )
 
         if form.is_valid():
             user = form.save()
 
-            update_session_auth_hash(
-                request,
-                user
-            )
+            update_session_auth_hash(request, user)
 
-            # Invalidate previous Admin verification
+            # Invalidate previous admin verification.
             request.session.pop("admin_verified", None)
             request.session.pop("admin_verified_user_id", None)
             request.session.pop("admin_verified_auth_hash", None)
 
             messages.success(
                 request,
-                "Password changed successfully."
+                "Password changed successfully.",
             )
 
             return redirect("customer_profile")
 
     else:
-
-        form = CustomerPasswordChangeForm(
-            request.user
-        )
+        form = CustomerPasswordChangeForm(request.user)
 
     return render(
         request,
         "account/change_password.html",
-        {
-            "form": form
-        }
+        {"form": form},
     )
