@@ -186,14 +186,16 @@ SOCIAL_AUTH_GOOGLE_OAUTH2_SCOPE = [
 ]
 
 # Social Authentication Pipeline
+
 SOCIAL_AUTH_PIPELINE = (
     "social_core.pipeline.social_auth.social_details",
     "social_core.pipeline.social_auth.social_uid",
-    "account.social_pipeline.verify_admin_google_identity",
     "social_core.pipeline.social_auth.auth_allowed",
     "social_core.pipeline.social_auth.social_user",
 
-    # Match an existing SAFALOOM account using verified Google email.
+    # Verify an already-linked Google identity before email association.
+    "account.social_pipeline.verify_admin_google_identity",
+
     "account.social_pipeline.associate_verified_google_email",
 
     "social_core.pipeline.user.get_username",
@@ -202,10 +204,10 @@ SOCIAL_AUTH_PIPELINE = (
     "social_core.pipeline.social_auth.load_extra_data",
     "social_core.pipeline.user.user_details",
 
-    # Preserve guest cart merging.
     "account.social_pipeline.merge_google_guest_cart",
     "account.social_pipeline.complete_admin_google_verification",
 )
+
 
 CSRF_TRUSTED_ORIGINS = [
     "https://nafi-libas.vercel.app",

@@ -22,6 +22,14 @@ from django.test import Client
 
 
 class AdminAccessSecurityTests(TestCase):
+    def verify_admin_session(self, user):
+        session = self.client.session
+        session["admin_verified"] = True
+        session["admin_verified_user_id"] = user.pk
+        session["admin_verified_auth_hash"] = (
+            user.get_session_auth_hash()
+        )
+        session.save()
 
     def test_customer_cannot_access_admin_dashboard(self):
         User = get_user_model()
@@ -54,6 +62,7 @@ class AdminAccessSecurityTests(TestCase):
         staff.groups.add(group)
 
         self.client.force_login(staff)
+        self.verify_admin_session(staff)
 
         response = self.client.get("/admin_dashboard/")
 
@@ -108,6 +117,7 @@ class AdminAccessSecurityTests(TestCase):
         )
 
         self.client.force_login(owner)
+        self.verify_admin_session(owner)
 
         response = self.client.get("/admin_dashboard/admin_users/")
 
@@ -755,7 +765,7 @@ class AdminAccessSecurityTests(TestCase):
         )
 
         self.client.force_login(owner)
-
+        self.verify_admin_session(owner)
         response = self.client.get(reverse("settings_page"))
         self.assertEqual(response.status_code, 200)
 
@@ -973,6 +983,7 @@ class AdminAccessSecurityTests(TestCase):
         warehouse.groups.add(group)
 
         self.client.force_login(warehouse)
+        self.verify_admin_session(warehouse)
 
         response = self.client.get("/admin_dashboard/")
 
@@ -992,7 +1003,7 @@ class AdminAccessSecurityTests(TestCase):
         warehouse.groups.add(group)
 
         self.client.force_login(warehouse)
-
+        self.verify_admin_session(warehouse)
         response = self.client.get("/admin_dashboard/inventory/")
 
         self.assertEqual(response.status_code, 200)

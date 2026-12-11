@@ -3,6 +3,7 @@ from functools import wraps
 from django.urls import path
 from django.http import Http404
 from django.shortcuts import redirect
+from django.views.decorators.http import require_POST
 from .permissions import (
     get_admin_role,
     can_update_payment_status,
@@ -88,7 +89,15 @@ def admin_session_verification_required(view_func):
         return view_func(request, *args, **kwargs)
 
     return protected_view
+def admin_logout_access_required(view_func):
+    @wraps(view_func)
+    def protected_view(request, *args, **kwargs):
+        if get_admin_role(request.user) is None:
+            raise Http404("Page not found.")
 
+        return view_func(request, *args, **kwargs)
+
+    return protected_view
 def payment_status_access_required(view_func):
     @wraps(view_func)
     def protected_view(request, *args, **kwargs):
@@ -367,57 +376,139 @@ STORE_CONTENT_ACTIONS = {
     "delete_contact_social_link",
 }
 
+
+POST_ONLY_ACTIONS = {
+    # Order and payment
+    "update_order_status",
+    "update_payment_status",
+    "approve_return_exchange",
+    "reject_return_exchange",
+    "complete_return_exchange",
+
+    # Products and categories
+    "delete_product_page",
+    "delete_category",
+
+    # Coupons
+    "create_coupon",
+    "update_coupon",
+    "toggle_coupon",
+    "delete_coupon",
+
+    # Admin management
+    "create_admin_invitation",
+    "promote_customer_to_staff",
+    "change_staff_role",
+    "revoke_staff_access",
+
+    # Homepage management
+    "update_home_page",
+    "update_home_visibility",
+    "update_second_hero",
+    "add_home_slide",
+    "update_home_slide",
+    "delete_home_slide",
+
+    # About page management
+    "update_about_page",
+    "add_about_value",
+    "delete_about_value",
+    "add_about_quality",
+    "delete_about_quality",
+    "add_about_journey",
+    "delete_about_journey",
+    "update_about_value",
+    "update_about_quality",
+    "update_about_journey",
+
+    # Contact page management
+    "add_contact_service",
+    "update_contact_service",
+    "delete_contact_service",
+    "add_contact_faq",
+    "update_contact_faq",
+    "delete_contact_faq",
+    "add_contact_social_link",
+    "update_contact_social_link",
+    "delete_contact_social_link",
+
+    # Inventory
+    "update_inventory_stock",
+}
+
+OWNER_ONLY_ACTIONS = {
+    "admin_users_page",
+    "create_admin_invitation",
+    "promote_customer_to_staff",
+    "change_staff_role",
+    "revoke_staff_access",
+}
+
+PERMISSION_GUARDS = {
+    "update_payment_status": payment_status_access_required,
+    "update_order_status": order_status_access_required,
+    "approve_return_exchange": return_exchange_access_required,
+    "reject_return_exchange": return_exchange_access_required,
+    "complete_return_exchange": return_exchange_access_required,
+    "products_page": product_management_access_required,
+    "categories_page": product_management_access_required,
+    "add_product_page": product_management_access_required,
+    "edit_product_page": product_management_access_required,
+    "delete_product_page": product_management_access_required,
+    "add_category": product_management_access_required,
+    "edit_category": product_management_access_required,
+    "delete_category": product_management_access_required,
+    "inventory_page": inventory_access_required,
+    "update_inventory_stock": inventory_access_required,
+    "coupons_page": coupon_access_required,
+    "create_coupon": coupon_access_required,
+    "update_coupon": coupon_access_required,
+    "toggle_coupon": coupon_access_required,
+    "delete_coupon": coupon_access_required,
+    "orders_page": order_view_access_required,
+    "admin_order_details": order_view_access_required,
+    "customers_page": customer_access_required,
+    "customer_details": customer_access_required,
+    "reviews_page": reviews_access_required,
+    "reports_page": reports_access_required,
+    "settings_page": general_settings_access_required,
+}
+
 for pattern in urlpatterns:
-    if pattern.name in {
-        "admin_users_page",
-        "create_admin_invitation",
-        "promote_customer_to_staff",
-        "change_staff_role",
-        "revoke_staff_access",
-    }:
-        pattern.callback = owner_access_required(pattern.callback)
+    name = pattern.name
+    view = pattern.callback
 
-    elif pattern.name == "update_payment_status":
-        pattern.callback = payment_status_access_required(pattern.callback)
+    if name == "logout_page":
+        pattern.callback = admin_logout_access_required(view)
+        continue
 
-    elif pattern.name == "update_order_status":
-        pattern.callback = order_status_access_required(pattern.callback)
+    if name in OWNER_ONLY_ACTIONS:
+        verified_view = owner_access_required(view)
+        protected_view = (
+            require_POST(verified_view)
+            if name in POST_ONLY_ACTIONS
+            else verified_view
+        )
 
-    elif pattern.name in RETURN_EXCHANGE_ACTIONS:
-        pattern.callback = return_exchange_access_required(pattern.callback)
+    elif name in PERMISSION_GUARDS:
+        verified_view = admin_session_verification_required(view)
+        method_view = (
+            require_POST(verified_view)
+            if name in POST_ONLY_ACTIONS
+            else verified_view
+        )
+        protected_view = PERMISSION_GUARDS[name](method_view)
 
-    elif pattern.name in PRODUCT_MANAGEMENT_ACTIONS:
-        pattern.callback = product_management_access_required(pattern.callback)
-
-    elif pattern.name in INVENTORY_ACTIONS:
-        pattern.callback = inventory_access_required(pattern.callback)
-
-    elif pattern.name in COUPON_ACTIONS:
-        pattern.callback = coupon_access_required(pattern.callback)
-
-    elif pattern.name in {"orders_page", "admin_order_details"}:
-        pattern.callback = order_view_access_required(pattern.callback)
-
-    elif pattern.name in CUSTOMER_ACTIONS:
-        pattern.callback = customer_access_required(pattern.callback)
-
-    elif pattern.name == "reviews_page":
-        pattern.callback = reviews_access_required(pattern.callback)
-
-    elif pattern.name == "reports_page":
-        pattern.callback = reports_access_required(pattern.callback)
-
-    elif pattern.name == "settings_page":
-        pattern.callback = general_settings_access_required(pattern.callback)
-
-    elif pattern.name in STORE_CONTENT_ACTIONS:
-        pattern.callback = store_content_access_required(pattern.callback)
+    elif name in STORE_CONTENT_ACTIONS:
+        verified_view = admin_session_verification_required(view)
+        method_view = (
+            require_POST(verified_view)
+            if name in POST_ONLY_ACTIONS
+            else verified_view
+        )
+        protected_view = store_content_access_required(method_view)
 
     else:
-        pattern.callback = admin_access_required(pattern.callback)
+        protected_view = admin_access_required(view)
 
-# Enforce password verification on every admin URL
-for pattern in urlpatterns:
-    pattern.callback = admin_session_verification_required(
-        pattern.callback
-    )
+    pattern.callback = protected_view
