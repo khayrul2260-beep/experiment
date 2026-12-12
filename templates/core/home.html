@@ -1,16 +1,59 @@
 {% extends "base.html" %}{% load static %}
 {% block content %}
-<section class="hero">
-  {% if hero and hero.image %}<img src="{{ hero.image.url }}" alt="{{ hero.title }}">{% endif %}
-  <div class="hero-text">
-    <p class="eyebrow">SAFALOOM — Premium Men's Fashion</p>
-    <h1>{{ hero.title|default:"Modesty Is True Elegance" }}</h1>
-    <p>{{ hero.subtitle|default:"Timeless essentials, honest fabrics and calm design — made for the modern man in Bangladesh." }}</p>
-    <a class="btn btn-light" href="{{ hero.button_url|default:'/shop/' }}">{{ hero.button_text|default:"Shop New Arrivals" }}</a>
+{# 1. Hero slider #}
+<section class="hero-slider" id="heroSlider" aria-roledescription="carousel" aria-label="Featured">
+  {% if hero_slides %}
+  {% for slide in hero_slides %}
+  <div class="hero-slide {% if forloop.first %}active{% endif %}" data-hero-slide role="group" aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ hero_slides|length }}">
+    <div class="hero-slide-inner">
+      <div class="hero-text">
+        <p class="hero-subtitle">{{ slide.title|default:"SAFALOOM" }}</p>
+        <h1 class="hero-title">{{ slide.title|default:"Modesty Is True Elegance" }}</h1>
+        {% if slide.subtitle %}<p class="hero-desc">{{ slide.subtitle }}</p>{% endif %}
+        <div class="hero-buttons">
+          <a class="hero-btn hero-btn-primary" href="{{ slide.button_url|default:'/shop/' }}">{{ slide.button_text|default:"Shop New Arrivals" }} <span aria-hidden="true">→</span></a>
+          <a class="hero-btn hero-btn-ghost" href="{% url 'catalog:list' %}">All Products</a>
+        </div>
+      </div>
+      <div class="hero-visual">{% if slide.image %}<img src="{{ slide.image.url }}" alt="{{ slide.title }}">{% else %}<img src="{% static 'images/placeholder.svg' %}" alt="{{ slide.title }}">{% endif %}</div>
+    </div>
   </div>
+  {% endfor %}
+  {% if hero_slides|length > 1 %}
+  <button type="button" class="hero-arrow prev" data-hero-prev aria-label="Previous slide">‹</button>
+  <button type="button" class="hero-arrow next" data-hero-next aria-label="Next slide">›</button>
+  <div class="hero-dots">{% for slide in hero_slides %}<button type="button" class="hero-dot {% if forloop.first %}active{% endif %}" data-hero-dot="{{ forloop.counter0 }}" aria-label="Go to slide {{ forloop.counter }}"></button>{% endfor %}</div>
+  {% endif %}
+  {% else %}
+  <div class="hero-slide active"><div class="hero-slide-inner">
+    <div class="hero-text"><p class="hero-subtitle">SAFALOOM — Premium Men's Fashion</p><h1 class="hero-title">Modesty Is True Elegance</h1>
+    <p class="hero-desc">{{ site.story_body|default:"Timeless essentials, honest fabrics and calm design — made for the modern man in Bangladesh." }}</p>
+    <div class="hero-buttons"><a class="hero-btn hero-btn-primary" href="{% url 'catalog:list' %}?sort=newest">Shop New Arrivals →</a><a class="hero-btn hero-btn-ghost" href="{% url 'catalog:list' %}">All Products</a></div></div>
+    <div class="hero-visual"><img src="{% static 'images/placeholder.svg' %}" alt="SAFALOOM collection"></div>
+  </div></div>
+  {% endif %}
 </section>
 
-<section class="section"><div class="section-head"><h2>Shop by Category</h2><a href="{% url 'catalog:list' %}">View all →</a></div>
+{# 2. Secondary hero #}
+<section class="second-hero">
+  <div>
+    <p class="eyebrow">SAFALOOM</p>
+    <h2>{{ site.story_title|default:"Modesty Is True Elegance" }}</h2>
+    <p>{{ site.story_body }}</p>
+    <a class="hero-btn hero-btn-primary" href="{% url 'core:about' %}">Our Story →</a>
+  </div>
+  {% with p=all_products.first %}{% if p and p.primary_image %}<img src="{{ p.primary_image.image.url }}" alt="{{ p.name }}" loading="lazy">{% else %}<img src="{% static 'images/placeholder.svg' %}" alt="SAFALOOM collection" loading="lazy">{% endif %}{% endwith %}
+</section>
+
+{# 3. Feature cards (legacy copy) #}
+<section class="feature-strip" aria-label="Why SAFALOOM">
+  <div class="feature-card"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3l2.5 5.2L20 9l-4 3.9.9 5.6L12 16l-4.9 2.5L8 12.9 4 9l5.5-.8z"/></svg><div><h3>Premium Quality</h3><p>Finest Materials</p></div></div>
+  <div class="feature-card"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg><div><h3>Timeless Design</h3><p>Modern &amp; Minimal</p></div></div>
+  <div class="feature-card"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><div><h3>Built To Last</h3><p>Durable &amp; Reliable</p></div></div>
+</section>
+
+{# 4. Categories #}
+<section class="section"><div class="section-head"><div><h2>Shop by Category</h2><p>Find your everyday essentials</p></div><a href="{% url 'catalog:list' %}">View All →</a></div>
   <div class="category-grid">
   {% for c in categories %}
     <a class="category-card" href="{% url 'catalog:list' %}?category={{ c.slug }}">
@@ -20,32 +63,20 @@
   </div>
 </section>
 
-{% if new_arrivals %}<section class="section"><div class="section-head"><h2>New Arrivals</h2><a href="{% url 'catalog:list' %}?sort=newest">Shop new →</a></div>
-<div class="product-grid">{% for p in new_arrivals %}{% include "includes/product_card.html" with product=p %}{% endfor %}</div></section>{% endif %}
-
-{% if featured %}<section class="section section-alt"><div class="section-head"><h2>Featured</h2></div>
+{# 5. Featured #}
+{% if featured %}<section class="section"><div class="section-head"><div><h2>Featured Products</h2><p>Handpicked essentials from SAFALOOM</p></div><a href="{% url 'catalog:list' %}">View All →</a></div>
 <div class="product-grid">{% for p in featured %}{% include "includes/product_card.html" with product=p %}{% endfor %}</div></section>{% endif %}
 
-{% if best_sellers %}<section class="section"><div class="section-head"><h2>Best Sellers</h2></div>
-<div class="product-grid">{% for p in best_sellers %}{% include "includes/product_card.html" with product=p %}{% endfor %}</div></section>{% endif %}
+{# 6. All products #}
+{% if all_products %}<section class="section"><div class="section-head"><div><h2>All Products</h2></div><a href="{% url 'catalog:list' %}">Shop All →</a></div>
+<div class="product-grid">{% for p in all_products %}{% include "includes/product_card.html" with product=p %}{% endfor %}</div></section>{% endif %}
 
-<section class="story">
-  <h2>{{ site.story_title }}</h2><p>{{ site.story_body }}</p>
-  <a class="btn btn-dark" href="{% url 'catalog:list' %}">Explore the Collection</a>
-</section>
+{# 7. New arrivals #}
+{% if new_arrivals %}<section class="section"><div class="section-head"><div><h2>New Arrivals</h2><p>The latest additions</p></div><a href="{% url 'catalog:list' %}?sort=newest">Shop New →</a></div>
+<div class="product-grid">{% for p in new_arrivals %}{% include "includes/product_card.html" with product=p %}{% endfor %}</div></section>{% endif %}
 
 {% if promo %}<section class="promo-banner"><h2>{{ promo.title }}</h2><p>{{ promo.text }}</p>{% if promo.button_url %}<a class="btn btn-light" href="{{ promo.button_url }}">{{ promo.button_text }}</a>{% endif %}</section>{% endif %}
 
-<section class="section philosophy"><h2>The SAFALOOM Philosophy</h2>
-<div class="three-grid">
-  <div><h3>Modest by design</h3><p>Clean silhouettes and considered coverage — elegance without excess.</p></div>
-  <div><h3>Honest quality</h3><p>Breathable fabrics chosen for Bangladesh's climate and everyday wear.</p></div>
-  <div><h3>Fair &amp; simple</h3><p>Clear pricing in Taka, cash on delivery, and easy order tracking by mobile number.</p></div>
-</div></section>
-
 <section class="section newsletter"><h2>Join the SAFALOOM list</h2><p>New arrivals and private offers. No spam.</p>
 <form method="post" action="{% url 'core:newsletter' %}">{% csrf_token %}<label class="sr-only" for="nl-email">Email</label><input id="nl-email" type="email" name="email" required placeholder="Your email"><button class="btn btn-dark" type="submit">Subscribe</button></form></section>
-
-<section class="section social"><div class="section-head"><h2>@SAFALOOM on Instagram</h2>{% if site.instagram_url %}<a href="{{ site.instagram_url }}" rel="noopener">Follow →</a>{% endif %}</div>
-<div class="product-grid">{% for p in featured|slice:":4" %}{% include "includes/product_card.html" with product=p %}{% endfor %}</div></section>
 {% endblock %}

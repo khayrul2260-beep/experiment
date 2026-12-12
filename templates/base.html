@@ -10,43 +10,94 @@
 <meta property="og:description" content="{% block og_description %}Modesty Is True Elegance. Premium men's fashion from Bangladesh.{% endblock %}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ request.build_absolute_uri }}">
+<link rel="icon" type="image/png" href="{% static 'images/admin_logo.png' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Oswald:wght@400;500;600&family=Black+Ops+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'css/main.css' %}">
 {% block extra_head %}{% endblock %}
 </head>
 <body>
-{% if site.announcement_text %}<div class="announcement">{{ site.announcement_text }}</div>{% endif %}
-<header class="site-header">
-  <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button>
-  <a class="brand" href="{% url 'core:home' %}" aria-label="SAFALOOM home">SAFALOOM<span>Modesty Is True Elegance</span></a>
-  <nav class="main-nav" aria-label="Main">
-    <a href="{% url 'catalog:list' %}?sort=newest">New Arrivals</a>
-    <a href="{% url 'catalog:list' %}">Men</a>
-    <a href="{% url 'catalog:list' %}?category=t-shirts">T-Shirts</a>
-    <a href="{% url 'catalog:list' %}?category=shirts">Shirts</a>
-    <a href="{% url 'catalog:list' %}?category=punjabi">Punjabi</a>
-    <a href="{% url 'catalog:list' %}?category=essentials">Essentials</a>
-  </nav>
-  <div class="header-actions">
-    <button class="icon-btn" id="searchBtn" aria-label="Search">⌕</button>
-    {% if user.is_authenticated %}<a class="icon-btn" href="{% url 'accounts:dashboard' %}" aria-label="Account">◯</a>
-    {% else %}<a class="icon-btn" href="{% url 'accounts:login' %}" aria-label="Account">◯</a>{% endif %}
-    <a class="icon-btn" href="{% url 'accounts:wishlist' %}" aria-label="Wishlist">♡<span class="count" data-wishlist-count>{% if wishlist_count %}{{ wishlist_count }}{% endif %}</span></a>
-    <a class="icon-btn" href="{% url 'cart:page' %}" aria-label="Shopping cart">🛍<span class="count">{% if cart_count %}{{ cart_count }}{% endif %}</span></a>
+<div class="nafi-topbar">
+  <div class="nafi-topbar-container">
+    <div class="topbar-left">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 8h13v9H1zM14 11h4l3 3v3h-7z"/><circle cx="6" cy="19" r="1.8"/><circle cx="17" cy="19" r="1.8"/></svg>
+      <span>{% if site.announcement_text %}{{ site.announcement_text }}{% else %}Free Shipping on orders over ৳2000{% endif %}</span>
+    </div>
+    <div class="topbar-right">
+      <a href="{% url 'core:faq' %}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M3 14a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2H3zM21 14a2 2 0 0 0-2 2v1a2 2 0 0 0 2 2h0zM21 14v3a3 3 0 0 1-3 3h-2"/></svg><span>Help Center</span></a>
+      <span class="topbar-divider" aria-hidden="true"></span>
+      <a href="{% url 'orders:track' %}"><span>Track Order</span></a>
+    </div>
   </div>
-</header>
+</div>
+<nav class="nafi-navbar" aria-label="Main">
+  <div class="nafi-navbar-container">
+    <button type="button" class="nafi-mobile-toggle menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <div class="nafi-logo">
+      <a href="{% url 'core:home' %}" class="logo_" aria-label="SAFALOOM home">
+        <img src="{% static 'images/logo_brand.png' %}" alt="SAFALOOM" class="brand_logo_">
+        <img src="{% static 'images/nafi_title.png' %}" alt="SAFALOOM" class="brand_title_">
+      </a>
+    </div>
+    <div class="nafi-navigation">
+      <ul class="nafi-menu">
+        <li class="nav-item"><a href="{% url 'core:home' %}" class="nav-link_ {% if request.resolver_match.namespace == 'core' and request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a></li>
+        <li class="nav-item nav-dropdown" id="shopDropdown">
+          <button type="button" class="nav-link_ dropdown-trigger" id="shopDropdownBtn" aria-expanded="false" aria-haspopup="true"><span>Shop</span><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="nafi-dropdown" role="menu">
+            <a href="{% url 'catalog:list' %}" class="dropdown-item" role="menuitem">All Products</a>
+            {% for category in nav_categories %}<a href="{% url 'catalog:list' %}?category={{ category.slug }}" class="dropdown-item" role="menuitem">{{ category.name }}</a>{% empty %}<span class="dropdown-item">No categories yet</span>{% endfor %}
+          </div>
+        </li>
+        <li class="nav-item"><a href="{% url 'catalog:list' %}?sort=newest" class="nav-link_">New Arrivals</a></li>
+        <li class="nav-item"><a href="{% url 'core:about' %}" class="nav-link_ {% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a></li>
+        <li class="nav-item"><a href="{% url 'core:contact' %}" class="nav-link_ {% if request.resolver_match.url_name == 'contact' %}active{% endif %}">Contact</a></li>
+      </ul>
+    </div>
+    <div class="nafi-actions">
+      <button type="button" class="nafi-action" id="searchBtn" aria-label="Search" aria-expanded="false" aria-controls="searchBar">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></svg>
+      </button>
+      <a class="nafi-action" href="{% url 'accounts:wishlist' %}" aria-label="Wishlist">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 9 2.8C21 15 12 20.5 12 20.5z"/></svg>
+        {% if wishlist_count %}<span class="cart-count" data-wishlist-count>{{ wishlist_count }}</span>{% endif %}
+      </a>
+      <a class="nafi-action" href="{% url 'cart:page' %}" aria-label="Shopping bag">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        {% if cart_count %}<span class="cart-count">{{ cart_count }}</span>{% endif %}
+      </a>
+      <div class="navbar-account">
+        {% if user.is_authenticated %}
+        <a href="{% url 'accounts:dashboard' %}" class="account-btn" aria-label="Account">
+          <span class="account-avatar-placeholder" aria-hidden="true">{{ user.email|first|upper }}</span><span class="account-text">Account</span>
+        </a>
+        {% else %}
+        <a href="{% url 'accounts:login' %}" class="account-btn" aria-label="Account">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg><span class="account-text">Account</span>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
 <form class="search-bar" id="searchBar" method="get" action="{% url 'catalog:list' %}" hidden>
   <input type="search" name="q" placeholder="Search products…" aria-label="Search products" value="{{ q }}">
   <button type="submit" class="btn btn-dark">Search</button>
 </form>
 <nav class="mobile-nav" id="mobileNav" aria-label="Mobile" hidden>
+  <a href="{% url 'core:home' %}">Home</a>
+  <button type="button" class="link-btn mobile-cat" id="mobileShopBtn" aria-expanded="false" aria-controls="mobileShopSub">Shop <span aria-hidden="true">▾</span></button>
+  <div class="mobile-subnav" id="mobileShopSub" hidden>
+    <a href="{% url 'catalog:list' %}">All Products</a>
+    {% for category in nav_categories %}<a href="{% url 'catalog:list' %}?category={{ category.slug }}">{{ category.name }}</a>{% endfor %}
+  </div>
   <a href="{% url 'catalog:list' %}?sort=newest">New Arrivals</a>
-  <a href="{% url 'catalog:list' %}">Men</a>
-  <a href="{% url 'catalog:list' %}?category=t-shirts">T-Shirts</a>
-  <a href="{% url 'catalog:list' %}?category=shirts">Shirts</a>
-  <a href="{% url 'catalog:list' %}?category=punjabi">Punjabi</a>
-  <a href="{% url 'catalog:list' %}?category=essentials">Essentials</a>
-  <a href="{% url 'orders:track' %}">Track Order</a>
+  <a href="{% url 'accounts:wishlist' %}">Wishlist</a>
+  <a href="{% url 'core:about' %}">About</a>
   <a href="{% url 'core:contact' %}">Contact</a>
+  <a href="{% url 'orders:track' %}">Track Order</a>
   {% if user.is_authenticated %}
     <a href="{% url 'accounts:dashboard' %}">My Account</a><a href="{% url 'accounts:my_orders' %}">My Orders</a>
     <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="link-btn" type="submit">Logout</button></form>
@@ -56,16 +107,43 @@
 {% if messages %}<div class="messages">{% for m in messages %}<p class="msg msg-{{ m.tags }}">{{ m }}</p>{% endfor %}</div>{% endif %}
 {% block content %}{% endblock %}
 </main>
-<footer class="site-footer">
-  <div class="footer-grid">
-    <div><p class="brand brand-footer">SAFALOOM</p><p>Modesty Is True Elegance</p>
+<footer class="site-footer nafi-footer">
+  <div class="footer-grid footer-container">
+    <div class="footer-brand">
+      <a href="{% url 'core:home' %}" class="logo" aria-label="SAFALOOM home">
+        <img src="{% static 'images/nafi.png' %}" alt="SAFALOOM" class="brand_logo">
+        <img src="{% static 'images/logo_title.png' %}" alt="SAFALOOM" class="brand_title">
+      </a>
       {% if site.support_email %}<p><a href="mailto:{{ site.support_email }}">{{ site.support_email }}</a></p>{% endif %}
       {% if site.support_phone %}<p>{{ site.support_phone }}</p>{% endif %}
       {% if site.store_address %}<p>{{ site.store_address }}</p>{% endif %}
-      <p>{% if site.facebook_url %}<a href="{{ site.facebook_url }}" rel="noopener">Facebook</a>{% endif %} {% if site.instagram_url %}<a href="{{ site.instagram_url }}" rel="noopener">Instagram</a>{% endif %}</p></div>
+      {% if site.facebook_url or site.instagram_url %}
+      <div class="footer-social">
+        {% if site.facebook_url %}<a href="{{ site.facebook_url }}" rel="noopener" aria-label="Facebook"><svg class="svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h3V4.5h-3c-2.2 0-4 1.8-4 4V11H7v3.5h3V21h3.5v-6.5h3l.5-3.5h-3.5V8.7c0-.4.3-.7.5-.7z"/></svg></a>{% endif %}
+        {% if site.instagram_url %}<a href="{{ site.instagram_url }}" rel="noopener" aria-label="Instagram"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></a>{% endif %}
+      </div>
+      {% endif %}
+    </div>
     <nav aria-label="Shop"><h3>Shop</h3><a href="{% url 'catalog:list' %}">All Products</a><a href="{% url 'catalog:list' %}?sort=newest">New Arrivals</a><a href="{% url 'cart:page' %}">Cart</a><a href="{% url 'orders:track' %}">Track Order</a></nav>
-    <nav aria-label="Help"><h3>Help</h3><a href="{% url 'core:faq' %}">FAQ</a><a href="{% url 'core:shipping' %}">Shipping</a><a href="{% url 'core:returns_policy' %}">Returns &amp; Exchange</a><a href="{% url 'core:contact' %}">Contact</a></nav>
-    <nav aria-label="Legal"><h3>Company</h3><a href="{% url 'core:privacy' %}">Privacy Policy</a><a href="{% url 'core:terms' %}">Terms &amp; Conditions</a><a href="{% url 'accounts:wishlist' %}">Wishlist</a></nav>
+    <nav aria-label="Help"><h3>Customer Care</h3><a href="{% url 'core:contact' %}">Contact Us</a><a href="{% url 'core:shipping' %}">Shipping &amp; Delivery</a><a href="{% url 'core:returns_policy' %}">Return &amp; Exchange</a><a href="{% url 'core:faq' %}">FAQ</a></nav>
+    <nav aria-label="Company"><h3>About SAFALOOM</h3><a href="{% url 'core:about' %}">Our Story</a><a href="{% url 'core:privacy' %}">Privacy Policy</a><a href="{% url 'core:terms' %}">Terms &amp; Conditions</a><a href="{% url 'accounts:wishlist' %}">Wishlist</a></nav>
+    <div class="footer-newsletter">
+      <span class="newsletter-label">STAY CONNECTED</span>
+      <h3>Join the SAFALOOM community.</h3>
+      <p>Be the first to discover new collections, exclusive offers and style updates.</p>
+      <form class="newsletter-form" method="post" action="{% url 'core:newsletter' %}">{% csrf_token %}
+        <div class="newsletter-input-wrapper">
+          <label class="sr-only" for="footer-nl-email">Email</label>
+          <input id="footer-nl-email" type="email" name="email" placeholder="Your email address" autocomplete="email" required>
+          <button type="submit" aria-label="Subscribe"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="footer-trust">
+    <div class="trust-item"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><div><strong>Secure Payment</strong><span>Safe &amp; trusted checkout</span></div></div>
+    <div class="trust-item"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 8h13v9H1zM14 11h4l3 3v3h-7z"/><circle cx="6" cy="19" r="1.8"/><circle cx="17" cy="19" r="1.8"/></svg><div><strong>Fast Delivery</strong><span>Reliable delivery service</span></div></div>
+    <div class="trust-item"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><strong>Easy Tracking</strong><span>Track by order number + mobile</span></div></div>
   </div>
   <p class="copyright">© {% now "Y" %} SAFALOOM. All rights reserved. Prices in Bangladeshi Taka (BDT).</p>
 </footer>

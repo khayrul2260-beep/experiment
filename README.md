@@ -40,7 +40,7 @@ python manage.py runserver
 ```bash
 python manage.py check
 python manage.py makemigrations --check --dry-run
-python manage.py test           # 100 tests (see AUDIT.md)
+python manage.py test           # 103 tests (see AUDIT.md, UI_MAPPING.md)
 python manage.py collectstatic --noinput
 ```
 

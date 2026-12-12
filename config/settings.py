@@ -38,6 +38,7 @@ TEMPLATES = [{
         "django.contrib.messages.context_processors.messages",
         "core.context_processors.site_settings",
         "core.context_processors.cart_counts",
+        "core.context_processors.nav_categories",
     ]},
 }]
 WSGI_APPLICATION = "config.wsgi.application"

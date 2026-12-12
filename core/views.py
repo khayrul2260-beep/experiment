@@ -12,18 +12,25 @@ from .models import FAQ, HeroSlide, PromoBanner
 
 
 def home(request):
-    hero = HeroSlide.objects.filter(is_active=True).first()
+    hero_slides = list(HeroSlide.objects.filter(is_active=True))
+    hero = hero_slides[0] if hero_slides else None
     categories = Category.objects.filter(is_active=True)[:6]
     base = Product.objects.filter(is_active=True).select_related("category").prefetch_related("images", "sizes")
     return render(request, "core/home.html", {
         "hero": hero,
+        "hero_slides": hero_slides,
         "categories": categories,
+        "all_products": base.order_by("-created_at")[:10],
         "new_arrivals": base.filter(is_new_arrival=True)[:8],
         "featured": base.filter(is_featured=True)[:8],
         "best_sellers": base.filter(is_best_seller=True)[:8],
         "promo": PromoBanner.objects.filter(is_active=True).first(),
         "newsletter_form": NewsletterForm(),
     })
+
+
+def about(request):
+    return render(request, "core/about.html", {})
 
 
 def contact(request):

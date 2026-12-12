@@ -1,35 +1,77 @@
 {% load static %}<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{% block title %}Dashboard — SAFALOOM{% endblock %}</title><link rel="stylesheet" href="{% static 'css/main.css' %}"><link rel="stylesheet" href="{% static 'css/dashboard.css' %}"></head>
+<title>{% block title %}Dashboard — SAFALOOM{% endblock %}</title>
+<link rel="icon" type="image/png" href="{% static 'images/admin_logo.png' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"></head>
 <body class="dash-body">
-<button class="menu-btn dash-menu-btn" id="menuBtn" aria-label="Toggle dashboard menu">☰ Menu</button>
+<div class="sidebar-header">
+  <a href="{% url 'dashboard:home' %}" aria-label="SAFALOOM Admin home" style="display:flex;height:100%;align-items:center">
+    <img src="{% static 'images/admin_logo.png' %}" alt="" style="height:48px;width:auto">
+    <img class="brand-title-img" src="{% static 'images/brand_title.png' %}" alt="SAFALOOM" style="height:40px;width:auto">
+  </a>
+</div>
+<header class="top-navbar">
+  <div class="navbar-left">
+    <button type="button" class="nav-btn dash-menu-btn" id="menuBtn" aria-label="Toggle dashboard menu" aria-expanded="false" aria-controls="sidebar">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <div class="page-title">
+      <h1>{% block page_heading %}{% if request.resolver_match.url_name == 'products' or request.resolver_match.url_name == 'product_create' or request.resolver_match.url_name == 'product_edit' %}Products{% elif request.resolver_match.url_name == 'orders' or request.resolver_match.url_name == 'order_detail' %}Orders{% elif request.resolver_match.url_name == 'categories' %}Categories{% elif request.resolver_match.url_name == 'customers' or request.resolver_match.url_name == 'customer_detail' %}Customers{% elif request.resolver_match.url_name == 'inventory' %}Inventory{% elif request.resolver_match.url_name == 'coupons' or request.resolver_match.url_name == 'coupon_create' or request.resolver_match.url_name == 'coupon_edit' %}Coupons{% elif request.resolver_match.url_name == 'promotions' %}Promotions{% elif request.resolver_match.url_name == 'reviews' %}Reviews{% elif request.resolver_match.url_name == 'returns' %}Returns{% elif request.resolver_match.url_name == 'messages' %}Messages{% elif request.resolver_match.url_name == 'homepage' %}Homepage{% elif request.resolver_match.url_name == 'delivery' %}Delivery{% elif request.resolver_match.url_name == 'settings' %}Store Settings{% elif request.resolver_match.url_name == 'reports' %}Reports{% elif request.resolver_match.url_name == 'staff' %}Staff &amp; Roles{% elif request.resolver_match.url_name == 'logs' %}Activity Logs{% else %}Dashboard{% endif %}{% endblock %}</h1>
+      <p>Welcome to SAFALOOM</p>
+    </div>
+  </div>
+  <div class="navbar-right">
+    {% if "orders" in sections %}<form class="search-box" method="get" action="{% url 'dashboard:orders' %}" role="search"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></svg><input type="search" name="q" placeholder="Search orders…" aria-label="Search orders" value="{{ q }}"></form>
+    {% elif "products" in sections %}<form class="search-box" method="get" action="{% url 'dashboard:products' %}" role="search"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></svg><input type="search" name="q" placeholder="Search products…" aria-label="Search products" value="{{ q }}"></form>{% endif %}
+    <a class="nav-btn hide-sm" href="{% url 'core:home' %}" aria-label="Back to store" title="Back to Store"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 11l9-7 9 7M5 9v11h14V9"/></svg></a>
+    <a class="nav-btn hide-sm" href="{% url 'accounts:profile' %}" aria-label="Profile" title="Profile"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></a>
+  </div>
+</header>
 <div class="dash-layout">
 <aside class="sidebar" id="sidebar">
-  <a class="brand brand-dark" href="{% url 'dashboard:home' %}">SAFALOOM<span>Admin</span></a>
-  {% if "overview" in sections %}<a href="{% url 'dashboard:home' %}">Overview</a>{% endif %}
-  {% if "products" in sections %}<a href="{% url 'dashboard:products' %}">Products</a>{% endif %}
-  {% if "categories" in sections %}<a href="{% url 'dashboard:categories' %}">Categories</a>{% endif %}
-  {% if "orders" in sections %}<a href="{% url 'dashboard:orders' %}">Orders</a>{% endif %}
-  {% if "customers" in sections %}<a href="{% url 'dashboard:customers' %}">Customers</a>{% endif %}
-  {% if "inventory" in sections %}<a href="{% url 'dashboard:inventory' %}">Inventory</a>{% endif %}
-  {% if "coupons" in sections %}<a href="{% url 'dashboard:coupons' %}">Coupons</a>{% endif %}
-  {% if "promotions" in sections %}<a href="{% url 'dashboard:promotions' %}">Promotions</a>{% endif %}
-  {% if "reviews" in sections %}<a href="{% url 'dashboard:reviews' %}">Reviews</a>{% endif %}
-  {% if "returns" in sections %}<a href="{% url 'dashboard:returns' %}">Returns / Exchange</a>{% endif %}
-  {% if "messages" in sections %}<a href="{% url 'dashboard:messages' %}">Messages</a>{% endif %}
-  {% if "homepage" in sections %}<a href="{% url 'dashboard:homepage' %}">Homepage</a>{% endif %}
-  {% if "delivery" in sections %}<a href="{% url 'dashboard:delivery' %}">Delivery</a>{% endif %}
-  {% if "settings" in sections %}<a href="{% url 'dashboard:settings' %}">Store Settings</a>{% endif %}
-  {% if "reports" in sections %}<a href="{% url 'dashboard:reports' %}">Reports</a>{% endif %}
-  {% if "staff" in sections %}<a href="{% url 'dashboard:staff' %}">Staff &amp; Roles</a>{% endif %}
-  {% if "logs" in sections %}<a href="{% url 'dashboard:logs' %}">Activity Logs</a>{% endif %}
-  <a href="{% url 'admin:index' %}">Django Admin</a>
-  <a href="{% url 'core:home' %}">View Store</a>
-  <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="link-btn">Logout ({{ user.email }} · {{ user.role }})</button></form>
+  <div class="sidemenu">
+  <button type="button" class="sidebar-collapse-btn" id="sidebarCollapseBtn" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M14 12h4"/></svg></button>
+  <nav class="sidebar-menu" aria-label="Dashboard">
+    {% if "overview" in sections or "products" in sections or "categories" in sections or "orders" in sections or "customers" in sections %}<p class="menu-title">Main</p>{% endif %}
+    {% if "overview" in sections %}<a href="{% url 'dashboard:home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg><span>Dashboard</span></a>{% endif %}
+    {% if "products" in sections %}<a href="{% url 'dashboard:products' %}" class="{% if request.resolver_match.url_name in 'products,product_create,product_edit' %}active{% endif %}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l8 4v10l-8 4-8-4V7zM12 3v18M4 7l8 4 8-4"/></svg><span>Products</span></a>{% endif %}
+    {% if "categories" in sections %}<a href="{% url 'dashboard:categories' %}" class="{% if request.resolver_match.url_name == 'categories' %}active{% endif %}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="8" cy="8" r="1.6"/></svg><span>Categories</span></a>{% endif %}
+    {% if "orders" in sections %}<a href="{% url 'dashboard:orders' %}" class="{% if request.resolver_match.url_name in 'orders,order_detail' %}active{% endif %}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Orders</span></a>{% endif %}
+    {% if "customers" in sections %}<a href="{% url 'dashboard:customers' %}" class="{% if request.resolver_match.url_name in 'customers,customer_detail' %}active{% endif %}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3 3.5-4.5 6.5-4.5s5.5 1.5 6.5 4.5M16 5.5a3.5 3.5 0 0 1 0 6M18 15.7c1.8.6 3 1.9 3.5 4.3"/></svg><span>Customers</span></a>{% endif %}
+
+    {% if "inventory" in sections or "coupons" in sections or "promotions" in sections or "reviews" in sections or "returns" in sections %}<p class="menu-title">Manage</p>{% endif %}
+    {% if "inventory" in sections %}<a href="{% url 'dashboard:inventory' %}" class="{% if request.resolver_match.url_name == 'inventory' %}active{% endif %}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8l9-4 9 4v8l-9 4-9-4zM3 8l9 4 9-4M12 12v8"/></svg><span>Inventory</span></a>{% endif %}
+    {% if "coupons" in sections %}<a href="{% url 'dashboard:coupons' %}" class="{% if request.resolver_match.url_name in 'coupons,coupon_create,coupon_edit' %}active{% endif %}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 0 0-4zM13 5v14" stroke-dasharray="2 3"/></svg><span>Coupons</span></a>{% endif %}
+    {% if "promotions" in sections %}<a href="{% url 'dashboard:promotions' %}" class="{% if request.resolver_match.url_name == 'promotions' %}active{% endif %}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/></svg><span>Promotions</span></a>{% endif %}
+    {% if "reviews" in sections %}<a href="{% url 'dashboard:reviews' %}" class="{% if request.resolver_match.url_name == 'reviews' %}active{% endif %}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4l-5.2 2.7 1-5.8L3.5 9.2l5.9-.8z"/></svg><span>Reviews</span></a>{% endif %}
+    {% if "returns" in sections %}<a href="{% url 'dashboard:returns' %}" class="{% if request.resolver_match.url_name == 'returns' %}active{% endif %}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Returns / Exchange</span></a>{% endif %}
+
+    {% if "messages" in sections or "homepage" in sections or "delivery" in sections %}<p class="menu-title">Content</p>{% endif %}
+    {% if "messages" in sections %}<a href="{% url 'dashboard:messages' %}" class="{% if request.resolver_match.url_name == 'messages' %}active{% endif %}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Messages</span></a>{% endif %}
+    {% if "homepage" in sections %}<a href="{% url 'dashboard:homepage' %}" class="{% if request.resolver_match.url_name == 'homepage' %}active{% endif %}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 11l9-7 9 7M5 9v11h14V9"/></svg><span>Homepage</span></a>{% endif %}
+    {% if "delivery" in sections %}<a href="{% url 'dashboard:delivery' %}" class="{% if request.resolver_match.url_name == 'delivery' %}active{% endif %}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 8h13v9H1zM14 11h4l3 3v3h-7z"/><circle cx="6" cy="19" r="1.8"/><circle cx="17" cy="19" r="1.8"/></svg><span>Delivery</span></a>{% endif %}
+
+    {% if "settings" in sections or "reports" in sections or "staff" in sections or "logs" in sections %}<p class="menu-title">System</p>{% endif %}
+    {% if "reports" in sections %}<a href="{% url 'dashboard:reports' %}" class="{% if request.resolver_match.url_name == 'reports' %}active{% endif %}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reports</span></a>{% endif %}
+    {% if "settings" in sections %}<a href="{% url 'dashboard:settings' %}" class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3H9.8L9.4 5.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4.4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg><span>Store Settings</span></a>{% endif %}
+    {% if "staff" in sections %}<a href="{% url 'dashboard:staff' %}" class="{% if request.resolver_match.url_name == 'staff' %}active{% endif %}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg><span>Staff &amp; Roles</span></a>{% endif %}
+    {% if "logs" in sections %}<a href="{% url 'dashboard:logs' %}" class="{% if request.resolver_match.url_name == 'logs' %}active{% endif %}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>Activity Logs</span></a>{% endif %}
+    <a href="{% url 'admin:index' %}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Django Admin</span></a>
+    <a href="{% url 'core:home' %}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 11l9-7 9 7M5 9v11h14V9"/></svg><span>View Store</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <a class="sidebar-profile" href="{% url 'accounts:profile' %}"><span class="avatar" aria-hidden="true">{{ user.email|first|upper }}</span><span class="txt">{{ user.email }}<small>{{ user.role }}</small></span></a>
+    <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="logout-btn" type="submit"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="txt">Logout</span></button></form>
+  </div>
+  </div>
 </aside>
-<main class="dash-main">
+<main class="dash-main"><div class="main-content">
 {% if messages %}{% for m in messages %}<p class="msg msg-{{ m.tags }}">{{ m }}</p>{% endfor %}{% endif %}
 {% block content %}{% endblock %}
-</main></div>
+</div></main></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden style="position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:.8rem 1.4rem;border-radius:999px;z-index:1300;font-weight:600"></div>
 <script src="{% static 'js/main.js' %}" defer></script>
+{% block extra_js %}{% endblock %}
 </body></html>

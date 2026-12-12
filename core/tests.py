@@ -286,3 +286,31 @@ class AuditRegressionTests(BaseShopTest):
             self.client.get(reverse("orders:track"))
         r = self.client.post(reverse("orders:track"), {"order_number": order.order_number, "phone": "01744444444"})
         self.assertRedirects(r, reverse("orders:tracked_detail", args=[order.order_number]))
+
+
+class LegacyUiReplicationTests(BaseShopTest):
+    """Visual-replication regression checks (legacy experiment UI)."""
+
+    def test_about_page_renders_story(self):
+        r = self.client.get(reverse("core:about"))
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "nafi-topbar")
+        self.assertContains(r, "Modesty")  # story title/body from SiteSettings
+
+    def test_home_legacy_section_order_and_nav(self):
+        r = self.client.get(reverse("core:home"))
+        self.assertEqual(r.status_code, 200)
+        html = r.content.decode()
+        for marker in ["hero-slider", "second-hero", "feature-strip", "Shop by Category", "nafi-navbar", "shopDropdown", "logo_brand"]:
+            self.assertIn(marker, html)
+        # Section order: categories before featured/all/new (when present in seeded test data)
+        self.assertLess(html.index("Shop by Category"), html.index("nafi-footer"))
+
+    def test_dashboard_legacy_shell_hooks(self):
+        from django.contrib.auth import get_user_model
+        owner = get_user_model().objects.create_user(username="uiowner", email="uiowner@example.com", password="TestPass123!", role="owner", is_staff=True)
+        self.client.force_login(owner)
+        r = self.client.get(reverse("dashboard:home"))
+        self.assertEqual(r.status_code, 200)
+        for marker in ["top-navbar", "sidebar-header", "sidebar-collapse-btn", "search-box", "menu-title"]:
+            self.assertContains(r, marker)

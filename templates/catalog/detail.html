@@ -5,7 +5,7 @@
 {% block extra_head %}<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"{{ product.name|escapejs }}","description":"{{ product.short_description|escapejs }}","offers":{"@type":"Offer","priceCurrency":"BDT","price":"{{ product.price }}","availability":"https://schema.org/{% if product.is_in_stock %}InStock{% else %}OutOfStock{% endif %}"}}</script>{% endblock %}
 {% block content %}
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a> / <a href="{% url 'catalog:list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a> / <span>{{ product.name }}</span></nav>
-<section class="product-detail">
+<section class="product-detail product-detail-page">
   <div class="gallery">
     {% with img=product.primary_image %}
       {% if img %}<img id="mainImage" src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}">{% else %}<img id="mainImage" src="{% static 'images/placeholder.svg' %}" alt="{{ product.name }}">{% endif %}
@@ -35,7 +35,7 @@
       <label>Quantity <input type="number" name="quantity" id="qtyInput" value="1" min="1" max="99" required></label>
       <div class="detail-actions">
         <button class="btn btn-dark" type="submit" {% if not product.is_in_stock %}disabled{% endif %}>Add to Cart</button>
-        <button class="btn btn-outline" type="submit" name="next" value="buy_now" formaction="{% url 'cart:buy_now' %}" {% if not product.is_in_stock %}disabled{% endif %}>Buy Now</button>
+        <button class="btn btn-outline btn-buy" type="submit" name="next" value="buy_now" formaction="{% url 'cart:buy_now' %}" {% if not product.is_in_stock %}disabled{% endif %}>Buy Now</button>
       </div>
     </form>
     <form method="post" action="{% url 'accounts:wishlist_toggle' %}" class="wishlist-form">{% csrf_token %}<input type="hidden" name="product_id" value="{{ product.pk }}"><button class="btn btn-ghost" type="submit">{% if in_wishlist %}♥ Saved to Wishlist{% else %}♡ Add to Wishlist{% endif %}</button></form>

@@ -25,3 +25,12 @@ def cart_counts(request):
     except Exception:
         pass
     return {"cart_count": count, "wishlist_count": wishlist_count}
+
+
+def nav_categories(request):
+    try:
+        from catalog.models import Category
+        cats = list(Category.objects.filter(is_active=True).order_by("sort_order", "name")[:20])
+    except Exception:
+        cats = []
+    return {"nav_categories": cats}
