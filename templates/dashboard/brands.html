@@ -1,0 +1,3 @@
+{% extends "dashboard/base.html" %}{% block content %}<h1>Brands</h1>
+<form method="post" enctype="multipart/form-data" class="form-card">{% csrf_token %}{{ form.as_p }}<button class="btn btn-dark" type="submit">Save Brand</button><p class="muted">Leave slug blank to auto-generate it from the name.</p></form>
+{% for b in brands %}<p>{{ b.name }} ({{ b.slug }}) — {{ b.products.count }} products · {{ b.is_active|yesno:"active,inactive" }} <a href="{{ b.get_absolute_url }}">View in shop</a></p>{% empty %}<p>No brands yet.</p>{% endfor %}{% endblock %}

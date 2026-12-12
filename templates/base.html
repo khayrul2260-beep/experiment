@@ -83,8 +83,9 @@
   </div>
 </nav>
 <form class="search-bar" id="searchBar" method="get" action="{% url 'catalog:list' %}" hidden>
-  <input type="search" name="q" placeholder="Search products…" aria-label="Search products" value="{{ q }}">
+  <input type="search" name="q" id="searchInput" placeholder="Search products…" aria-label="Search products" value="{{ q }}" autocomplete="off">
   <button type="submit" class="btn btn-dark">Search</button>
+  <div id="searchSuggest" class="search-suggest" hidden></div>
 </form>
 <nav class="mobile-nav" id="mobileNav" aria-label="Mobile" hidden>
   <a href="{% url 'core:home' %}">Home</a>

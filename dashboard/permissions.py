@@ -7,8 +7,8 @@ from .models import StaffActivityLog
 
 # Server-side role map. Frontend hiding is never authorization.
 ROLE_SECTIONS = {
-    "owner": {"overview", "products", "categories", "orders", "customers", "inventory", "coupons", "promotions", "reviews", "returns", "messages", "homepage", "delivery", "settings", "reports", "staff", "logs"},
-    "manager": {"overview", "products", "categories", "orders", "customers", "inventory", "coupons", "promotions", "reviews", "returns", "messages", "homepage", "delivery", "reports"},
+    "owner": {"overview", "products", "categories", "brands", "orders", "customers", "inventory", "coupons", "promotions", "reviews", "returns", "messages", "homepage", "delivery", "settings", "reports", "analytics", "staff", "logs"},
+    "manager": {"overview", "products", "categories", "brands", "orders", "customers", "inventory", "coupons", "promotions", "reviews", "returns", "messages", "homepage", "delivery", "reports", "analytics"},
     "support": {"overview", "orders", "customers", "reviews", "returns", "messages"},
     "warehouse": {"overview", "orders", "inventory"},
     "customer": set(),

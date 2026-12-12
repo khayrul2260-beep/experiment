@@ -75,6 +75,9 @@
 {% if new_arrivals %}<section class="section"><div class="section-head"><div><h2>New Arrivals</h2><p>The latest additions</p></div><a href="{% url 'catalog:list' %}?sort=newest">Shop New →</a></div>
 <div class="product-grid">{% for p in new_arrivals %}{% include "includes/product_card.html" with product=p %}{% endfor %}</div></section>{% endif %}
 
+{% if recently_viewed %}<section class="section"><div class="section-head"><div><h2>Recently Viewed</h2><p>Continue exploring</p></div></div>
+<div class="product-grid">{% for p in recently_viewed %}{% include "includes/product_card.html" with product=p %}{% endfor %}</div></section>{% endif %}
+
 {% if promo %}<section class="promo-banner"><h2>{{ promo.title }}</h2><p>{{ promo.text }}</p>{% if promo.button_url %}<a class="btn btn-light" href="{{ promo.button_url }}">{{ promo.button_text }}</a>{% endif %}</section>{% endif %}
 
 <section class="section newsletter"><h2>Join the SAFALOOM list</h2><p>New arrivals and private offers. No spam.</p>

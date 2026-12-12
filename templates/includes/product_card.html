@@ -9,10 +9,12 @@
     {% if not product.is_in_stock %}<span class="badge badge-out">Out of Stock</span>{% endif %}
   </a>
   <div class="card-actions">
+    <form method="post" action="{% url 'catalog:compare_toggle' %}" class="compare-form">{% csrf_token %}<input type="hidden" name="product_id" value="{{ product.pk }}"><button type="submit" class="btn btn-ghost" aria-label="Compare {{ product.name }}">{% if product.pk in compare_ids %}✓ Comparing{% else %}Compare{% endif %}</button></form>
     <form method="post" action="{% url 'accounts:wishlist_toggle' %}" class="wishlist-form">{% csrf_token %}<input type="hidden" name="product_id" value="{{ product.pk }}"><button type="submit" aria-label="Toggle wishlist for {{ product.name }}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 9 2.8C21 15 12 20.5 12 20.5z"/></svg></button></form>
     <button type="button" class="quick-view-btn" data-quick-view="{{ product.pk }}" aria-label="Quick view {{ product.name }}">Quick View</button>
   </div>
   <div class="product-info">
+    {% if product.brand %}<p class="muted"><a href="{{ product.brand.get_absolute_url }}">{{ product.brand.name }}</a></p>{% endif %}
     <h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
     <p class="price">{% if product.compare_at_price and product.discount_percent %}<s>৳{{ product.compare_at_price }}</s><span>৳{{ product.price }}</span>{% else %}<span>৳{{ product.price }}</span>{% endif %}</p>
     {% if not product.is_in_stock %}<p class="stock-note">Out of stock</p>{% endif %}

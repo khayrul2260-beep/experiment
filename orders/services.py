@@ -12,6 +12,7 @@ from django.db import IntegrityError, transaction
 from inventory.models import StockMovement
 from promotions.models import Coupon as CouponModel
 from promotions.models import CouponRedemption
+from store_settings.delivery import resolve_delivery_charge
 from store_settings.models import DeliveryZone, SiteSettings
 
 from .models import Order, OrderItem, OrderStatusHistory
@@ -21,18 +22,20 @@ class OrderError(Exception):
     pass
 
 
-def _delivery_charge(district, subtotal_after_discount):
+def _delivery_charge(district, subtotal_after_discount, *, district_ref=None, upazila=None, locality=None):
     settings_obj = SiteSettings.load()
     if settings_obj.free_shipping_threshold and subtotal_after_discount >= settings_obj.free_shipping_threshold:
-        return Decimal("0"), None
-    zone = DeliveryZone.charge_for(district)
-    return (zone.charge if zone else Decimal("0")), zone
+        return Decimal("0"), None, "free_shipping_threshold"
+    charge, snapshot, _days, zone = resolve_delivery_charge(
+        district_name=district, district=district_ref, upazila=upazila, locality=locality)
+    return charge, zone, snapshot
 
 
 @transaction.atomic
 def create_order(*, user, customer_name, customer_phone, customer_email, district,
                  delivery_area, delivery_address, notes, payment_method,
-                 cart_items, coupon=None, idempotency_key=""):
+                 cart_items, coupon=None, idempotency_key="",
+                 division=None, district_ref=None, upazila=None, dhaka_locality=None):
     """
     cart_items: list of (product_size, quantity) — prices/stock re-read & locked here.
     Raises OrderError with user-safe message. Duplicate idempotency_key returns
@@ -81,7 +84,8 @@ def create_order(*, user, customer_name, customer_phone, customer_email, distric
         if not ok:
             raise OrderError(msg)
 
-    delivery_charge, zone = _delivery_charge(district, subtotal - discount)
+    delivery_charge, zone, rule_snapshot = _delivery_charge(
+        district, subtotal - discount, district_ref=district_ref, upazila=upazila, locality=dhaka_locality)
     grand_total = subtotal - discount + delivery_charge
 
     # 4) Create the order inside a savepoint: a concurrent duplicate submit
@@ -93,7 +97,9 @@ def create_order(*, user, customer_name, customer_phone, customer_email, distric
                 user=user if (user and user.is_authenticated) else None,
                 customer_name=customer_name, customer_phone=customer_phone, customer_email=customer_email or "",
                 district=district, delivery_area=delivery_area, delivery_address=delivery_address,
-                delivery_zone=zone, notes=notes or "",
+                delivery_zone=zone, division=division, district_ref=district_ref,
+                upazila=upazila, dhaka_locality=dhaka_locality, delivery_rule_snapshot=rule_snapshot,
+                notes=notes or "",
                 subtotal=subtotal, discount=discount, delivery_charge=delivery_charge, grand_total=grand_total,
                 coupon=coupon if discount > 0 else None, coupon_code=coupon.code if (coupon and discount > 0) else "",
                 payment_method=payment_method, idempotency_key=idempotency_key or None,
@@ -110,8 +116,8 @@ def create_order(*, user, customer_name, customer_phone, customer_email, distric
         unit = size.unit_price
         OrderItem.objects.create(
             order=order, product=size.product, product_size=size,
-            product_name=size.product.name, size_label=size.size,
-            unit_price=unit, quantity=qty, line_total=unit * qty,
+            product_name=size.product.name, size_label=size.label[:200],
+            unit_price=unit, unit_cost=size.product.cost_price, quantity=qty, line_total=unit * qty,
         )
         size.stock -= qty
         size.save(update_fields=["stock"])

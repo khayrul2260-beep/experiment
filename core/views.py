@@ -15,7 +15,10 @@ def home(request):
     hero_slides = list(HeroSlide.objects.filter(is_active=True))
     hero = hero_slides[0] if hero_slides else None
     categories = Category.objects.filter(is_active=True)[:6]
-    base = Product.objects.filter(is_active=True).select_related("category").prefetch_related("images", "sizes")
+    base = Product.objects.filter(is_active=True).select_related("category", "brand").prefetch_related("images", "sizes")
+    _recent_ids = [int(x) for x in request.session.get("recently_viewed", []) if str(x).isdigit()]
+    _recent_map = {p.pk: p for p in Product.objects.filter(pk__in=_recent_ids, is_active=True).select_related("category", "brand").prefetch_related("images", "sizes")}
+    recently_viewed = [_recent_map[pk] for pk in _recent_ids if pk in _recent_map][:8]
     return render(request, "core/home.html", {
         "hero": hero,
         "hero_slides": hero_slides,
@@ -25,6 +28,8 @@ def home(request):
         "featured": base.filter(is_featured=True)[:8],
         "best_sellers": base.filter(is_best_seller=True)[:8],
         "promo": PromoBanner.objects.filter(is_active=True).first(),
+        "recently_viewed": recently_viewed,
+        "compare_ids": [int(x) for x in request.session.get("compare_ids", []) if str(x).isdigit()],
         "newsletter_form": NewsletterForm(),
     })
 

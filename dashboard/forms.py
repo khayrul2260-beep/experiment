@@ -1,25 +1,37 @@
 from django import forms
 from django.forms import inlineformset_factory
 
-from catalog.models import Category, Product, ProductSize
+from catalog.models import Brand, Category, Product, ProductSize
 from core.models import FAQ, HeroSlide, PromoBanner
 from promotions.models import Coupon, PromotionCampaign
-from store_settings.models import DeliveryZone, SiteSettings
+from store_settings.models import DeliveryRate, DeliveryZone, SiteSettings
 
 
 class ProductForm(forms.ModelForm):
     class Meta:
         model = Product
-        fields = ["name", "slug", "category", "short_description", "description", "price", "compare_at_price", "sku", "is_active", "is_featured", "is_new_arrival", "is_best_seller", "meta_title", "meta_description"]
+        fields = ["name", "slug", "category", "brand", "short_description", "description", "price", "compare_at_price", "sku", "barcode", "cost_price", "tags", "low_stock_threshold", "is_active", "is_featured", "is_new_arrival", "is_best_seller", "meta_title", "meta_description"]
 
 
-SizeFormSet = inlineformset_factory(Product, ProductSize, fields=["size", "price_delta", "stock", "sort_order", "is_active"], extra=3, can_delete=True)
+SizeFormSet = inlineformset_factory(Product, ProductSize, fields=["size", "color", "material", "volume_label", "sku", "price", "price_delta", "image", "stock", "sort_order", "is_active"], extra=3, can_delete=True)
 
 
 class CategoryForm(forms.ModelForm):
     class Meta:
         model = Category
-        fields = ["name", "slug", "description", "image", "is_active", "sort_order"]
+        fields = ["name", "slug", "parent", "description", "image", "is_active", "is_featured", "sort_order", "seo_title", "seo_description"]
+
+
+class BrandForm(forms.ModelForm):
+    class Meta:
+        model = Brand
+        fields = ["name", "slug", "logo", "description", "website", "is_active", "seo_title", "seo_description"]
+
+
+class DeliveryRateForm(forms.ModelForm):
+    class Meta:
+        model = DeliveryRate
+        fields = ["scope", "locality", "upazila", "district", "charge", "estimated_days", "is_active"]
 
 
 class CouponForm(forms.ModelForm):
@@ -43,7 +55,7 @@ class DeliveryZoneForm(forms.ModelForm):
 class SiteSettingsForm(forms.ModelForm):
     class Meta:
         model = SiteSettings
-        fields = ["store_name", "tagline", "announcement_text", "support_email", "support_phone", "store_address", "facebook_url", "instagram_url", "story_title", "story_body", "free_shipping_threshold", "return_window_days", "low_stock_threshold"]
+        fields = ["store_name", "tagline", "announcement_text", "support_email", "support_phone", "store_address", "facebook_url", "instagram_url", "story_title", "story_body", "free_shipping_threshold", "return_window_days", "exchange_window_days", "inside_dhaka_charge", "outside_dhaka_charge", "low_stock_threshold"]
 
 
 class HeroSlideForm(forms.ModelForm):

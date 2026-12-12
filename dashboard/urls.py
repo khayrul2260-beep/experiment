@@ -31,6 +31,8 @@ urlpatterns = [
     path("delivery/", views.delivery_manage, name="delivery"),
     path("settings/", views.settings_manage, name="settings"),
     path("reports/", views.reports, name="reports"),
+    path("analytics/", views.analytics, name="analytics"),
+    path("brands/", views.brand_list, name="brands"),
     path("staff/", views.staff_list, name="staff"),
     path("logs/", views.activity_logs, name="logs"),
 ]

@@ -1,3 +1,17 @@
 {% extends "dashboard/base.html" %}{% block content %}<h1>Delivery Settings</h1>
-<form method="post" class="form-card">{% csrf_token %}{{ form.as_p }}<button class="btn btn-dark" type="submit">Save Zone</button></form>
-{% for z in zones %}<p>{{ z.name }} — ৳{{ z.charge }} · {{ z.estimated_days }} {% if z.is_default %}(default){% endif %} {{ z.is_active|yesno:"active,inactive" }}</p>{% endfor %}{% endblock %}
+<p class="muted">Charge priority: locality → upazila → district → inside/outside-Dhaka default → legacy zone. Changing a rate never alters historical orders (charge + rule are snapshotted at checkout).</p>
+<h2>District Zones (legacy)</h2>
+<form method="post" class="form-card"><input type="hidden" name="kind" value="zone">{% csrf_token %}{{ form.as_p }}<button class="btn btn-dark" type="submit">Save Zone</button></form>
+{% for z in zones %}<p>{{ z.name }} — ৳{{ z.charge }} · {{ z.estimated_days }} {% if z.is_default %}(default){% endif %} {{ z.is_active|yesno:"active,inactive" }}</p>{% endfor %}
+
+<h2>Delivery Rates</h2>
+<form method="post" class="form-card"><input type="hidden" name="kind" value="rate">{% csrf_token %}{{ rate_form.as_p }}<button class="btn btn-dark" type="submit">Save Rate</button></form>
+{% for r in rates %}<p>{{ r.scope }}: {{ r.locality|default:r.upazila|default:r.district|default:"default" }} — ৳{{ r.charge }} · {{ r.estimated_days }} {{ r.is_active|yesno:"active,inactive" }}</p>{% empty %}<p>No rates yet — legacy zones apply.</p>{% endfor %}
+
+<h2>Dhaka Delivery Areas (localities, not upazilas)</h2>
+<p class="muted">Enable/disable areas offered at checkout for Dhaka district. Official upazilas stay unchanged in Locations.</p>
+{% regroup localities by area_group as groups %}
+{% for g in groups %}<h3>{{ g.grouper }}</h3>
+{% for l in g.list %}<form method="post" class="inline-form" style="display:inline-flex;margin:.15rem .35rem .15rem 0"><input type="hidden" name="kind" value="locality"><input type="hidden" name="locality_id" value="{{ l.pk }}">{% csrf_token %}<button class="btn btn-outline" type="submit">{{ l.name }} — {{ l.is_active|yesno:"on,off" }}</button></form>{% endfor %}
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "dashboard/base.html" %}{% block content %}
+<h1>Analytics</h1>
+<p>Period: <strong>{{ start }} → {{ end }}</strong> (Asia/Dhaka) · Compared with {{ prev_start }} → {{ prev_end }}</p>
+<form method="get" class="inline-form">
+  <label>Preset <select name="preset" onchange="this.form.submit()">
+    <option value="today" {% if preset == 'today' %}selected{% endif %}>Today</option>
+    <option value="previous_day" {% if preset == 'previous_day' %}selected{% endif %}>Previous day</option>
+    <option value="previous_week" {% if preset == 'previous_week' %}selected{% endif %}>Previous week</option>
+    <option value="previous_month" {% if preset == 'previous_month' %}selected{% endif %}>Previous month</option>
+    <option value="previous_year" {% if preset == 'previous_year' %}selected{% endif %}>Previous year</option>
+    <option value="last_30" {% if preset == 'last_30' %}selected{% endif %}>Last 30 days</option>
+    <option value="custom" {% if preset == 'custom' %}selected{% endif %}>Custom range</option>
+  </select></label>
+  <label>From <input type="date" name="start" value="{{ custom_start }}"></label>
+  <label>To <input type="date" name="end" value="{{ custom_end }}"></label>
+  <button class="btn btn-outline" type="submit">Apply</button>
+</form>
+<p class="muted">Revenue = grand total of non-cancelled orders (subtotal − discount + delivery). Gross sales, discounts and delivery shown separately below; refunds from completed return refunds; profit uses cost snapshots captured at order time.</p>
+<div class="stat-grid">
+  <div class="stat"><span>Total Revenue</span><strong>৳{{ metrics.revenue }}</strong>{% if metrics.revenue_change is not None %}<small>{{ metrics.revenue_change }}% vs previous</small>{% endif %}</div>
+  <div class="stat"><span>Total Orders</span><strong>{{ metrics.orders }}</strong>{% if metrics.orders_change is not None %}<small>{{ metrics.orders_change }}% vs previous</small>{% endif %}</div>
+  <div class="stat"><span>Products Sold</span><strong>{{ metrics.products_sold }}</strong></div>
+  <div class="stat"><span>Avg Order Value</span><strong>৳{{ metrics.aov|floatformat:2 }}</strong></div>
+  <div class="stat"><span>Gross Sales (subtotal)</span><strong>৳{{ metrics.gross }}</strong></div>
+  <div class="stat"><span>Discounts</span><strong>−৳{{ metrics.discounts }}</strong></div>
+  <div class="stat"><span>Delivery Income</span><strong>৳{{ metrics.delivery }}</strong></div>
+  <div class="stat"><span>Gross Profit</span><strong>{% if metrics.profit is None %}— (no cost data){% else %}৳{{ metrics.profit|floatformat:2 }}{% endif %}</strong></div>
+  <div class="stat"><span>New Customers</span><strong>{{ new_customers }}</strong><small>of {{ total_customers }} total</small></div>
+  <div class="stat"><span>Returns (requests)</span><strong>{{ returned_orders }}</strong></div>
+  <div class="stat"><span>Refunded</span><strong>৳{{ refunds }}</strong></div>
+</div>
+
+<h2>Revenue &amp; Orders Over Time</h2>
+<div class="panel">
+  <p class="muted"><span style="color:#2563EB">— Revenue</span> · <span style="color:#06B6D4">— Orders</span></p><svg viewBox="0 0 720 220" width="100%" height="220" role="img" aria-label="Revenue over time chart" preserveAspectRatio="none">
+    <polyline fill="none" stroke="#2563EB" stroke-width="2.5" points="{{ revenue_points }}"/>
+    <polyline fill="none" stroke="#06B6D4" stroke-width="2" points="{{ orders_points }}"/>
+  </svg>
+  <table class="table"><thead><tr><th>Day</th><th>Orders</th><th>Revenue</th></tr></thead><tbody>
+  {% for x in series %}<tr><td>{{ x.day }}</td><td>{{ x.count }}</td><td>৳{{ x.total }} <span class="muted">({{ x.total_pct }}%)</span></td></tr>{% endfor %}
+  </tbody></table>
+</div>
+
+<h2>Order Status Distribution</h2>
+<table class="table"><thead><tr><th>Status</th><th>Orders</th></tr></thead><tbody>
+{% for v,l in status_choices %}<tr><td>{{ l }}</td><td>{% if v == 'pending' %}{{ status_counts.pending }}{% elif v == 'confirmed' %}{{ status_counts.confirmed }}{% elif v == 'processing' %}{{ status_counts.processing }}{% elif v == 'shipped' %}{{ status_counts.shipped }}{% elif v == 'delivered' %}{{ status_counts.delivered }}{% elif v == 'cancelled' %}{{ status_counts.cancelled }}{% endif %}</td></tr>{% endfor %}
+</tbody></table>
+
+<div class="three-grid">
+<div><h2>Best-Selling Products</h2><table class="table"><thead><tr><th>Product</th><th>Qty</th><th>Revenue</th></tr></thead><tbody>
+{% for p in top_products %}<tr><td>{{ p.product_name }}</td><td>{{ p.qty }}</td><td>৳{{ p.revenue }}</td></tr>{% empty %}<tr><td colspan="3">No sales in this period.</td></tr>{% endfor %}
+</tbody></table></div>
+<div><h2>Top Categories (by revenue)</h2><table class="table"><thead><tr><th>Category</th><th>Qty</th><th>Revenue</th></tr></thead><tbody>
+{% for c in top_categories %}<tr><td>{{ c.product__category__name }}</td><td>{{ c.qty }}</td><td>৳{{ c.revenue }}</td></tr>{% empty %}<tr><td colspan="3">No sales in this period.</td></tr>{% endfor %}
+</tbody></table></div>
+<div><h2>Inventory</h2><p><a href="{% url 'dashboard:inventory' %}">Open inventory / low-stock alerts →</a></p><p class="muted">Low-stock thresholds are per product (blank = store default on SiteSettings).</p></div>
+</div>
+{% endblock %}

@@ -1,31 +1,56 @@
 {% extends "base.html" %}
 {% block title %}{{ title }} — SAFALOOM{% endblock %}
 {% block content %}
-<section class="page-head"><h1>{{ title }}</h1><p>{% if active_category %}{{ active_category.description }}{% else %}Premium men's essentials — modest, timeless, made for everyday.{% endif %}</p></section>
+<section class="page-head"><h1>{{ title }}</h1><p>{% if active_category %}{{ active_category.description }}{% elif active_brand %}{{ active_brand.description }}{% else %}Premium men's essentials — modest, timeless, made for everyday.{% endif %}</p></section>
 <div class="shop-layout">
   <aside class="filters" aria-label="Filters">
     <h2>Categories</h2>
     <a href="{% url 'catalog:list' %}" class="{% if not active_category %}active{% endif %}">All</a>
-    {% for c in categories %}<a href="{% url 'catalog:list' %}?category={{ c.slug }}" class="{% if active_category.slug == c.slug %}active{% endif %}">{{ c.name }}</a>{% endfor %}
+    {% for c in categories %}<a href="{% url 'catalog:list' %}?category={{ c.slug }}" class="{% if active_category.slug == c.slug %}active{% endif %}">{{ c.name }}{% if c.parent %} <span class="muted">({{ c.parent.name }})</span>{% endif %}</a>{% endfor %}
+    <h2>Brands</h2>
+    <a href="{% url 'catalog:list' %}" class="{% if not active_brand %}active{% endif %}">All brands</a>
+    {% for b in brands %}<a href="{% url 'catalog:list' %}?brand={{ b.slug }}" class="{% if active_brand.slug == b.slug %}active{% endif %}">{{ b.name }}</a>{% endfor %}
     <form method="get" class="filter-form">
       {% if active_category %}<input type="hidden" name="category" value="{{ active_category.slug }}">{% endif %}
+      {% if active_brand %}<input type="hidden" name="brand" value="{{ active_brand.slug }}">{% endif %}
       <label>Search <input type="search" name="q" value="{{ q }}"></label>
+      <label>Brand <select name="brand">
+        <option value="">All brands</option>
+        {% for b in brands %}<option value="{{ b.slug }}" {% if active_brand.slug == b.slug %}selected{% endif %}>{{ b.name }}</option>{% endfor %}
+      </select></label>
+      <label>Min price (৳) <input type="number" name="min_price" min="0" step="1" value="{{ min_price }}"></label>
+      <label>Max price (৳) <input type="number" name="max_price" min="0" step="1" value="{{ max_price }}"></label>
+      <label>Size <select name="size">
+        <option value="">All sizes</option>
+        {% for v in sizes %}<option value="{{ v }}" {% if size_filter == v %}selected{% endif %}>{{ v }}</option>{% endfor %}
+      </select></label>
+      <label>Color <select name="color">
+        <option value="">All colors</option>
+        {% for v in colors %}<option value="{{ v }}" {% if color_filter == v %}selected{% endif %}>{{ v }}</option>{% endfor %}
+      </select></label>
+      <label>Availability <select name="availability">
+        <option value="" {% if not availability %}selected{% endif %}>All</option>
+        <option value="in_stock" {% if availability == "in_stock" %}selected{% endif %}>In stock only</option>
+      </select></label>
       <label>Sort <select name="sort">
         <option value="newest" {% if sort == "newest" %}selected{% endif %}>Newest</option>
+        <option value="best_seller" {% if sort == "best_seller" %}selected{% endif %}>Best sellers</option>
         <option value="price_low" {% if sort == "price_low" %}selected{% endif %}>Price: Low to High</option>
         <option value="price_high" {% if sort == "price_high" %}selected{% endif %}>Price: High to Low</option>
         <option value="popular" {% if sort == "popular" %}selected{% endif %}>Top Rated</option>
       </select></label>
       <button class="btn btn-dark" type="submit">Apply</button>
+      <a href="{% url 'catalog:list' %}">Clear filters</a>
     </form>
+    {% if compare_ids %}<p><a href="{% url 'catalog:compare' %}">Compare selected ({{ compare_ids|length }}) →</a></p>{% endif %}
   </aside>
   <div>
     {% if products %}<div class="product-grid">{% for p in products %}{% include "includes/product_card.html" with product=p %}{% endfor %}</div>
     {% else %}<div class="empty-state"><h2>No products found</h2><p>Try a different search or category.</p><a class="btn btn-dark" href="{% url 'catalog:list' %}">Browse all</a></div>{% endif %}
     {% if page_obj.has_other_pages %}<nav class="pagination" aria-label="Pagination">
-      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">← Prev</a>{% endif %}
+      {% if page_obj.has_previous %}<a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}">← Prev</a>{% endif %}
       <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Next →</a>{% endif %}
+      {% if page_obj.has_next %}<a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}">Next →</a>{% endif %}
     </nav>{% endif %}
   </div>
 </div>

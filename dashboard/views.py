@@ -13,13 +13,13 @@ from accounts.models import User as AppUser
 from catalog.models import Category, Product, ProductImage, ProductSize
 from core.models import ContactMessage, FAQ, HeroSlide, PromoBanner
 from inventory.models import StockMovement
-from orders.models import Order, OrderStatusHistory
+from orders.models import Order, OrderItem, OrderStatusHistory
 from promotions.models import Coupon, PromotionCampaign
 from returns.models import ReturnEvent, ReturnRequest
 from reviews.models import Review
-from store_settings.models import DeliveryZone, SiteSettings
+from store_settings.models import DeliveryRate, DhakaLocality, DeliveryZone, SiteSettings
 
-from .forms import (CampaignForm, CategoryForm, CouponForm, DeliveryZoneForm,
+from .forms import (BrandForm, CampaignForm, CategoryForm, CouponForm, DeliveryRateForm, DeliveryZoneForm,
                     FAQForm, HeroSlideForm, ProductForm, PromoBannerForm,
                     SiteSettingsForm, SizeFormSet, StockAdjustForm)
 from .models import StaffActivityLog
@@ -163,7 +163,27 @@ def order_update(request, order_number):
         elif role == "support" and new_status == Order.Status.CONFIRMED:
             allowed = True
         if allowed:
+            was_status = order.status
             order.status = new_status
+            if new_status == Order.Status.CANCELLED and was_status != Order.Status.CANCELLED:
+                # Restore stock exactly once (status guard above) inside a
+                # transaction with row locks + movement audit rows.
+                with transaction.atomic():
+                    order.save(update_fields=["status"])
+                    for item in order.items.select_related("product_size").all():
+                        size = item.product_size
+                        if size is None:
+                            continue
+                        locked = ProductSize.objects.select_for_update().get(pk=size.pk)
+                        locked.stock += item.quantity
+                        locked.save(update_fields=["stock"])
+                        StockMovement.objects.create(
+                            product_size=locked, product_name=item.product_name, size_label=item.size_label,
+                            reason=StockMovement.Reason.CANCEL, quantity_delta=item.quantity,
+                            stock_after=locked.stock, reference=order.order_number,
+                            note="Restored on cancellation.", created_by=request.user)
+            else:
+                order.save(update_fields=["status"])
         else:
             ignored.append(f"status->{new_status}")
     if new_payment in dict(Order.PaymentStatus.choices) and new_payment != order.payment_status:
@@ -306,15 +326,43 @@ def return_list(request):
 def return_update(request, pk):
     req = get_object_or_404(ReturnRequest, pk=pk)
     status = request.POST.get("status", "")
-    if status in dict(ReturnRequest.Status.choices):
-        req.status = status
-        req.admin_note = request.POST.get("admin_note", req.admin_note)
-        req.decided_by = request.user
-        req.decided_at = timezone.now()
+    if status not in dict(ReturnRequest.Status.choices):
+        messages.error(request, "Invalid status.")
+        return redirect("dashboard:returns")
+    if not req.can_transition_to(status):
+        messages.error(request, f"Cannot move a {req.get_status_display()} request to {dict(ReturnRequest.Status.choices)[status]}.")
+        return redirect("dashboard:returns")
+    req.admin_note = request.POST.get("admin_note", req.admin_note)
+    req.customer_note = request.POST.get("customer_note", req.customer_note)
+    req.received_condition = request.POST.get("received_condition", req.received_condition)
+    req.exchange_product_name = request.POST.get("exchange_product_name", req.exchange_product_name)
+    refund_raw = (request.POST.get("refund_amount") or "").strip()
+    if refund_raw:
+        try:
+            req.refund_amount = Decimal(refund_raw)
+        except Exception:
+            messages.error(request, "Invalid refund amount.")
+            return redirect("dashboard:returns")
+    req.refund_method = request.POST.get("refund_method", req.refund_method)
+    was = req.status
+    req.status = status
+    req.decided_by = request.user
+    req.decided_at = timezone.now()
+    with transaction.atomic():
         req.save()
-        ReturnEvent.objects.create(request=req, status=status, note=req.admin_note, changed_by=request.user)
-        log_activity(request, "return.updated", str(req), status)
-        messages.success(request, "Return request updated.")
+        # Restock ONLY on inspected completion, never on approval/receipt.
+        if status == ReturnRequest.Status.COMPLETED and request.POST.get("restock") and req.product_size_id:
+            size = ProductSize.objects.select_for_update().select_related("product").get(pk=req.product_size_id)
+            size.stock += req.quantity
+            size.save(update_fields=["stock"])
+            StockMovement.objects.create(
+                product_size=size, product_name=req.product_name or size.product.name, size_label=size.label,
+                reason=StockMovement.Reason.RETURN, quantity_delta=req.quantity, stock_after=size.stock,
+                reference=req.order.order_number, note="Inspected return restocked.", created_by=request.user)
+        ReturnEvent.objects.create(request=req, status=status,
+                                   note=(req.customer_note or req.admin_note), changed_by=request.user)
+    log_activity(request, "return.updated", str(req), f"{was}->{status}")
+    messages.success(request, "Return request updated.")
     return redirect("dashboard:returns")
 
 
@@ -356,12 +404,31 @@ def homepage_manage(request):
 @require_section("delivery")
 def delivery_manage(request):
     if request.method == "POST":
-        form = DeliveryZoneForm(request.POST)
-        if form.is_valid():
-            form.save(); messages.success(request, "Delivery zone saved."); return redirect("dashboard:delivery")
-    else:
-        form = DeliveryZoneForm()
-    return render(request, "dashboard/delivery.html", _ctx(request, zones=DeliveryZone.objects.all(), form=form))
+        kind = request.POST.get("kind", "zone")
+        if kind == "rate":
+            form = DeliveryRateForm(request.POST)
+            if form.is_valid():
+                form.save(); messages.success(request, "Delivery rate saved.")
+                return redirect("dashboard:delivery")
+            messages.error(request, "Please check the delivery rate form.")
+        elif kind == "locality":
+            loc_id = request.POST.get("locality_id", "")
+            loc = DhakaLocality.objects.filter(pk=loc_id).first() if str(loc_id).isdigit() else None
+            if loc:
+                loc.is_active = not loc.is_active
+                loc.save(update_fields=["is_active"])
+                messages.success(request, f"Locality {loc.name} {'enabled' if loc.is_active else 'disabled'}.")
+            return redirect("dashboard:delivery")
+        else:
+            form = DeliveryZoneForm(request.POST)
+            if form.is_valid():
+                form.save(); messages.success(request, "Delivery zone saved."); return redirect("dashboard:delivery")
+    zone_form = DeliveryZoneForm()
+    rate_form = DeliveryRateForm()
+    return render(request, "dashboard/delivery.html", _ctx(
+        request, zones=DeliveryZone.objects.all(), form=zone_form, rate_form=rate_form,
+        rates=DeliveryRate.objects.select_related("locality", "upazila", "district")[:100],
+        localities=DhakaLocality.objects.all()[:120]))
 
 
 @require_section("settings")
@@ -390,6 +457,133 @@ def reports(request):
     daily = list(orders.annotate(day=TruncDate("created_at")).values("day").annotate(total=Sum("grand_total"), count=Count("id")).order_by("-day")[:30])
     return render(request, "dashboard/reports.html", _ctx(request, by_status=by_status, by_payment=by_payment, top_products=top_products, daily=daily,
                                                           revenue=orders.aggregate(v=Sum("grand_total"))["v"] or Decimal("0")))
+
+
+@require_section("brands")
+def brand_list(request):
+    if request.method == "POST":
+        form = BrandForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save(); messages.success(request, "Brand saved."); return redirect("dashboard:brands")
+    else:
+        form = BrandForm()
+    from catalog.models import Brand as BrandModel
+    return render(request, "dashboard/brands.html", _ctx(request, brands=BrandModel.objects.all(), form=form))
+
+
+@require_section("analytics")
+def analytics(request):
+    """Real-data analytics. Revenue = grand_total of non-cancelled orders
+    (grand_total already = subtotal - discount + delivery). Gross sales,
+    discounts and delivery are shown as separate components; refunds are
+    ReturnRequest.refund_amount sums; profit uses OrderItem.unit_cost
+    snapshots (rows without a snapshot contribute 0 to COGS and are counted).
+    Periods are Asia/Dhaka calendar periods; comparison = immediately
+    preceding period of equal length."""
+    from datetime import timedelta
+    from django.utils import timezone as dj_tz
+    from zoneinfo import ZoneInfo
+    tz = ZoneInfo("Asia/Dhaka")
+    today = dj_tz.now().astimezone(tz).date()
+    preset = request.GET.get("preset", "last_30")
+    custom_start = request.GET.get("start", "")
+    custom_end = request.GET.get("end", "")
+    if preset == "previous_day":
+        start = end = today - timedelta(days=1)
+    elif preset == "previous_week":
+        monday = today - timedelta(days=today.weekday() + 7)
+        start, end = monday, monday + timedelta(days=6)
+    elif preset == "previous_month":
+        first = today.replace(day=1)
+        end = first - timedelta(days=1)
+        start = end.replace(day=1)
+    elif preset == "previous_year":
+        start, end = today.replace(year=today.year - 1, month=1, day=1), today.replace(year=today.year - 1, month=12, day=31)
+    elif preset == "custom" and custom_start and custom_end:
+        try:
+            from datetime import date as _d
+            start = _d.fromisoformat(custom_start); end = _d.fromisoformat(custom_end)
+        except ValueError:
+            start, end = today - timedelta(days=29), today
+        if end < start:
+            start, end = end, start
+    elif preset == "today":
+        start = end = today
+    else:
+        preset = "last_30"
+        start, end = today - timedelta(days=29), today
+    length_days = (end - start).days + 1
+    prev_end = start - timedelta(days=1)
+    prev_start = prev_end - timedelta(days=length_days - 1)
+
+    def window(s_, e_):
+        from datetime import datetime, time as _time
+        lo = dj_tz.make_aware(datetime.combine(s_, _time.min), tz)
+        hi = dj_tz.make_aware(datetime.combine(e_ + timedelta(days=1), _time.min), tz)
+        return Order.objects.filter(created_at__gte=lo, created_at__lt=hi)
+
+    def metrics(qs):
+        live = qs.exclude(status=Order.Status.CANCELLED)
+        agg = live.aggregate(revenue=Sum("grand_total"), gross=Sum("subtotal"), discounts=Sum("discount"), delivery=Sum("delivery_charge"), count=Count("id"))
+        items_qs = OrderItem.objects.filter(order__in=live)
+        products_sold = items_qs.aggregate(v=Sum("quantity"))["v"] or 0
+        # COGS via unit_cost snapshot: sum(unit_cost * quantity) where present.
+        cogs_qs = items_qs.exclude(unit_cost__isnull=True)
+        cogs_total = sum((i.unit_cost * i.quantity for i in cogs_qs.iterator()), Decimal("0"))
+        missing_cost = cogs_qs.count() == 0 and items_qs.exists()
+        return {
+            "revenue": agg["revenue"] or Decimal("0"), "gross": agg["gross"] or Decimal("0"),
+            "discounts": agg["discounts"] or Decimal("0"), "delivery": agg["delivery"] or Decimal("0"),
+            "orders": agg["count"] or 0, "products_sold": products_sold,
+            "aov": ((agg["revenue"] or Decimal("0")) / agg["count"]) if agg["count"] else Decimal("0"),
+            "cogs": cogs_total, "profit": (agg["revenue"] or Decimal("0")) - cogs_total if not missing_cost else None,
+        }
+
+    cur_qs, prev_qs = window(start, end), window(prev_start, prev_end)
+    cur, prev = metrics(cur_qs), metrics(prev_qs)
+    def pct(a_, b_):
+        try:
+            return round(float((a_ - b_) / b_ * 100), 1) if b_ else None
+        except Exception:
+            return None
+    cur["revenue_change"] = pct(cur["revenue"], prev["revenue"])
+    cur["orders_change"] = pct(Decimal(cur["orders"]), Decimal(prev["orders"]))
+    live = cur_qs.exclude(status=Order.Status.CANCELLED)
+    by_status = list(cur_qs.values("status").annotate(count=Count("id")))
+    status_counts = {r["status"]: r["count"] for r in by_status}
+    for st, _label in Order.Status.choices:
+        status_counts.setdefault(st, 0)
+    daily = list(live.annotate(day=TruncDate("created_at", tzinfo=tz)).values("day").annotate(total=Sum("grand_total"), count=Count("id")).order_by("day"))
+    daily_map = {str(d["day"]): d for d in daily}
+    series, day_i = [], start
+    while day_i <= end:
+        row = daily_map.get(str(day_i), {"total": Decimal("0"), "count": 0})
+        series.append({"day": day_i.isoformat(), "total": row["total"], "count": row["count"]})
+        day_i += timedelta(days=1)
+    max_total = max((float(x["total"]) for x in series), default=0) or 1
+    max_count = max((x["count"] for x in series), default=0) or 1
+    for x in series:
+        x["total_pct"] = round(float(x["total"]) / max_total * 100)
+        x["count_pct"] = round(x["count"] / max_count * 100)
+    n = max(len(series) - 1, 1)
+    revenue_points = " ".join(f"{i * 700 / n:.1f},{200 - x['total_pct'] * 1.9:.1f}" for i, x in enumerate(series))
+    orders_points = " ".join(f"{i * 700 / n:.1f},{200 - x['count_pct'] * 1.9:.1f}" for i, x in enumerate(series))
+    top_products = list(OrderItem.objects.filter(order__in=live).values("product_name").annotate(qty=Sum("quantity"), revenue=Sum("line_total")).order_by("-qty")[:8])
+    top_categories = list(OrderItem.objects.filter(order__in=live, product__isnull=False).values("product__category__name").annotate(qty=Sum("quantity"), revenue=Sum("line_total")).order_by("-revenue")[:8])
+    from datetime import datetime, time as _time
+    _lo = dj_tz.make_aware(datetime.combine(start, _time.min), tz)
+    _hi = dj_tz.make_aware(datetime.combine(end + timedelta(days=1), _time.min), tz)
+    new_customers = AppUser.objects.filter(role=AppUser.Role.CUSTOMER, date_joined__gte=_lo, date_joined__lt=_hi).count()
+    total_customers = AppUser.objects.filter(role=AppUser.Role.CUSTOMER).count()
+    returned_orders = ReturnRequest.objects.filter(created_at__gte=_lo, created_at__lt=_hi).count()
+    refunds = ReturnRequest.objects.filter(status=ReturnRequest.Status.REFUNDED, created_at__gte=_lo, created_at__lt=_hi).aggregate(v=Sum("refund_amount"))["v"] or Decimal("0")
+    return render(request, "dashboard/analytics.html", _ctx(
+        request, preset=preset, start=start, end=end, prev_start=prev_start, prev_end=prev_end,
+        custom_start=custom_start, custom_end=custom_end, metrics=cur, prev_metrics=prev,
+        status_counts=status_counts, status_choices=Order.Status.choices, series=series,
+        revenue_points=revenue_points, orders_points=orders_points,
+        top_products=top_products, top_categories=top_categories, new_customers=new_customers,
+        total_customers=total_customers, returned_orders=returned_orders, refunds=refunds))
 
 
 @require_section("staff")

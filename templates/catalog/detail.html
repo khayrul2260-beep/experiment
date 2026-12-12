@@ -15,7 +15,7 @@
     </div>
   </div>
   <div class="detail-info">
-    <p class="eyebrow">{{ product.category.name }}</p>
+    <p class="eyebrow"><a href="{% url 'catalog:list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>{% if product.brand %} · <a href="{{ product.brand.get_absolute_url }}">{{ product.brand.name }}</a>{% endif %}</p>
     <h1>{{ product.name }}</h1>
     {% if avg_rating %}<p class="rating">★ {{ avg_rating|floatformat:1 }} ({{ reviews.count }} reviews)</p>{% endif %}
     <p class="price big">৳{{ product.price }}{% if product.discount_percent %} <s>৳{{ product.compare_at_price }}</s> <span class="badge badge-sale">Save {{ product.discount_percent }}%</span>{% endif %}</p>
@@ -23,11 +23,11 @@
 
     <form method="post" action="{% url 'cart:add' %}" id="addToCartForm">
       {% csrf_token %}
-      <fieldset class="size-fieldset"><legend>Select size <button type="button" class="link-btn" id="sizeGuideBtn">Size guide</button></legend>
+      <fieldset class="size-fieldset"><legend>Select variant <button type="button" class="link-btn" id="sizeGuideBtn">Size guide</button></legend>
         <div class="size-options">
         {% for s in product.sizes.all %}{% if s.is_active %}
           <label class="size-option"><input type="radio" name="size_id" value="{{ s.pk }}" data-stock="{{ s.stock }}" data-price="{{ s.unit_price }}" {% if s.stock == 0 %}disabled{% endif %} required>
-            <span>{{ s.size }}</span><small class="stock-hint">{% if s.stock == 0 %}Out of stock{% elif s.stock <= 5 %}Only {{ s.stock }} left{% else %}In stock{% endif %}</small></label>
+            <span>{{ s.label }}</span><small class="stock-hint">{% if s.stock == 0 %}Out of stock{% elif s.stock <= 5 %}Only {{ s.stock }} left{% else %}In stock{% endif %}</small></label>
         {% endif %}{% endfor %}
         </div>
         <p id="sizeStockMsg" class="stock-note" role="status"></p>
@@ -38,6 +38,8 @@
         <button class="btn btn-outline btn-buy" type="submit" name="next" value="buy_now" formaction="{% url 'cart:buy_now' %}" {% if not product.is_in_stock %}disabled{% endif %}>Buy Now</button>
       </div>
     </form>
+    <form method="post" action="{% url 'catalog:compare_toggle' %}" class="compare-form">{% csrf_token %}<input type="hidden" name="product_id" value="{{ product.pk }}"><button class="btn btn-outline" type="submit">{% if product.pk in compare_ids %}✓ In comparison — remove{% else %}Add to compare{% endif %}</button></form>
+    {% if compare_ids %}<p><a href="{% url 'catalog:compare' %}">View comparison ({{ compare_ids|length }}) →</a></p>{% endif %}
     <form method="post" action="{% url 'accounts:wishlist_toggle' %}" class="wishlist-form">{% csrf_token %}<input type="hidden" name="product_id" value="{{ product.pk }}"><button class="btn btn-ghost" type="submit">{% if in_wishlist %}♥ Saved to Wishlist{% else %}♡ Add to Wishlist{% endif %}</button></form>
 
     <div id="sizeGuide" class="size-guide" hidden>
@@ -46,7 +48,7 @@
       <tbody>{% for r in size_guide %}<tr><td>{{ r.size }}</td><td>{{ r.chest }}</td><td>{{ r.length }}</td><td>{{ r.shoulder }}</td><td>{{ r.sleeve }}</td></tr>{% empty %}<tr><td colspan="5">Size guide coming soon.</td></tr>{% endfor %}</tbody></table>
     </div>
 
-    <details><summary>Product information</summary><p>Sku: {{ product.sku|default:"—" }} · Category: {{ product.category.name }}</p><p>{{ product.description|linebreaksbr }}</p></details>
+    <details><summary>Product information</summary><p>Sku: {{ product.sku|default:"—" }} · Category: {{ product.category.name }}{% if product.brand %} · Brand: {{ product.brand.name }}{% endif %}{% if product.tags %} · Tags: {{ product.tags }}{% endif %}</p><p>{{ product.description|linebreaksbr }}</p></details>
     <details><summary>Shipping</summary><p>Delivery across Bangladesh. Charges depend on district and are shown at checkout. Estimated time is shown with your delivery zone at checkout.</p></details>
     <details><summary>Returns &amp; exchange</summary><p>Returns/exchanges may be requested within {{ site.return_window_days }} days of ordering from your order page or order tracking. See <a href="{% url 'core:returns_policy' %}">policy</a>.</p></details>
   </div>
@@ -64,4 +66,5 @@
 </section>
 
 {% if related %}<section class="section"><h2>You may also like</h2><div class="product-grid">{% for p in related %}{% include "includes/product_card.html" with product=p %}{% endfor %}</div></section>{% endif %}
+{% if recently_viewed %}<section class="section"><h2>Recently viewed</h2><div class="product-grid">{% for p in recently_viewed %}{% include "includes/product_card.html" with product=p %}{% endfor %}</div></section>{% endif %}
 {% endblock %}

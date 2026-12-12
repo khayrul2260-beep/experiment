@@ -235,3 +235,107 @@
     });
   }
 })();
+
+(function () {
+  "use strict";
+  var form = document.getElementById("checkoutForm");
+  if (!form) return;
+  var divisionSel = form.querySelector('[name="division"]');
+  var districtSel = form.querySelector('[name="district"]');
+  var upazilaSel = form.querySelector('[name="upazila"]');
+  var localitySel = form.querySelector('[name="dhaka_locality"]');
+  if (!districtSel) return;
+  function fill(sel, items, label) {
+    if (!sel) return;
+    var cur = sel.value;
+    sel.innerHTML = "";
+    var ph = document.createElement("option");
+    ph.value = ""; ph.textContent = label; sel.appendChild(ph);
+    items.forEach(function (it) {
+      var o = document.createElement("option");
+      o.value = it.id; o.textContent = it.name; sel.appendChild(o);
+    });
+    if (cur) sel.value = cur;
+  }
+  function syncLocality() {
+    if (!localitySel) return;
+    var isDhaka = (districtSel.options[districtSel.selectedIndex] || {}).textContent === "Dhaka";
+    // district select values are names for the legacy field
+    isDhaka = districtSel.value === "Dhaka";
+    localitySel.disabled = !isDhaka;
+    if (!isDhaka) localitySel.value = "";
+  }
+  if (divisionSel) {
+    divisionSel.addEventListener("change", function () {
+      districtSel.value = "";
+      if (upazilaSel) { fill(upazilaSel, [], "Select upazila (optional)"); upazilaSel.disabled = true; }
+      syncLocality();
+      if (!divisionSel.value) return;
+      fetch("/locations/districts/?division=" + encodeURIComponent(divisionSel.value))
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          var cur = districtSel.value;
+          districtSel.innerHTML = '<option value="">Select district</option>';
+          (data.districts || []).forEach(function (d) {
+            var o = document.createElement("option"); o.value = d.name; o.textContent = d.name; o.setAttribute("data-id", d.id); districtSel.appendChild(o);
+          });
+          if (cur) districtSel.value = cur;
+          syncLocality();
+          districtSel.dispatchEvent(new Event("change"));
+        }).catch(function () {});
+    });
+  }
+  districtSel.addEventListener("change", function () {
+    syncLocality();
+    if (!upazilaSel) return;
+    // Resolve district id by name via the districts endpoint is division-scoped;
+    // instead ask upazilas endpoint with the selected district name mapping
+    // handled server-side through district id lookup embedded in option data.
+    var opt = districtSel.options[districtSel.selectedIndex];
+    var did = opt ? opt.getAttribute("data-id") : null;
+    var url = did ? "/locations/upazilas/?district=" + encodeURIComponent(did)
+                  : "/locations/upazilas/?district_name=" + encodeURIComponent(districtSel.value);
+    fetch(url)
+      .then(function (r) { return r.json(); })
+      .then(function (data) { fill(upazilaSel, data.upazilas || [], "Select upazila (optional)"); upazilaSel.disabled = !(data.upazilas || []).length; })
+      .catch(function () {});
+  });
+  // Stamp district ids onto options from the division endpoint when district changes via division.
+  // Initial district options are server-rendered names; upazila lookup needs an id,
+  // obtained by a lightweight fetch of districts for the chosen division above.
+  syncLocality();
+  if (upazilaSel) upazilaSel.disabled = !upazilaSel.value;
+})();
+
+(function () {
+  "use strict";
+  var input = document.getElementById("searchInput");
+  var box = document.getElementById("searchSuggest");
+  if (!input || !box) return;
+  var timer = null;
+  input.addEventListener("input", function () {
+    var q = input.value.trim();
+    clearTimeout(timer);
+    if (q.length < 2) { box.hidden = true; box.innerHTML = ""; return; }
+    timer = setTimeout(function () {
+      fetch("/shop/suggest/?q=" + encodeURIComponent(q))
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          var items = data.suggestions || [];
+          if (!items.length) { box.hidden = true; box.innerHTML = ""; return; }
+          box.innerHTML = "";
+          items.forEach(function (it) {
+            var a = document.createElement("a");
+            a.href = it.url;
+            a.textContent = it.name + (it.brand ? " — " + it.brand : "") + " · ৳" + it.price;
+            box.appendChild(a);
+          });
+          box.hidden = false;
+        })
+        .catch(function () {});
+    }, 180);
+  });
+  document.addEventListener("click", function (e) {
+    if (!box.contains(e.target) && e.target !== input) box.hidden = true;
+  });
+})();

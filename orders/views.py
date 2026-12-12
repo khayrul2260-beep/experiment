@@ -13,7 +13,7 @@ from catalog.models import ProductSize
 from cart.services import get_cart
 from core.ratelimit import is_rate_limited, record_failure, reset_rate_limit
 from promotions.models import Coupon
-from store_settings.models import DeliveryZone, SiteSettings
+from store_settings.models import DeliveryZone, DhakaLocality, Division, SiteSettings
 
 from .forms import CheckoutForm
 from .models import Order
@@ -62,6 +62,10 @@ def checkout(request):
                     payment_method=form.cleaned_data["payment_method"],
                     cart_items=items, coupon=coupon,
                     idempotency_key=form.cleaned_data["idempotency_key"],
+                    division=form.cleaned_data.get("division"),
+                    district_ref=form.cleaned_data.get("district_ref"),
+                    upazila=form.cleaned_data.get("upazila"),
+                    dhaka_locality=form.cleaned_data.get("dhaka_locality"),
                 )
             except OrderError as exc:
                 messages.error(request, str(exc))
@@ -119,7 +123,9 @@ def _checkout_ctx(request, form, items, subtotal, source, cart):
             "source": source, "delivery_zones": zones,
             "delivery_zones_json": json.dumps(zones_payload),
             "default_delivery_charge": str(default_zone.charge) if default_zone else "0",
-            "free_shipping_threshold": str(site.free_shipping_threshold) if site.free_shipping_threshold else ""}
+            "free_shipping_threshold": str(site.free_shipping_threshold) if site.free_shipping_threshold else "",
+            "divisions": Division.objects.filter(is_active=True),
+            "dhaka_localities": DhakaLocality.objects.filter(is_active=True)}
 
 
 def _norm_phone(p):
@@ -189,13 +195,13 @@ def tracked_detail(request, order_number):
     order = _token_verified_order(request, order_number)
     user_ok = False
     if order is None and request.user.is_authenticated:
-        order = Order.objects.filter(order_number__iexact=order_number, user=request.user).prefetch_related("items", "status_history").first()
+        order = Order.objects.filter(order_number__iexact=order_number, user=request.user).select_related("division", "district_ref", "upazila", "dhaka_locality", "delivery_zone").prefetch_related("items", "status_history", "return_requests__events").first()
         user_ok = order is not None
     if order is None:
         messages.error(request, "Please verify your order number and mobile number to view this order.")
         return redirect("orders:track")
     if not user_ok:
-        order = Order.objects.prefetch_related("items", "status_history").get(pk=order.pk)
+        order = Order.objects.select_related("division", "district_ref", "upazila", "dhaka_locality", "delivery_zone").prefetch_related("items", "status_history", "return_requests__events").get(pk=order.pk)
     return render(request, "orders/tracked_detail.html", {"order": order, "can_request_return": _can_return(order)})
 
 
@@ -209,7 +215,7 @@ def _can_return(order):
 
 @login_required
 def my_order_detail(request, order_number):
-    order = get_object_or_404(Order.objects.prefetch_related("items", "status_history"), order_number=order_number, user=request.user)
+    order = get_object_or_404(Order.objects.prefetch_related("items", "status_history", "return_requests__events", "division", "district_ref", "upazila", "dhaka_locality"), order_number=order_number, user=request.user)
     return render(request, "orders/tracked_detail.html", {"order": order, "can_request_return": _can_return(order)})
 
 
@@ -222,8 +228,24 @@ def request_return(request, order_number):
         messages.error(request, "This order is outside the return/exchange window.")
         return redirect("orders:detail", order_number=order_number)
     product_name = (request.POST.get("product_name") or "")[:200]
-    if ReturnRequest.objects.filter(order=order, status__in=["pending", "approved"], product_name__iexact=product_name).exists():
+    active_statuses = [k for k in ReturnRequest.Status.values if k not in ("rejected", "completed", "cancelled", "refunded")]
+    if product_name and ReturnRequest.objects.filter(order=order, status__in=active_statuses, product_name__iexact=product_name).exists():
         messages.error(request, "A request for this item is already being processed.")
+        return redirect("orders:detail", order_number=order_number)
+    _qty_raw = request.POST.get("quantity", "1")
+    _qty = int(_qty_raw) if str(_qty_raw).isdigit() else 1
+    if product_name:
+        _ordered = order.items.filter(product_name__iexact=product_name).first()
+        if _ordered and not (1 <= _qty <= _ordered.quantity):
+            messages.error(request, "Quantity must be between 1 and the ordered quantity for this item.")
+            return redirect("orders:detail", order_number=order_number)
+    _size = None
+    if product_name:
+        _item = order.items.filter(product_name__iexact=product_name).select_related("product_size").first()
+        _size = _item.product_size if _item else None
+    _img = request.FILES.get("supporting_image")
+    if _img is not None and not str(_img.name).lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+        messages.error(request, "Supporting image must be JPG, PNG or WebP.")
         return redirect("orders:detail", order_number=order_number)
     req = ReturnRequest.objects.create(
         order=order, user=request.user,
@@ -231,7 +253,8 @@ def request_return(request, order_number):
         reason=request.POST.get("reason") if request.POST.get("reason") in dict(ReturnRequest.Reason.choices) else "other",
         message=(request.POST.get("message") or "")[:2000],
         product_name=(request.POST.get("product_name") or "")[:200],
-        quantity=max(1, int(request.POST.get("quantity", 1) or 1)) if str(request.POST.get("quantity", "1")).isdigit() else 1,
+        quantity=_qty,
+        product_size=_size, supporting_image=_img,
     )
     ReturnEvent.objects.create(request=req, status=req.status, note="Customer submitted request.", changed_by=request.user)
     messages.success(request, "Your return/exchange request was submitted. We will review it shortly.")

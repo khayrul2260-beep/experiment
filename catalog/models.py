@@ -1,17 +1,60 @@
 from decimal import Decimal
 
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
+
+from .slugs import unique_slug
 
 
 class Category(models.Model):
     name = models.CharField(max_length=100, unique=True)
-    slug = models.SlugField(max_length=120, unique=True)
+    slug = models.SlugField(max_length=120, unique=True, blank=True)
+    parent = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, blank=True, related_name="children", help_text="Leave empty for a top-level category.")
     description = models.TextField(blank=True)
     image = models.ImageField(upload_to="categories/", blank=True)
     is_active = models.BooleanField(default=True)
+    is_featured = models.BooleanField(default=False)
     sort_order = models.PositiveIntegerField(default=0)
+    seo_title = models.CharField(max_length=200, blank=True)
+    seo_description = models.CharField(max_length=320, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def clean(self):
+        super().clean()
+        if self.pk and self.parent_id == self.pk:
+            raise ValidationError({"parent": "A category cannot be its own parent."})
+        # Walk up the proposed parent chain to reject cycles (A -> B -> A).
+        seen, node = set(), self.parent
+        while node is not None:
+            if self.pk and node.pk == self.pk:
+                raise ValidationError({"parent": "Circular category parent assignment."})
+            if node.pk in seen:
+                raise ValidationError({"parent": "Circular category parent assignment."})
+            seen.add(node.pk)
+            node = node.parent
+
+    def save(self, *a, **kw):
+        # Preserve existing slug on unrelated updates; generate only when blank,
+        # slugify manual edits, and de-duplicate against the DB.
+        self.slug = unique_slug(Category, self.name, pk=self.pk, provided_slug=self.slug or "", max_length=120)
+        super().save(*a, **kw)
+
+    def descendant_ids(self):
+        ids = []
+        stack = list(self.children.values_list("pk", flat=True))
+        while stack:
+            cid = stack.pop()
+            if cid in ids:
+                continue
+            ids.append(cid)
+            stack.extend(Category.objects.filter(parent_id=cid).values_list("pk", flat=True))
+        return ids
+
+    @property
+    def is_top_level(self):
+        return self.parent_id is None
 
     class Meta:
         ordering = ["sort_order", "name"]
@@ -24,10 +67,41 @@ class Category(models.Model):
         return reverse("catalog:list") + f"?category={self.slug}"
 
 
+class Brand(models.Model):
+    name = models.CharField(max_length=120, unique=True)
+    slug = models.SlugField(max_length=120, unique=True, blank=True)
+    logo = models.ImageField(upload_to="brands/", blank=True)
+    description = models.TextField(blank=True)
+    website = models.URLField(blank=True)
+    is_active = models.BooleanField(default=True)
+    seo_title = models.CharField(max_length=200, blank=True)
+    seo_description = models.CharField(max_length=320, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *a, **kw):
+        self.slug = unique_slug(Brand, self.name, pk=self.pk, provided_slug=self.slug or "", max_length=120)
+        super().save(*a, **kw)
+
+    def get_absolute_url(self):
+        return reverse("catalog:list") + f"?brand={self.slug}"
+
+
 class Product(models.Model):
     name = models.CharField(max_length=200)
-    slug = models.SlugField(max_length=220, unique=True)
+    slug = models.SlugField(max_length=220, unique=True, blank=True)
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="products")
+    brand = models.ForeignKey(Brand, on_delete=models.SET_NULL, null=True, blank=True, related_name="products")
+    barcode = models.CharField(max_length=80, blank=True)
+    cost_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, help_text="Internal only — never shown to customers. Used for profit analytics.")
+    tags = models.CharField(max_length=300, blank=True, help_text="Comma-separated")
+    low_stock_threshold = models.PositiveIntegerField(null=True, blank=True, help_text="Per-product; blank = store default.")
     short_description = models.CharField(max_length=300, blank=True)
     description = models.TextField(blank=True)
     price = models.DecimalField(max_digits=10, decimal_places=2, help_text="Current selling price (BDT)")
@@ -47,6 +121,14 @@ class Product(models.Model):
 
     def __str__(self):
         return self.name
+
+    def save(self, *a, **kw):
+        self.slug = unique_slug(Product, self.name, pk=self.pk, provided_slug=self.slug or "", max_length=220)
+        super().save(*a, **kw)
+
+    @property
+    def effective_low_stock_threshold(self):
+        return self.low_stock_threshold if self.low_stock_threshold is not None else 5
 
     def get_absolute_url(self):
         return reverse("catalog:detail", kwargs={"slug": self.slug})
@@ -74,7 +156,7 @@ class Product(models.Model):
 
     @property
     def is_low_stock(self):
-        return 0 < self.total_stock <= 5
+        return 0 < self.total_stock <= self.effective_low_stock_threshold
 
 
 class ProductImage(models.Model):
@@ -92,8 +174,20 @@ class ProductImage(models.Model):
 
 
 class ProductSize(models.Model):
+    """Flexible product variant (historical name kept: cart/orders reference ProductSize).
+
+    `size` is the variant label (clothing/shoe size, perfume volume, ...);
+    color/material/volume_label carry non-clothing attributes so perfumes,
+    sneakers and accessories are not forced into clothing semantics.
+    """
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="sizes")
-    size = models.CharField(max_length=20)
+    size = models.CharField(max_length=60)
+    color = models.CharField(max_length=60, blank=True)
+    material = models.CharField(max_length=80, blank=True, help_text="Fabric/material, e.g. Cotton, Leather")
+    volume_label = models.CharField(max_length=40, blank=True, help_text="e.g. 100ml for fragrances")
+    sku = models.CharField(max_length=60, blank=True, null=True, unique=True)
+    price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, help_text="Variant-specific price; blank = product price + delta.")
+    image = models.ForeignKey(ProductImage, on_delete=models.SET_NULL, null=True, blank=True, related_name="variants")
     price_delta = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     stock = models.PositiveIntegerField(default=0)
     sort_order = models.PositiveIntegerField(default=0)
@@ -101,13 +195,26 @@ class ProductSize(models.Model):
 
     class Meta:
         ordering = ["sort_order", "id"]
-        constraints = [models.UniqueConstraint(fields=["product", "size"], name="uniq_product_size")]
+        constraints = [models.UniqueConstraint(fields=["product", "size", "color", "volume_label"], name="uniq_product_variant")]
 
     def __str__(self):
         return f"{self.product.name} — {self.size}"
 
     @property
+    def label(self):
+        parts = [self.size]
+        if self.color:
+            parts.append(self.color)
+        if self.volume_label:
+            parts.append(self.volume_label)
+        if self.material:
+            parts.append(self.material)
+        return " / ".join(p for p in parts if p)
+
+    @property
     def unit_price(self):
+        if self.price is not None:
+            return self.price
         return self.product.price + (self.price_delta or Decimal("0"))
 
     @property

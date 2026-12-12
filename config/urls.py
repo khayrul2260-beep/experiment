@@ -10,6 +10,7 @@ urlpatterns = [
     path("shop/", include("catalog.urls")),
     path("cart/", include("cart.urls")),
     path("orders/", include("orders.urls")),
+    path("", include("store_settings.urls")),
     path("", include("core.urls")),
 ]
 if settings.DEBUG:

@@ -9,15 +9,19 @@
     <label>Full name * {{ form.full_name }}</label>
     <label>Mobile number * {{ form.phone }} <small>You'll use this + order number to track your order.</small></label>
     <label>Email {{ form.email }}</label>
+    <label>Country <input value="Bangladesh" disabled aria-disabled="true"></label>
+    <label>Division {{ form.division }}</label>
     <label>District * {{ form.district }}</label>
-    <label>Delivery area {{ form.delivery_area }}</label>
+    <label>Upazila {{ form.upazila }}</label>
+    <label class="dhaka-locality-field">Dhaka delivery area (only for Dhaka city) {{ form.dhaka_locality }}</label>
+    <label>Delivery area / landmark {{ form.delivery_area }}</label>
     <label>Full delivery address * {{ form.address }}</label>
     <label>Order notes {{ form.notes }}</label>
     <label>Payment method {{ form.payment_method }}</label>
     <label>Coupon code {{ form.coupon_code }}</label>
     <button class="btn btn-dark btn-block" type="submit" id="placeOrderBtn">Place Order — ৳{{ grand_total }}</button>
     <p class="muted">Delivery: <span id="deliveryChargeText">{% if delivery_charge == 0 %}Free{% else %}৳{{ delivery_charge }}{% endif %}</span> · {% if discount %}Discount −৳{{ discount }}{% endif %}</p>
-    <p class="muted">Final delivery charge is recalculated on the server for your district when you place the order.</p>
+    <p class="muted">Final delivery charge is recalculated on the server from your division, district, upazila or Dhaka area when you place the order.</p>
   </form>
   <aside class="summary"><h2>Order Summary</h2>
     {% for size, qty in items %}<p>{{ size.product.name }} ({{ size.size }}) × {{ qty }} — ৳{{ size.unit_price }}</p>{% endfor %}
