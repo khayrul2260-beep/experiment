@@ -30,6 +30,8 @@ class QAAuditTests(TestCase):
         call_command("seed_locations", stdout=open("/tmp/kilo2/qa_seed.txt", "w"))
         DeliveryZone.objects.create(name="Dhaka", charge=Decimal("60"), is_default=True)
         DeliveryZone.objects.create(name="Chattogram", charge=Decimal("120"))
+        div = Division.objects.get(name="Dhaka")
+        cls.dhaka_district = District.objects.get(name="Dhaka", division=div)
         cls.cat = Category.objects.create(name="QA Shirts")
         cls.sub = Category.objects.create(name="QA Punjabi", parent=cls.cat)
         cls.brand = Brand.objects.create(name="QA Brand")
@@ -106,7 +108,7 @@ class QAAuditTests(TestCase):
         # valid add then checkout (Dhaka zone 60)
         self.client.post(reverse("cart:add"), {"size_id": self.size.pk, "quantity": 2})
         r = self.client.post(reverse("orders:checkout"), {
-            "full_name": "QA", "phone": "01711111111", "email": "qa_cust@example.com", "district": "Dhaka",
+            "full_name": "QA", "phone": "01711111111", "email": "qa_cust@example.com", "district": self.dhaka_district.pk,
             "address": "House 1", "payment_method": "bkash", "idempotency_key": uuid.uuid4().hex})
         self.assertEqual(r.status_code, 302)
         order = Order.objects.get()
@@ -119,7 +121,7 @@ class QAAuditTests(TestCase):
         # duplicate submit with same key: no second order
         self.client.post(reverse("cart:add"), {"size_id": self.size.pk, "quantity": 1})
         r = self.client.post(reverse("orders:checkout"), {
-            "full_name": "QA", "phone": "01711111111", "email": "", "district": "Dhaka",
+            "full_name": "QA", "phone": "01711111111", "email": "", "district": self.dhaka_district.pk,
             "address": "House 1", "payment_method": "cod", "idempotency_key": order.idempotency_key})
         self.assertEqual(Order.objects.count(), 1)
 
@@ -144,7 +146,7 @@ class QAAuditTests(TestCase):
         self.client.force_login(self.customer)
         self.client.post(reverse("cart:add"), {"size_id": self.size.pk, "quantity": 1})
         self.client.post(reverse("orders:checkout"), {
-            "full_name": "QA", "phone": "01722222222", "email": "", "district": "Dhaka",
+            "full_name": "QA", "phone": "01722222222", "email": "", "district": self.dhaka_district.pk,
             "address": "Addr", "payment_method": "cod", "idempotency_key": uuid.uuid4().hex})
         order = Order.objects.get()
         self.client.post(reverse("accounts:logout"))
@@ -170,7 +172,7 @@ class QAAuditTests(TestCase):
         self.client.force_login(self.customer)
         self.client.post(reverse("cart:add"), {"size_id": self.size.pk, "quantity": 2})
         self.client.post(reverse("orders:checkout"), {
-            "full_name": "QA", "phone": "01711111111", "email": "", "district": "Dhaka",
+            "full_name": "QA", "phone": "01711111111", "email": "", "district": self.dhaka_district.pk,
             "address": "Addr", "payment_method": "cod", "idempotency_key": uuid.uuid4().hex})
         order = Order.objects.get()
         img = SimpleUploadedFile("proof.png", b"\x89PNG\r\n\x1a\nfake", content_type="image/png")
@@ -275,7 +277,7 @@ class QAAuditTests(TestCase):
         self.client.force_login(self.customer)
         self.client.post(reverse("cart:add"), {"size_id": self.size.pk, "quantity": 1})
         self.client.post(reverse("orders:checkout"), {
-            "full_name": "QA", "phone": "01711111111", "email": "", "district": "Dhaka",
+            "full_name": "QA", "phone": "01711111111", "email": "", "district": self.dhaka_district.pk,
             "address": "Addr", "payment_method": "cod", "idempotency_key": uuid.uuid4().hex})
         order = Order.objects.get()
         self.client.post(reverse("orders:request_return", args=[order.order_number]), {

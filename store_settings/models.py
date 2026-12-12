@@ -127,25 +127,31 @@ class Upazila(models.Model):
 
 
 class DhakaLocality(models.Model):
-    """Operational delivery locality inside Dhaka city — NOT an upazila.
+    """Recognized delivery locality within a district.
 
-    Gulshan/Dhanmondi/Mirpur/Uttara etc. are neighbourhoods served by the
-    Dhaka delivery operation; they must never be modelled as official
-    upazilas (Dhaka district's real upazilas are Dhamrai, Dohar, Keraniganj,
-    Nawabganj, Savar).
+    For Dhaka city these are neighbourhoods (Gulshan, Dhanmondi, ...) that are
+    NOT official upazilas (Dhaka district's real upazilas are Dhamrai, Dohar,
+    Keraniganj, Nawabganj, Savar). The same model is used for recognized
+    delivery localities in any district so the checkout can present a single
+    unified "Local Area / Upazila" dropdown while preserving the internal
+    distinction between an official Upazila and a recognized delivery locality.
     """
-    name = models.CharField(max_length=120, unique=True)
+    name = models.CharField(max_length=120)
     area_group = models.CharField(max_length=80, blank=True, help_text="e.g. Mirpur, Uttara and Airport")
-    district = models.ForeignKey(District, on_delete=models.CASCADE, null=True, blank=True, related_name="dhaka_localities")
+    district = models.ForeignKey(District, on_delete=models.CASCADE, null=True, blank=True, related_name="localities")
     sort_order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
 
     class Meta:
-        ordering = ["area_group", "sort_order", "name"]
-        verbose_name_plural = "Dhaka localities"
+        ordering = ["district__name", "area_group", "sort_order", "name"]
+        constraints = [
+            models.UniqueConstraint(fields=["district", "name"], name="uniq_locality_per_district"),
+        ]
+        verbose_name = "delivery locality"
+        verbose_name_plural = "delivery localities"
 
     def __str__(self):
-        return self.name
+        return f"{self.name} ({self.district.name})"
 
 
 class DeliveryRate(models.Model):

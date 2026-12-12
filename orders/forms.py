@@ -1,6 +1,5 @@
 from django import forms
 
-from store_settings.districts import DISTRICT_CHOICES
 from store_settings.models import DhakaLocality, District, Division, Upazila
 
 from .models import Order
@@ -10,14 +9,14 @@ class CheckoutForm(forms.Form):
     full_name = forms.CharField(max_length=120)
     phone = forms.CharField(max_length=20)
     email = forms.EmailField(required=False)
-    # Country is fixed to Bangladesh (single-country store). Division /
-    # upazila / Dhaka locality are optional for backward-compatible payloads
-    # but strictly validated server-side when supplied: district must belong
-    # to the division, upazila to the district, locality only for Dhaka.
+    # Country is fixed to Bangladesh (single-country store). Division and
+    # district are selected with stable IDs. The single "Local Area / Upazila"
+    # dropdown contains both official Upazilas and recognized delivery
+    # localities for the chosen district; submissions use "u:<pk>" or
+    # "l:<pk>" so the type is explicit and name-based matching is avoided.
     division = forms.ModelChoiceField(queryset=Division.objects.filter(is_active=True), required=False, empty_label="Select division (optional)")
-    district = forms.ChoiceField(choices=[("", "Select district")] + DISTRICT_CHOICES)
-    upazila = forms.ModelChoiceField(queryset=Upazila.objects.filter(is_active=True).select_related("district"), required=False, empty_label="Select upazila (optional)")
-    dhaka_locality = forms.ModelChoiceField(queryset=DhakaLocality.objects.filter(is_active=True), required=False, empty_label="Select Dhaka delivery area (if applicable)")
+    district = forms.ModelChoiceField(queryset=District.objects.filter(is_active=True), required=False, empty_label="Select district")
+    local_area = forms.CharField(required=False, label="Local Area / Upazila")
     delivery_area = forms.CharField(max_length=160, required=False)
     address = forms.CharField(widget=forms.Textarea(attrs={"rows": 3}))
     notes = forms.CharField(widget=forms.Textarea(attrs={"rows": 2}), required=False)
@@ -34,32 +33,45 @@ class CheckoutForm(forms.Form):
 
     def clean(self):
         cleaned = super().clean()
-        district_name = (cleaned.get("district") or "").strip()
         division = cleaned.get("division")
-        upazila = cleaned.get("upazila")
-        locality = cleaned.get("dhaka_locality")
-        # Resolve the canonical District row when locations are seeded.
-        district_obj = None
-        if district_name:
-            district_obj = District.objects.filter(name__iexact=district_name).select_related("division").first()
-            if district_obj is None and District.objects.exists():
-                # Tolerate spelling variants (Comilla/Cumilla, Chapainawabganj/
-                # Chapai Nawabganj) by comparing space-insensitive names.
-                norm = district_name.replace(" ", "").lower()
-                for cand in District.objects.select_related("division").all():
-                    if cand.name.replace(" ", "").lower() == norm:
-                        district_obj = cand
-                        break
-                if district_obj is None:
-                    self.add_error("district", "Please select a valid district.")
-        cleaned["district_ref"] = district_obj
-        if division and district_obj and district_obj.division_id != division.pk:
+        district = cleaned.get("district")  # District object or None
+        local_area = (cleaned.get("local_area") or "").strip()
+
+        cleaned["district_ref"] = district
+        cleaned["upazila"] = None
+        cleaned["dhaka_locality"] = None
+
+        if district and division and district.division_id != division.pk:
             self.add_error("division", "Selected district does not belong to this division.")
-        if upazila:
-            if not district_obj:
-                self.add_error("upazila", "Select a district before choosing an upazila.")
-            elif upazila.district_id != district_obj.pk:
-                self.add_error("upazila", "Selected upazila does not belong to the chosen district.")
-        if locality and district_name.strip().lower() != "dhaka":
-            self.add_error("dhaka_locality", "Dhaka delivery areas only apply to Dhaka district.")
+
+        if local_area:
+            if ":" not in local_area:
+                self.add_error("local_area", "Please select a valid local area or upazila.")
+                return cleaned
+            prefix, id_str = local_area.split(":", 1)
+            if not id_str.isdigit():
+                self.add_error("local_area", "Please select a valid local area or upazila.")
+                return cleaned
+            loc_id = int(id_str)
+            if prefix == "u":
+                upazila = Upazila.objects.filter(pk=loc_id, is_active=True).first()
+                if not upazila:
+                    self.add_error("local_area", "Selected upazila is not active or does not exist.")
+                    return cleaned
+                if not district or upazila.district_id != district.pk:
+                    self.add_error("local_area", "Selected upazila does not belong to the chosen district.")
+                    return cleaned
+                cleaned["upazila"] = upazila
+            elif prefix == "l":
+                locality = DhakaLocality.objects.filter(pk=loc_id, is_active=True).first()
+                if not locality:
+                    self.add_error("local_area", "Selected delivery area is not active or does not exist.")
+                    return cleaned
+                if not district or locality.district_id != district.pk:
+                    self.add_error("local_area", "Selected delivery area does not belong to the chosen district.")
+                    return cleaned
+                cleaned["dhaka_locality"] = locality
+            else:
+                self.add_error("local_area", "Please select a valid local area or upazila.")
+
         return cleaned

@@ -11,7 +11,7 @@ from django.utils import timezone
 from catalog.models import Category, Product, ProductSize
 from orders.models import Order
 from returns.models import ReturnRequest
-from store_settings.models import DeliveryZone
+from store_settings.models import DeliveryZone, District, Division
 
 User = get_user_model()
 
@@ -22,6 +22,8 @@ class ReturnsTests(TestCase):
         cat = Category.objects.create(name="T-Shirts", slug="t-shirts")
         cls.product = Product.objects.create(name="Tee", slug="tee", category=cat, price=Decimal("1000"))
         cls.size = ProductSize.objects.create(product=cls.product, size="M", stock=5)
+        div = Division.objects.create(name="Dhaka Division", slug="dhaka-division")
+        cls.dhaka_district = District.objects.create(name="Dhaka", division=div, slug="dhaka")
         DeliveryZone.objects.create(name="Dhaka", charge=Decimal("60"), is_default=True)
         cls.user = User.objects.create_user(username="buyer", email="buyer@example.com", password="TestPass123!")
         cls.other = User.objects.create_user(username="other", email="other@example.com", password="TestPass123!")
@@ -34,7 +36,7 @@ class ReturnsTests(TestCase):
         self.client.force_login(self.user)
         self.client.post(reverse("cart:add"), {"size_id": self.size.pk, "quantity": 1})
         self.client.post(reverse("orders:checkout"), {
-            "full_name": "Buyer", "phone": "01711111111", "email": "buyer@example.com", "district": "Dhaka",
+            "full_name": "Buyer", "phone": "01711111111", "email": "buyer@example.com", "district": self.dhaka_district.pk,
             "delivery_area": "", "address": "Addr", "payment_method": "cod", "idempotency_key": uuid.uuid4().hex})
         self.order = Order.objects.get()
 

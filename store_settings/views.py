@@ -40,3 +40,25 @@ def upazilas_for_district(request):
 def localities(request):
     rows = DhakaLocality.objects.filter(is_active=True).order_by("area_group", "sort_order", "name")
     return JsonResponse({"localities": [{"id": x.pk, "name": x.name, "group": x.area_group} for x in rows]})
+
+
+@require_GET
+def areas_for_district(request):
+    """Combined upazilas + delivery localities for a district, with explicit types.
+
+    Each item: { id: "u:<pk>" | "l:<pk>", name, type: "upazila"|"locality", district_id }.
+    The id prefix lets the checkout form submit stable, typed references.
+    """
+    district_id = request.GET.get("district", "")
+    if not district_id.isdigit():
+        return JsonResponse({"areas": []})
+    district_id = int(district_id)
+    upazilas = Upazila.objects.filter(district_id=district_id, is_active=True).order_by("name")
+    localities_qs = DhakaLocality.objects.filter(district_id=district_id, is_active=True).order_by("area_group", "sort_order", "name")
+    areas = []
+    for u in upazilas:
+        areas.append({"id": "u:%d" % u.pk, "name": u.name, "type": "upazila", "district_id": district_id})
+    for l in localities_qs:
+        areas.append({"id": "l:%d" % l.pk, "name": l.name, "type": "locality", "district_id": district_id})
+    areas.sort(key=lambda a: (0 if a["type"] == "upazila" else 1, a["name"]))
+    return JsonResponse({"areas": areas})

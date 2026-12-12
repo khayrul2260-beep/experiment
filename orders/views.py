@@ -55,7 +55,7 @@ def checkout(request):
                     customer_name=form.cleaned_data["full_name"],
                     customer_phone=form.cleaned_data["phone"],
                     customer_email=form.cleaned_data.get("email") or (request.user.email if request.user.is_authenticated else ""),
-                    district=form.cleaned_data["district"],
+                    district=form.cleaned_data["district"].name if form.cleaned_data.get("district") else "",
                     delivery_area=form.cleaned_data.get("delivery_area", ""),
                     delivery_address=form.cleaned_data["address"],
                     notes=form.cleaned_data.get("notes", ""),
@@ -85,11 +85,14 @@ def checkout(request):
         initial = {"idempotency_key": uuid.uuid4().hex, "payment_method": Order.PaymentMethod.COD}
         if request.user.is_authenticated:
             profile = getattr(request.user, "profile", None)
+            district_obj = None
+            if profile and getattr(profile, "district", ""):
+                district_obj = District.objects.filter(name__iexact=profile.district).first()
             initial.update({
                 "full_name": getattr(profile, "full_name", "") or request.user.get_full_name(),
                 "phone": getattr(profile, "phone", "") or request.user.phone,
                 "email": request.user.email,
-                "district": getattr(profile, "district", ""),
+                "district": district_obj.pk if district_obj else "",
                 "address": getattr(profile, "address", ""),
             })
             if cart and cart.coupon:
@@ -107,10 +110,17 @@ def _checkout_ctx(request, form, items, subtotal, source, cart):
                                            email=(form.cleaned_data.get("email") if request.method == "POST" else (request.user.email if request.user.is_authenticated else "")) or "")
         if not ok:
             discount = Decimal("0")
-    district = form.cleaned_data.get("district", "") if request.method == "POST" and form.is_valid() else ""
-    if request.method == "GET" and request.user.is_authenticated:
-        district = getattr(getattr(request.user, "profile", None), "district", "") or ""
-    zone = DeliveryZone.charge_for(district)  # falls back to Default zone
+    district_obj = None
+    district_name = ""
+    if request.method == "POST" and form.is_valid():
+        district_obj = form.cleaned_data.get("district")
+        district_name = district_obj.name if district_obj else ""
+    elif request.method == "GET" and request.user.is_authenticated:
+        profile = getattr(request.user, "profile", None)
+        district_name = getattr(profile, "district", "") or ""
+        if district_name:
+            district_obj = District.objects.filter(name__iexact=district_name).first()
+    zone = DeliveryZone.charge_for(district_name)  # falls back to Default zone
     delivery = zone.charge if zone else Decimal("0")
     site = SiteSettings.load()
     if site.free_shipping_threshold and (subtotal - discount) >= site.free_shipping_threshold:

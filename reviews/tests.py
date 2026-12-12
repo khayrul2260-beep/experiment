@@ -9,7 +9,7 @@ from django.urls import reverse
 from catalog.models import Category, Product, ProductSize
 from orders.models import Order
 from reviews.models import Review
-from store_settings.models import DeliveryZone
+from store_settings.models import DeliveryZone, District, Division
 
 User = get_user_model()
 
@@ -20,6 +20,8 @@ class ReviewModerationTests(TestCase):
         cat = Category.objects.create(name="T-Shirts", slug="t-shirts")
         cls.product = Product.objects.create(name="Tee", slug="tee", category=cat, price=Decimal("1000"))
         cls.size = ProductSize.objects.create(product=cls.product, size="M", stock=5)
+        div = Division.objects.create(name="Dhaka Division", slug="dhaka-division")
+        cls.dhaka_district = District.objects.create(name="Dhaka", division=div, slug="dhaka")
         DeliveryZone.objects.create(name="Dhaka", charge=Decimal("60"), is_default=True)
         cls.user = User.objects.create_user(username="rev", email="rev@example.com", password="TestPass123!")
         cls.owner = User.objects.create_user(username="o", email="o@example.com", password="TestPass123!", role=User.Role.OWNER, is_staff=True)
@@ -32,7 +34,7 @@ class ReviewModerationTests(TestCase):
         self.client.force_login(self.user)
         self.client.post(reverse("cart:add"), {"size_id": self.size.pk, "quantity": 1})
         self.client.post(reverse("orders:checkout"), {
-            "full_name": "Rev", "phone": "01711111111", "email": "rev@example.com", "district": "Dhaka",
+            "full_name": "Rev", "phone": "01711111111", "email": "rev@example.com", "district": self.dhaka_district.pk,
             "delivery_area": "", "address": "Addr", "payment_method": "cod", "idempotency_key": uuid.uuid4().hex})
         self.assertEqual(Order.objects.count(), 1)
 

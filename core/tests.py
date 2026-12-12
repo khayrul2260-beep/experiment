@@ -8,7 +8,7 @@ from django.urls import reverse
 from catalog.models import Category, Product, ProductSize
 from orders.models import Order
 from promotions.models import Coupon
-from store_settings.models import DeliveryZone
+from store_settings.models import DeliveryZone, District, Division
 
 User = get_user_model()
 
@@ -22,6 +22,8 @@ class BaseShopTest(TestCase):
             price=Decimal("1000"), compare_at_price=Decimal("1250"), sku="TEST1")
         cls.size_m = ProductSize.objects.create(product=cls.product, size="M", stock=5)
         cls.size_l = ProductSize.objects.create(product=cls.product, size="L", stock=0)
+        div = Division.objects.create(name="Dhaka Division", slug="dhaka-division")
+        cls.dhaka_district = District.objects.create(name="Dhaka", division=div, slug="dhaka")
         DeliveryZone.objects.create(name="Dhaka", charge=Decimal("60"), is_default=True)
         cls.user = User.objects.create_user(username="buyer", email="buyer@example.com", password="TestPass123!")
         cls.owner = User.objects.create_user(username="owner", email="owner@example.com", password="TestPass123!", role=User.Role.OWNER, is_staff=True)
@@ -32,7 +34,7 @@ class BaseShopTest(TestCase):
 
     def checkout_data(self, **kw):
         data = {"full_name": "Test Buyer", "phone": "01711111111", "email": "buyer@example.com",
-                "district": "Dhaka", "delivery_area": "Mirpur", "address": "House 1, Road 2",
+                "district": self.dhaka_district.pk, "delivery_area": "Mirpur", "address": "House 1, Road 2",
                 "payment_method": "cod", "idempotency_key": uuid.uuid4().hex}
         data.update(kw)
         return data

@@ -242,9 +242,9 @@
   if (!form) return;
   var divisionSel = form.querySelector('[name="division"]');
   var districtSel = form.querySelector('[name="district"]');
-  var upazilaSel = form.querySelector('[name="upazila"]');
-  var localitySel = form.querySelector('[name="dhaka_locality"]');
-  if (!districtSel) return;
+  var areaSel = form.querySelector('[name="local_area"]');
+  if (!districtSel || !areaSel) return;
+
   function fill(sel, items, label) {
     if (!sel) return;
     var cur = sel.value;
@@ -253,58 +253,47 @@
     ph.value = ""; ph.textContent = label; sel.appendChild(ph);
     items.forEach(function (it) {
       var o = document.createElement("option");
-      o.value = it.id; o.textContent = it.name; sel.appendChild(o);
+      o.value = it.id;        // "u:<pk>" or "l:<pk>" from the API
+      o.textContent = it.name;
+      if (it.district_id) o.setAttribute("data-district", it.district_id);
+      sel.appendChild(o);
     });
     if (cur) sel.value = cur;
   }
-  function syncLocality() {
-    if (!localitySel) return;
-    var isDhaka = (districtSel.options[districtSel.selectedIndex] || {}).textContent === "Dhaka";
-    // district select values are names for the legacy field
-    isDhaka = districtSel.value === "Dhaka";
-    localitySel.disabled = !isDhaka;
-    if (!isDhaka) localitySel.value = "";
+
+  function resetDependent() {
+    districtSel.value = "";
+    fill(areaSel, [], "Select local area / upazila");
+    areaSel.disabled = true;
   }
+
   if (divisionSel) {
     divisionSel.addEventListener("change", function () {
-      districtSel.value = "";
-      if (upazilaSel) { fill(upazilaSel, [], "Select upazila (optional)"); upazilaSel.disabled = true; }
-      syncLocality();
+      resetDependent();
       if (!divisionSel.value) return;
       fetch("/locations/districts/?division=" + encodeURIComponent(divisionSel.value))
         .then(function (r) { return r.json(); })
         .then(function (data) {
-          var cur = districtSel.value;
-          districtSel.innerHTML = '<option value="">Select district</option>';
-          (data.districts || []).forEach(function (d) {
-            var o = document.createElement("option"); o.value = d.name; o.textContent = d.name; o.setAttribute("data-id", d.id); districtSel.appendChild(o);
-          });
-          if (cur) districtSel.value = cur;
-          syncLocality();
+          fill(districtSel, (data.districts || []), "Select district");
+          districtSel.disabled = !(data.districts || []).length;
           districtSel.dispatchEvent(new Event("change"));
         }).catch(function () {});
     });
   }
+
   districtSel.addEventListener("change", function () {
-    syncLocality();
-    if (!upazilaSel) return;
-    // Resolve district id by name via the districts endpoint is division-scoped;
-    // instead ask upazilas endpoint with the selected district name mapping
-    // handled server-side through district id lookup embedded in option data.
-    var opt = districtSel.options[districtSel.selectedIndex];
-    var did = opt ? opt.getAttribute("data-id") : null;
-    var url = did ? "/locations/upazilas/?district=" + encodeURIComponent(did)
-                  : "/locations/upazilas/?district_name=" + encodeURIComponent(districtSel.value);
-    fetch(url)
+    fill(areaSel, [], "Select local area / upazila");
+    areaSel.disabled = true;
+    if (!districtSel.value) return;
+    fetch("/locations/areas/?district=" + encodeURIComponent(districtSel.value))
       .then(function (r) { return r.json(); })
-      .then(function (data) { fill(upazilaSel, data.upazilas || [], "Select upazila (optional)"); upazilaSel.disabled = !(data.upazilas || []).length; })
-      .catch(function () {});
+      .then(function (data) {
+        fill(areaSel, (data.areas || []), "Select local area / upazila");
+        areaSel.disabled = !(data.areas || []).length;
+      }).catch(function () {});
   });
-  // Stamp district ids onto options from the division endpoint when district changes via division.
-  // Initial district options are server-rendered names; upazila lookup needs an id,
-  // obtained by a lightweight fetch of districts for the chosen division above.
-  syncLocality();
-  if (upazilaSel) upazilaSel.disabled = !upazilaSel.value;
+
+  resetDependent();
 })();
 
 (function () {

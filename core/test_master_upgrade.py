@@ -192,11 +192,26 @@ class LocationAndDeliveryTests(TestCase):
         size = ProductSize.objects.create(product=prod, size="M", stock=5)
         client.force_login(user)
         client.post(reverse("cart:add"), {"size_id": size.pk, "quantity": 1})
+        dhaka_district = District.objects.get(name="Dhaka")
         data = {
             "full_name": "Buyer", "phone": "01711111111", "email": "b@example.com",
-            "district": "Dhaka", "delivery_area": "", "address": "Addr",
+            "district": dhaka_district.pk, "delivery_area": "", "address": "Addr",
             "payment_method": "cod", "idempotency_key": uuid.uuid4().hex,
         }
+        # Backward-compat translation: convert upazila/dhaka_locality kwargs
+        # into the unified local_area field ("u:<pk>" or "l:<pk>").
+        upazila = extra.pop("upazila", None)
+        dhaka_locality = extra.pop("dhaka_locality", None)
+        local_area = extra.pop("local_area", None)
+        if local_area is None:
+            if upazila is not None:
+                upa_pk = upazila.pk if hasattr(upazila, "pk") else upazila
+                local_area = "u:%d" % upa_pk
+            elif dhaka_locality is not None:
+                loc_pk = dhaka_locality.pk if hasattr(dhaka_locality, "pk") else dhaka_locality
+                local_area = "l:%d" % loc_pk
+        if local_area is not None:
+            data["local_area"] = local_area
         data.update(extra)
         return client.post(reverse("orders:checkout"), data)
 
@@ -204,6 +219,7 @@ class LocationAndDeliveryTests(TestCase):
         user = User.objects.create_user(username="locbuyer", email="loc@example.com", password="TestPass123!")
         dhaka_div = Division.objects.filter(districts__name="Dhaka").distinct().first()
         sylhet_div = Division.objects.filter(districts__name="Sylhet").distinct().first()
+        sylhet_district = District.objects.get(name="Sylhet")
         savar = Upazila.objects.get(district__name="Dhaka", name="Savar")
         sylhet_upa = Upazila.objects.filter(district__name="Sylhet").first()
         gulshan = DhakaLocality.objects.get(name="Gulshan 1")
@@ -211,16 +227,15 @@ class LocationAndDeliveryTests(TestCase):
         r = self._checkout_post(self.client, user, division=sylhet_div.pk)
         self.assertEqual(r.status_code, 200)
         self.assertEqual(Order.objects.count(), 0)
-        # upazila not in district
+        # upazila not in district (default district is Dhaka, upazila is Sylhet)
         r = self._checkout_post(self.client, user, upazila=sylhet_upa.pk)
         self.assertEqual(Order.objects.count(), 0)
         # locality for non-Dhaka district
-        (self.client.post(reverse("cart:clear"), {}) if False else None)
-        r = self._checkout_post(self.client, user, district="Sylhet", dhaka_locality=gulshan.pk)
+        r = self._checkout_post(self.client, user, district=sylhet_district.pk, dhaka_locality=gulshan.pk)
         self.assertEqual(Order.objects.count(), 0)
-        # valid combo works and snapshots locality/charge
+        # valid combo works and snapshots locality/charge (locality selected)
         DeliveryRate.objects.create(scope="locality", locality=gulshan, charge=Decimal("77"))
-        r = self._checkout_post(self.client, user, division=dhaka_div.pk, upazila=savar.pk, dhaka_locality=gulshan.pk)
+        r = self._checkout_post(self.client, user, division=dhaka_div.pk, dhaka_locality=gulshan.pk)
         self.assertEqual(r.status_code, 302)
         order = Order.objects.get()
         self.assertEqual(order.dhaka_locality_id, gulshan.pk)
@@ -299,6 +314,8 @@ class ReturnLifecycleTests(TestCase):
         cat = Category.objects.create(name="Return Cat", slug="return-cat")
         cls.product = Product.objects.create(name="Return Tee", category=cat, price=Decimal("1000"))
         cls.size = ProductSize.objects.create(product=cls.product, size="M", stock=5)
+        div = Division.objects.create(name="Dhaka", slug="dhaka")
+        cls.dhaka_district = District.objects.create(name="Dhaka", division=div, slug="dhaka-district")
         DeliveryZone.objects.create(name="Dhaka", charge=Decimal("60"), is_default=True)
         cls.user = User.objects.create_user(username="rbuyer", email="rbuyer@example.com", password="TestPass123!")
         cls.support = User.objects.create_user(username="rsup", email="rsup@example.com", password="TestPass123!", role=User.Role.SUPPORT)
@@ -311,7 +328,7 @@ class ReturnLifecycleTests(TestCase):
         self.client.force_login(self.user)
         self.client.post(reverse("cart:add"), {"size_id": self.size.pk, "quantity": 1})
         self.client.post(reverse("orders:checkout"), {
-            "full_name": "Buyer", "phone": "01711111111", "email": "buyer@example.com", "district": "Dhaka",
+            "full_name": "Buyer", "phone": "01711111111", "email": "buyer@example.com", "district": self.dhaka_district.pk,
             "delivery_area": "", "address": "Addr", "payment_method": "cod", "idempotency_key": uuid.uuid4().hex})
         self.order = Order.objects.get()
         # order consumes 1 -> stock 4; restock baseline = 4
