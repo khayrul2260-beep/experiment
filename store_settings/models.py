@@ -135,12 +135,21 @@ class DhakaLocality(models.Model):
     delivery localities in any district so the checkout can present a single
     unified "Local Area / Upazila" dropdown while preserving the internal
     distinction between an official Upazila and a recognized delivery locality.
+
+    `verified` distinguishes locality names confirmed against a credible
+    geographic source (e.g. Wikipedia district/city articles) from names that
+    require manual confirmation before being treated as authoritative.
     """
     name = models.CharField(max_length=120)
     area_group = models.CharField(max_length=80, blank=True, help_text="e.g. Mirpur, Uttara and Airport")
     district = models.ForeignKey(District, on_delete=models.CASCADE, null=True, blank=True, related_name="localities")
     sort_order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
+    verified = models.BooleanField(
+        default=False,
+        help_text="True when the locality name has been confirmed against a "
+                  "credible geographic source; False when it requires manual confirmation.",
+    )
 
     class Meta:
         ordering = ["district__name", "area_group", "sort_order", "name"]
