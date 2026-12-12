@@ -139,7 +139,19 @@ class DhakaLocality(models.Model):
     `verified` distinguishes locality names confirmed against a credible
     geographic source (e.g. Wikipedia district/city articles) from names that
     require manual confirmation before being treated as authoritative.
+
+    `geographic_type` classifies the kind of area the locality represents so
+    administrators and the frontend can distinguish neighbourhoods from
+    commercial zones, thanas, wards, etc. Administrative thana names alone do
+    not prove an area is a recognized delivery locality.
     """
+    class Type(models.TextChoices):
+        NEIGHBOURHOOD = "neighbourhood", "Neighbourhood / residential area"
+        COMMERCIAL = "commercial", "Commercial area"
+        WARD = "ward", "Ward / municipality area"
+        THANA = "thana", "Thana / administrative area"
+        OTHER = "other", "Other"
+
     name = models.CharField(max_length=120)
     area_group = models.CharField(max_length=80, blank=True, help_text="e.g. Mirpur, Uttara and Airport")
     district = models.ForeignKey(District, on_delete=models.CASCADE, null=True, blank=True, related_name="localities")
@@ -149,6 +161,12 @@ class DhakaLocality(models.Model):
         default=False,
         help_text="True when the locality name has been confirmed against a "
                   "credible geographic source; False when it requires manual confirmation.",
+    )
+    geographic_type = models.CharField(
+        max_length=20,
+        choices=Type.choices,
+        default=Type.OTHER,
+        help_text="Geographic classification of the locality.",
     )
 
     class Meta:

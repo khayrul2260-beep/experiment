@@ -70,27 +70,31 @@ class StoreSettingsTests(TestCase):
 
 class LocalityDataIntegrityTests(TestCase):
     """Tests for delivery locality data quality: verified status, district
-    membership, duplicate prevention, and the upazila/locality distinction."""
+    membership, geographic classification, duplicate prevention, and the
+    upazila/locality distinction."""
 
     @classmethod
     def setUpTestData(cls):
         call_command("seed_locations", stdout=open("/tmp/kilo2/seed_test.txt", "w"))
 
     def test_verified_localities_per_district(self):
-        """Every verified locality has a Wikipedia-cited source and belongs
-        to the correct district."""
+        """Every verified locality is cross-confirmed by a Wikipedia
+        district/city article and belongs to the correct district."""
+        # Debug: print all localities per district
+        for d in District.objects.all():
+            locs = DhakaLocality.objects.filter(district=d)
+            if locs.exists():
+                verified = [l.name for l in locs.filter(verified=True)]
+                print(f"DEBUG {d.name}: {locs.count()} total, verified: {verified}")
         expected = {
-            "Dhaka": {"Banani", "Motijheel", "Panthapath", "Bashundhara Residential Area",
-                      "Purbachal", "Lakshmi Bazar", "Shankhari Bazar", "Tanti Bazar",
-                      "Patuatuli", "Kumartuli", "Bania Nagar", "Goal Nagar"},
-            "Chattogram": {"Patenga"},
-            "Sylhet": {"Kotwali", "Moglabazar", "Jalalabad", "Bimanbandar", "Shah Poran"},
-            "Rajshahi": {"Boalia", "Motihar", "Rajpara", "Shah Makdam", "Chandrima",
-                         "Katakhali", "Belpukur", "Airport", "Kashiadanga", "Kornohar", "Damkura"},
-            "Khulna": {"Tootpara", "Sheikhpara", "Charabati", "Helatala", "Koyla ghat"},
-            "Barishal": {"Lakhutia"},
+            "Dhaka": {"Motijheel", "Banani", "Bania Nagar",
+                      "Gulshan 1", "Gulshan 2", "Kumartuli",
+                      "Lakshmi Bazar", "Patuatuli",
+                      "Shankhari Bazar", "Tanti Bazar"},
+            "Chattogram": {"Agrabad", "Nasirabad"},
+            "Khulna": {"Boyra", "Khalishpur"},
+            "Barishal": {"Nathullabad", "Rupatali"},
             "Cumilla": {"Dulipara"},
-            "Rangpur": {"Haragach"},
         }
         for district_name, names in expected.items():
             district = District.objects.get(name=district_name)
@@ -99,13 +103,35 @@ class LocalityDataIntegrityTests(TestCase):
                 .values_list("name", flat=True)
             )
             self.assertEqual(verified, names,
-                             f"Verified localities for {district_name} don't match expected set")
+                             f"Verified localities for {district_name} don't match expected set: {verified}")
+
+    def test_thana_and_administrative_areas_marked_unverified(self):
+        """Administrative thana names are NOT treated as verified delivery
+        localities. They are kept in the database but flagged unverified."""
+        thana_districts = {
+            "Rajshahi": {"Boalia", "Motihar", "Rajpara", "Shah Makdam",
+                         "Chandrima", "Katakhali", "Belpukur", "Airport",
+                         "Kashiadanga", "Kornohar", "Damkura"},
+            "Sylhet": {"Kotwali", "Moglabazar", "Jalalabad",
+                       "Bimanbandar", "Shah Poran"},
+            "Chattogram": {"Patenga"},
+        }
+        for district_name, names in thana_districts.items():
+            district = District.objects.get(name=district_name)
+            thanas = DhakaLocality.objects.filter(
+                district=district, name__in=names)
+            self.assertEqual(thanas.count(), len(names),
+                             f"Missing thana records for {district_name}")
+            for t in thanas:
+                self.assertFalse(t.verified,
+                                 f"{t.name} ({district_name}) should be unverified (thana)")
+                self.assertEqual(t.geographic_type, "thana",
+                                 f"{t.name} should be classified as thana")
 
     def test_all_localities_belong_to_valid_district(self):
         """No locality has a null or invalid district."""
         bad = DhakaLocality.objects.filter(district__isnull=True)
         self.assertEqual(bad.count(), 0, f"{bad.count()} localities have null district")
-        # Every locality's district must exist in the District table
         for loc in DhakaLocality.objects.all():
             self.assertIsNotNone(loc.district,
                                  f"Locality {loc.name} has no district")
@@ -117,10 +143,21 @@ class LocalityDataIntegrityTests(TestCase):
         after = DhakaLocality.objects.count()
         self.assertEqual(before, after, "Seed command created duplicate localities")
 
+    def test_seed_idempotent_preserves_admin_changes(self):
+        """Re-running seed_locations does not overwrite administrator edits."""
+        dhaka = District.objects.get(name="Dhaka")
+        loc = DhakaLocality.objects.filter(district=dhaka, verified=True).first()
+        self.assertIsNotNone(loc)
+        # Admin flips verified to False
+        loc.verified = False
+        loc.save(update_fields=["verified"])
+        call_command("seed_locations", stdout=open("/tmp/kilo2/seed_test3.txt", "w"))
+        loc.refresh_from_db()
+        self.assertFalse(loc.verified, "Seed command must not overwrite admin changes")
+
     def test_locality_is_not_upazila(self):
         """A recognized delivery locality is never classified as an official
         Upazila. The two are distinct models with distinct FKs on Order."""
-        # Dhaka localities must not overlap with Dhaka upazilas
         dhaka = District.objects.get(name="Dhaka")
         upa_names = set(dhaka.upazilas.values_list("name", flat=True))
         loc_names = set(DhakaLocality.objects.filter(district=dhaka)
@@ -128,7 +165,6 @@ class LocalityDataIntegrityTests(TestCase):
         overlap = upa_names & loc_names
         self.assertEqual(overlap, set(),
                          f"Localities classified as upazilas: {overlap}")
-        # Specifically: Gulshan, Mirpur, etc. are localities, not upazilas
         self.assertFalse(Upazila.objects.filter(name="Gulshan 1").exists())
         self.assertTrue(DhakaLocality.objects.filter(name="Gulshan 1").exists())
 
@@ -140,17 +176,19 @@ class LocalityDataIntegrityTests(TestCase):
             DhakaLocality.objects.create(
                 district=dhaka, name="Gulshan 1", area_group="dup", sort_order=0)
 
-    def test_verified_status_distinguishes_source(self):
-        """Verified localities come from Wikipedia sources; unverified ones
-        come from the prompt-suggested dict and require manual confirmation."""
-        # All Chattogram/Sylhet/Rajshahi/Khulna/Barishal/Cumilla/Rangpur
-        # localities should be verified (they came from Wikipedia)
-        for district_name in ["Chattogram", "Sylhet", "Rajshahi", "Khulna",
-                              "Barishal", "Cumilla", "Rangpur"]:
-            district = District.objects.get(name=district_name)
-            unverified = DhakaLocality.objects.filter(district=district, verified=False)
-            self.assertEqual(unverified.count(), 0,
-                             f"{district_name} has {unverified.count()} unverified localities")
+    def test_geographic_type_populated(self):
+        """Every locality has a geographic_type classification."""
+        for loc in DhakaLocality.objects.all():
+            self.assertIn(loc.geographic_type,
+                          dict(DhakaLocality.Type.choices),
+                          f"Locality {loc.name} has invalid geographic_type: {loc.geographic_type}")
+
+    def test_verified_localities_have_appropriate_types(self):
+        """Verified localities are classified as neighbourhood, commercial,
+        or ward — never as thana (administrative)."""
+        for loc in DhakaLocality.objects.filter(verified=True):
+            self.assertNotEqual(loc.geographic_type, "thana",
+                                f"Verified locality {loc.name} should not be classified as thana")
 
     def test_districts_without_localities_require_manual_confirmation(self):
         """56 of 64 districts have no locality records; these require manual
@@ -168,19 +206,22 @@ class LocalityDataIntegrityTests(TestCase):
         alongside upazilas for districts that have them."""
         from django.test import Client
         client = Client()
-        district = District.objects.get(name="Rajshahi")
+        district = District.objects.get(name="Chattogram")
         r = client.get(f"/locations/areas/?district={district.pk}")
         self.assertEqual(r.status_code, 200)
         data = r.json()
         area_names = {a["name"] for a in data["areas"]}
-        # Rajshahi upazilas
-        upa_names = set(District.objects.get(name="Rajshahi").upazilas.values_list("name", flat=True))
+        # Chattogram upazilas
+        upa_names = set(District.objects.get(name="Chattogram").upazilas.values_list("name", flat=True))
         self.assertTrue(upa_names.issubset(area_names),
                         "Not all upazilas appear in areas endpoint")
         # Verified localities
-        for loc_name in ["Boalia", "Motihar", "Rajpara"]:
+        for loc_name in ["Agrabad", "Nasirabad"]:
             self.assertIn(loc_name, area_names,
                           f"Verified locality {loc_name} missing from areas endpoint")
+        # Patenga (unverified thana) should still appear (is_active=True)
+        self.assertIn("Patenga", area_names,
+                      "Unverified but active locality should still appear in areas endpoint")
         # Each area has explicit type
         for a in data["areas"]:
             self.assertIn(a["type"], ("upazila", "locality"))
@@ -192,7 +233,6 @@ class LocalityDataIntegrityTests(TestCase):
         from store_settings.models import DeliveryRate
         user = User.objects.create_user(username="locverify", email="v@example.com", password="TestPass123!")
         dhaka = District.objects.get(name="Dhaka")
-        # Pick one verified and one unverified Dhaka locality
         verified_loc = DhakaLocality.objects.filter(district=dhaka, verified=True).first()
         unverified_loc = DhakaLocality.objects.filter(district=dhaka, verified=False).first()
         self.assertIsNotNone(verified_loc)
