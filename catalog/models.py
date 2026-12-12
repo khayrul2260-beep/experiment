@@ -32,7 +32,7 @@ class Product(models.Model):
     description = models.TextField(blank=True)
     price = models.DecimalField(max_digits=10, decimal_places=2, help_text="Current selling price (BDT)")
     compare_at_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, help_text="Previous price when discounted")
-    sku = models.CharField(max_length=60, blank=True, unique=True)
+    sku = models.CharField(max_length=60, blank=True, null=True, unique=True)
     is_active = models.BooleanField(default=True)
     is_featured = models.BooleanField(default=False)
     is_new_arrival = models.BooleanField(default=False)

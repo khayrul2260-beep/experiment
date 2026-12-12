@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Avg, Q
+from django.db import IntegrityError
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
@@ -52,9 +53,13 @@ def product_detail(request, slug):
         else:
             from orders.models import Order
             verified = Order.objects.filter(user=request.user, items__product=product).exclude(status=Order.Status.CANCELLED).exists()
-            Review.objects.create(product=product, user=request.user, rating=rating,
-                                  title=(request.POST.get("title") or "")[:160], body=body,
-                                  is_verified_purchase=verified, is_approved=False)
+            try:
+                Review.objects.create(product=product, user=request.user, rating=rating,
+                                      title=(request.POST.get("title") or "")[:160], body=body,
+                                      is_verified_purchase=verified, is_approved=False)
+            except IntegrityError:
+                messages.error(request, "You have already reviewed this product.")
+                return redirect(product.get_absolute_url())
             messages.success(request, "Thanks! Your review was submitted and is awaiting moderation.")
         return redirect(product.get_absolute_url())
     related = Product.objects.filter(category=product.category, is_active=True).exclude(pk=product.pk).prefetch_related("images", "sizes")[:4]

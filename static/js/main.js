@@ -115,3 +115,34 @@
     });
   });
 })();
+
+  // Checkout: live delivery-charge estimate by district (display only —
+  // the server always recomputes the authoritative charge on submit).
+  var deliveryDataEl = document.getElementById("deliveryZonesData");
+  var districtSelect = document.querySelector('#checkoutForm [name="district"]');
+  if (deliveryDataEl && districtSelect && window.__SAFALOOM_DELIVERY__) {
+    var zones = {};
+    try { zones = JSON.parse(deliveryDataEl.textContent || "{}"); } catch (e) { zones = {}; }
+    var cfg = window.__SAFALOOM_DELIVERY__;
+    function updateDeliveryDisplay() {
+      var district = (districtSelect.value || "").toLowerCase();
+      var charge = zones[district] !== undefined ? zones[district] : cfg.defaultCharge;
+      var subtotal = parseFloat(cfg.subtotal) || 0;
+      var discount = parseFloat(cfg.discount) || 0;
+      var afterDiscount = subtotal - discount;
+      var threshold = parseFloat(cfg.freeThreshold);
+      var delivery = (!isNaN(threshold) && threshold > 0 && afterDiscount >= threshold) ? 0 : (parseFloat(charge) || 0);
+      var total = afterDiscount + delivery;
+      var deliveryText = delivery === 0 ? "Free" : "৳" + delivery.toFixed(2).replace(/\.00$/, "");
+      var dc = document.getElementById("deliveryChargeText");
+      var sd = document.getElementById("summaryDelivery");
+      var st = document.getElementById("summaryTotal");
+      var btn = document.getElementById("placeOrderBtn");
+      if (dc) dc.textContent = deliveryText;
+      if (sd) sd.textContent = deliveryText;
+      if (st) st.textContent = total.toFixed(2).replace(/\.00$/, "");
+      if (btn) btn.textContent = "Place Order — ৳" + total.toFixed(2).replace(/\.00$/, "");
+    }
+    districtSelect.addEventListener("change", updateDeliveryDisplay);
+    updateDeliveryDisplay();
+  }

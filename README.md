@@ -26,13 +26,13 @@ source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env            # defaults work as-is for local dev
 python manage.py migrate
-python manage.py seed_demo      # demo catalog, delivery zones, coupons, users (idempotent)
+python manage.py seed_demo      # demo catalog/zones/coupons; demo USERS only when DEBUG=True
 python manage.py runserver
 ```
 
 - Store: http://127.0.0.1:8000/
-- Dashboard: http://127.0.0.1:8000/dashboard/ — owner `admin@safaloom.com` / `admin12345` (**change immediately**)
-- Demo customer: `customer@example.com` / `demo12345`
+- Dashboard: http://127.0.0.1:8000/dashboard/ — dev-only owner `admin@safaloom.com` / `admin12345` (**change immediately; never created when `DEBUG=False`**)
+- Dev-only demo customer: `customer@example.com` / `demo12345`
 - Django admin: http://127.0.0.1:8000/admin/ (same owner credentials; superuser)
 
 ## Tests
@@ -40,16 +40,16 @@ python manage.py runserver
 ```bash
 python manage.py check
 python manage.py makemigrations --check --dry-run
-python manage.py test           # 24 tests
+python manage.py test           # 100 tests (see AUDIT.md)
 python manage.py collectstatic --noinput
 ```
 
-Last verified run: check clean, migrations in sync, **24 tests OK**, collectstatic OK, live smoke test 200 on all public pages (see final report).
+Post-development audit: see **AUDIT.md** (fixed issues, remaining issues, production requirements).
 
 ## Production (PostgreSQL)
 
 1. Set env: `DEBUG=False`, strong `SECRET_KEY`, `ALLOWED_HOSTS=safaloom.com,www.safaloom.com`, `CSRF_TRUSTED_ORIGINS=https://safaloom.com`, `DATABASE_URL=postgres://...`, `SECURE_SSL_REDIRECT=True`, real SMTP `EMAIL_BACKEND`.
-2. `pip install -r requirements.txt`, `python manage.py migrate`, `python manage.py collectstatic --noinput`, `python manage.py seed_demo` (or create owner via `createsuperuser` + set role Owner in `/dashboard/staff/`).
+2. `pip install -r requirements.txt`, `python manage.py migrate`, `python manage.py collectstatic --noinput`, then create the cache table for rate limiting: `python manage.py createcachetable` (database-cache mode) **or** set `REDIS_URL` (recommended). Create the owner with `python manage.py createsuperuser`, then set role=Owner in Dashboard > Staff. `seed_demo` in production seeds catalog/zones/coupons only — it never creates demo users when `DEBUG=False`. If a development database is ever promoted, delete/rotate the `admin@safaloom.com` and `customer@example.com` demo accounts first.
 3. Serve with gunicorn/whitenoise behind HTTPS reverse proxy. Media: local `media/` volume or configure a Django storage backend (Cloudinary optional — not required; no credentials in code).
 4. Timezone `Asia/Dhaka` is configured. Delivery charges, announcement, hero, promos, FAQs, store contact info are all editable in the dashboard — contacts are blank until officially supplied (nothing invented).
 
@@ -57,8 +57,12 @@ Last verified run: check clean, migrations in sync, **24 tests OK**, collectstat
 
 Apps: `core` (home/contact/policies/SEO) · `accounts` (custom email User, profile, addresses, wishlist, Google OAuth) · `catalog` (categories/products/images/sizes/size guide) · `cart` (guest+user carts, merge service) · `orders` (orders, snapshots, checkout service, tracking) · `promotions` (coupons/campaigns) · `inventory` (stock movements) · `reviews` · `returns` · `store_settings` (singleton settings, delivery zones, BD districts) · `dashboard` (role-based admin + activity logs). Money is `DecimalField` BDT throughout. All prices/stock/totals are recomputed server-side.
 
+## Payments — bKash / Nagad are NOT integrated
+
+Checkout lets the customer *choose* COD, bKash, Nagad or Bank Transfer and records that choice on the order (`payment_method`, `payment_status=Pending`). **No live gateway charge, callback, or webhook is implemented or tested in this build.** Live bKash/Nagad integration requires: merchant account + credentials from the provider, their API/SDK token flow, server-side payment initiation with the authoritative server-computed amount, signed callback/IPN verification, idempotent transaction recording, and reconciliation/refund handling — then end-to-end testing in each provider's sandbox. Do not represent bKash/Nagad checkout as live until that work is done. Staff mark payment Paid/Failed/Refunded manually in the dashboard (Owner/Manager only).
+
 ## Known limitations
 
-- Google OAuth/payment gateways are integration-ready but inactive without merchant credentials (by design — no secrets in repo). COD/bKash/Nagad/bank are recorded as payment methods; no live gateway charge is taken in this build.
+- Google OAuth is inactive without `GOOGLE_CLIENT_ID/SECRET` (by design — no secrets in repo).
 - Product imagery in `seed_demo` is generated locally (Pillow line-art placeholders per product) so the demo never hotlinks or breaks; replace via dashboard uploads.
 - `legacy_old_project/` preserves the previous project for reference only; it is not part of the running app.

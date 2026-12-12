@@ -15,14 +15,17 @@
     <label>Order notes {{ form.notes }}</label>
     <label>Payment method {{ form.payment_method }}</label>
     <label>Coupon code {{ form.coupon_code }}</label>
-    <button class="btn btn-dark btn-block" type="submit">Place Order — ৳{{ grand_total }}</button>
-    <p class="muted">Delivery: {% if delivery_charge == 0 %}Free{% else %}৳{{ delivery_charge }}{% endif %} · {% if discount %}Discount −৳{{ discount }}{% endif %}</p>
+    <button class="btn btn-dark btn-block" type="submit" id="placeOrderBtn">Place Order — ৳{{ grand_total }}</button>
+    <p class="muted">Delivery: <span id="deliveryChargeText">{% if delivery_charge == 0 %}Free{% else %}৳{{ delivery_charge }}{% endif %}</span> · {% if discount %}Discount −৳{{ discount }}{% endif %}</p>
+    <p class="muted">Final delivery charge is recalculated on the server for your district when you place the order.</p>
   </form>
   <aside class="summary"><h2>Order Summary</h2>
     {% for size, qty in items %}<p>{{ size.product.name }} ({{ size.size }}) × {{ qty }} — ৳{{ size.unit_price }}</p>{% endfor %}
-    <hr><p>Subtotal ৳{{ subtotal }}</p><p>Discount −৳{{ discount }}</p><p>Delivery {% if delivery_charge == 0 %}Free{% else %}৳{{ delivery_charge }}{% endif %}</p>
-    <p class="big-total">Total ৳{{ grand_total }}</p>
+    <hr><p>Subtotal ৳<span id="summarySubtotal">{{ subtotal }}</span></p><p>Discount −৳{{ discount }}</p><p>Delivery <span id="summaryDelivery">{% if delivery_charge == 0 %}Free{% else %}৳{{ delivery_charge }}{% endif %}</span></p>
+    <p class="big-total">Total ৳<span id="summaryTotal">{{ grand_total }}</span></p>
     {% if delivery_zones %}<details><summary>Delivery charges by district</summary>{% for z in delivery_zones %}<p>{{ z.name }} — ৳{{ z.charge }} ({{ z.estimated_days }})</p>{% endfor %}</details>{% endif %}
   </aside>
 </div>
+<script type="application/json" id="deliveryZonesData">{{ delivery_zones_json|safe }}</script>
+<script>window.__SAFALOOM_DELIVERY__={defaultCharge:"{{ default_delivery_charge }}",freeThreshold:"{{ free_shipping_threshold }}",subtotal:"{{ subtotal }}",discount:"{{ discount }}"};</script>
 {% endblock %}

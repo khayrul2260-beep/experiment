@@ -3,5 +3,7 @@ Pillow==13.0.0
 whitenoise==6.12.0
 python-decouple==3.8
 dj-database-url==3.1.2
-# Production PostgreSQL driver (only needed when DATABASE_URL uses postgres):
-psycopg[binary]==3.3.6
+# Production PostgreSQL driver (needed when DATABASE_URL uses postgres):
+psycopg[binary]==3.3.10
+# Redis cache client (needed only when REDIS_URL is set):
+redis==8.2.0

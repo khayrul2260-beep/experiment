@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model
+from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.db.models.functions import TruncDate
 from django.shortcuts import get_object_or_404, redirect, render
@@ -35,7 +36,7 @@ def _ctx(request, **kw):
 def home(request):
     if not request.user.is_authenticated:
         return redirect(f"/accounts/login/?next={request.path}")
-    if not request.user.is_staff_role and not request.user.is_superuser:
+    if not request.user.is_active or (not request.user.is_staff_role and not request.user.is_superuser):
         return redirect("accounts:dashboard")
     orders = Order.objects.all()
     site = SiteSettings.load()
@@ -133,23 +134,51 @@ def order_list(request):
 @require_section("orders")
 def order_detail(request, order_number):
     order = get_object_or_404(Order.objects.prefetch_related("items", "status_history"), order_number=order_number)
-    return render(request, "dashboard/order_detail.html", _ctx(request, order=order))
+    return render(request, "dashboard/order_detail.html", _ctx(request, order=order, status_choices=Order.Status.choices, payment_choices=Order.PaymentStatus.choices))
 
 
 @require_section("orders")
 @require_POST
 def order_update(request, order_number):
+    """Role policy (server-enforced):
+    - payment_status: owner/manager only (finance).
+    - status cancelled: owner/manager only.
+    - warehouse: fulfilment statuses (processing/shipped/delivered) + notes.
+    - support: confirmed + notes only.
+    Disallowed fields are ignored (not applied); the attempt is logged if it
+    differed from the stored value.
+    """
     order = get_object_or_404(Order, order_number=order_number)
+    role = "owner" if request.user.is_superuser else request.user.role
     new_status = request.POST.get("status", "")
     new_payment = request.POST.get("payment_status", "")
     note = request.POST.get("note", "")
-    if new_status in dict(Order.Status.choices):
-        order.status = new_status
-    if new_payment in dict(Order.PaymentStatus.choices):
-        order.payment_status = new_payment
+    ignored = []
+    if new_status in dict(Order.Status.choices) and new_status != order.status:
+        allowed = False
+        if role in ("owner", "manager"):
+            allowed = True
+        elif role == "warehouse" and new_status in (Order.Status.PROCESSING, Order.Status.SHIPPED, Order.Status.DELIVERED):
+            allowed = True
+        elif role == "support" and new_status == Order.Status.CONFIRMED:
+            allowed = True
+        if allowed:
+            order.status = new_status
+        else:
+            ignored.append(f"status->{new_status}")
+    if new_payment in dict(Order.PaymentStatus.choices) and new_payment != order.payment_status:
+        if role in ("owner", "manager"):
+            order.payment_status = new_payment
+        else:
+            ignored.append(f"payment_status->{new_payment}")
     order.save()
-    OrderStatusHistory.objects.create(order=order, status=order.status, payment_status=order.payment_status, note=note, changed_by=request.user)
-    log_activity(request, "order.updated", order.order_number, f"{order.status}/{order.payment_status}")
+    OrderStatusHistory.objects.create(order=order, status=order.status, payment_status=order.payment_status,
+                                      note=("Ignored disallowed change(s) for role "
+                                            f"{role}: {', '.join(ignored)}. " if ignored else "") + note,
+                                      changed_by=request.user)
+    log_activity(request, "order.updated", order.order_number, f"{order.status}/{order.payment_status} ignored={ignored}")
+    if ignored:
+        messages.warning(request, "Some changes were ignored — your role cannot make them.")
     messages.success(request, "Order updated.")
     return redirect("dashboard:order_detail", order_number=order_number)
 
@@ -166,7 +195,8 @@ def customer_list(request):
 
 @require_section("customers")
 def customer_detail(request, pk):
-    customer = get_object_or_404(AppUser, pk=pk)
+    qs = AppUser.objects.all() if (request.user.role in ("owner", "manager") or request.user.is_superuser) else AppUser.objects.filter(role=AppUser.Role.CUSTOMER)
+    customer = get_object_or_404(qs, pk=pk)
     return render(request, "dashboard/customer_detail.html", _ctx(request, customer=customer, orders=customer.orders.prefetch_related("items")[:20]))
 
 
@@ -185,18 +215,19 @@ def inventory_list(request):
 @require_section("inventory")
 @require_POST
 def stock_adjust(request, pk):
-    size = get_object_or_404(ProductSize, pk=pk)
     form = StockAdjustForm(request.POST)
     if form.is_valid():
         delta = form.cleaned_data["quantity"]
-        if size.stock + delta < 0:
-            messages.error(request, "Stock cannot go below zero.")
-            return redirect("dashboard:inventory")
-        size.stock += delta
-        size.save(update_fields=["stock"])
-        StockMovement.objects.create(product_size=size, product_name=size.product.name, size_label=size.size,
-                                     reason=StockMovement.Reason.ADJUSTMENT, quantity_delta=delta, stock_after=size.stock,
-                                     note=form.cleaned_data["note"], created_by=request.user)
+        with transaction.atomic():
+            size = ProductSize.objects.select_for_update().select_related("product").get(pk=pk)
+            if size.stock + delta < 0:
+                messages.error(request, "Stock cannot go below zero.")
+                return redirect("dashboard:inventory")
+            size.stock += delta
+            size.save(update_fields=["stock"])
+            StockMovement.objects.create(product_size=size, product_name=size.product.name, size_label=size.size,
+                                         reason=StockMovement.Reason.ADJUSTMENT, quantity_delta=delta, stock_after=size.stock,
+                                         note=form.cleaned_data["note"], created_by=request.user)
         log_activity(request, "stock.adjusted", f"{size.product.name} {size.size}", f"{delta:+d}")
         messages.success(request, "Stock updated.")
     return redirect("dashboard:inventory")
@@ -267,7 +298,7 @@ def review_moderate(request, pk):
 
 @require_section("returns")
 def return_list(request):
-    return render(request, "dashboard/returns.html", _ctx(request, requests=ReturnRequest.objects.select_related("order", "user").prefetch_related("events")[:200]))
+    return render(request, "dashboard/returns.html", _ctx(request, requests=ReturnRequest.objects.select_related("order", "user").prefetch_related("events")[:200], status_choices=ReturnRequest.Status.choices))
 
 
 @require_section("returns")
@@ -370,7 +401,17 @@ def staff_list(request):
         role = request.POST.get("role", "support")
         user = AppUser.objects.filter(email__iexact=email).first()
         if user and role in dict(AppUser.Role.choices):
-            user.role = role; user.is_staff = role != "customer"; user.save()
+            if user.pk == request.user.pk and role != "owner" and request.user.role == "owner":
+                messages.error(request, "Owners cannot demote themselves. Ask another owner.")
+                return redirect("dashboard:staff")
+            if user.role == "owner" and role != "owner" and not AppUser.objects.filter(role="owner", is_active=True).exclude(pk=user.pk).exists() and not AppUser.objects.filter(is_superuser=True, is_active=True).exclude(pk=user.pk).exists():
+                messages.error(request, "Cannot demote the last active owner.")
+                return redirect("dashboard:staff")
+            user.role = role
+            # Django-admin (is_staff) access is reserved for owner/manager;
+            # support/warehouse use only the custom dashboard.
+            user.is_staff = role in ("owner", "manager")
+            user.save()
             log_activity(request, "staff.role_changed", email, role)
             messages.success(request, f"{email} is now {role}.")
         else:

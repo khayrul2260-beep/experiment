@@ -38,7 +38,11 @@ def make_image(path, label, sub):
 
 
 class Command(BaseCommand):
-    help = "Seed SAFALOOM demo data (idempotent)"
+    help = "Seed SAFALOOM demo/catalog data (idempotent). Demo users are created ONLY in DEBUG mode."
+
+    def add_arguments(self, parser):
+        parser.add_argument("--no-demo-users", action="store_true",
+                            help="Do not create demo users even in DEBUG mode.")
 
     def handle(self, *args, **opts):
         site = SiteSettings.load()
@@ -117,15 +121,23 @@ class Command(BaseCommand):
             "discount_percent": Decimal(15), "max_discount": Decimal(1000), "max_customers": 100,
             "gift_description": "Complimentary SAFALOOM gift with first eligible order", "is_active": True, "expires_at": now + timedelta(days=180)})
 
-        owner, created = User.objects.get_or_create(email="admin@safaloom.com", defaults={"username": "admin", "role": User.Role.OWNER})
-        if created:
-            owner.set_password("admin12345"); owner.is_staff = True; owner.is_superuser = True; owner.save()
-            self.stdout.write(self.style.WARNING("Created owner admin@safaloom.com / admin12345 — change immediately."))
-        from accounts.models import Profile
-        Profile.objects.get_or_create(user=owner, defaults={"full_name": "SAFALOOM Owner"})
-        cust, created = User.objects.get_or_create(email="customer@example.com", defaults={"username": "demo_customer", "role": User.Role.CUSTOMER})
-        if created:
-            cust.set_password("demo12345"); cust.save()
-            Profile.objects.get_or_create(user=cust, defaults={"full_name": "Demo Customer", "phone": "01700000000", "district": "Dhaka"})
-            self.stdout.write(self.style.WARNING("Created customer@example.com / demo12345"))
+        if not settings.DEBUG:
+            # NEVER create known-credential accounts in production.
+            self.stdout.write(self.style.WARNING(
+                "DEBUG=False: skipping demo user creation. Create the owner with "
+                "`python manage.py createsuperuser`, then set role=owner in Dashboard > Staff."))
+        elif opts.get("no_demo_users"):
+            self.stdout.write("Skipping demo users (--no-demo-users).")
+        else:
+            owner, created = User.objects.get_or_create(email="admin@safaloom.com", defaults={"username": "admin", "role": User.Role.OWNER})
+            if created:
+                owner.set_password("admin12345"); owner.is_staff = True; owner.is_superuser = True; owner.save()
+                self.stdout.write(self.style.WARNING("Created owner admin@safaloom.com / admin12345 (DEBUG only) — change immediately."))
+            from accounts.models import Profile
+            Profile.objects.get_or_create(user=owner, defaults={"full_name": "SAFALOOM Owner"})
+            cust, created = User.objects.get_or_create(email="customer@example.com", defaults={"username": "demo_customer", "role": User.Role.CUSTOMER})
+            if created:
+                cust.set_password("demo12345"); cust.save()
+                Profile.objects.get_or_create(user=cust, defaults={"full_name": "Demo Customer", "phone": "01700000000", "district": "Dhaka"})
+                self.stdout.write(self.style.WARNING("Created customer@example.com / demo12345 (DEBUG only)"))
         self.stdout.write(self.style.SUCCESS("Seed complete."))

@@ -84,8 +84,9 @@ def google_callback(request):
         # Existing account: Google-verified email match is the identity verification.
         if user.has_usable_password() is False and not Profile.objects.filter(user=user).exists():
             Profile.objects.create(user=user, full_name=info.get("name", ""))
+    guest_key = request.session.session_key
     login(request, user)
-    merge_guest_cart(request, user)
+    merge_guest_cart(request, user, guest_session_key=guest_key)
     _merge_session_wishlist(request, user)
     messages.success(request, "Signed in with Google.")
     return redirect("dashboard:home" if user.is_staff_role else "accounts:dashboard")

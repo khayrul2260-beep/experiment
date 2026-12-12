@@ -43,7 +43,14 @@ TEMPLATES = [{
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-DATABASES = {"default": db_parse(env_config("DATABASE_URL", default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}"))}
+_DEV_SECRET_KEY = "dev-only-change-me-in-production"
+if not DEBUG and (not SECRET_KEY or SECRET_KEY == _DEV_SECRET_KEY):
+    raise RuntimeError(
+        "SECRET_KEY must be set to a strong value via the environment when DEBUG=False. "
+        "Refusing to start with the development default secret."
+    )
+
+DATABASES = {"default": db_parse(env_config("DATABASE_URL", default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}"), conn_max_age=60)}
 AUTH_USER_MODEL = "accounts.User"
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -73,6 +80,8 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_SSL_REDIRECT = env_config("SECURE_SSL_REDIRECT", default=True, cast=bool)
+    # Behind an HTTPS-terminating reverse proxy / load balancer:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
@@ -87,5 +96,15 @@ GOOGLE_CLIENT_ID = env_config("GOOGLE_CLIENT_ID", default="")
 GOOGLE_CLIENT_SECRET = env_config("GOOGLE_CLIENT_SECRET", default="")
 GOOGLE_OAUTH_REDIRECT_URI = env_config("GOOGLE_OAUTH_REDIRECT_URI", default="http://127.0.0.1:8000/accounts/google/callback/")
 
-CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+# Rate limiting relies on this cache. Production MUST use a shared backend:
+#  - REDIS_URL=redis://...          -> Redis (recommended, install `redis`)
+#  - DEBUG=False without REDIS_URL  -> database cache (run `manage.py createcachetable`)
+#  - DEBUG=True (local dev only)    -> per-process LocMem
+_REDIS_URL = env_config("REDIS_URL", default="")
+if _REDIS_URL:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": _REDIS_URL}}
+elif not DEBUG:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "safaloom_cache"}}
+else:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

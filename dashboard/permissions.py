@@ -16,7 +16,7 @@ ROLE_SECTIONS = {
 
 
 def allowed_sections(user):
-    if not user.is_authenticated:
+    if not user.is_authenticated or not getattr(user, "is_active", True):
         return set()
     if getattr(user, "is_superuser", False):
         return ROLE_SECTIONS["owner"]

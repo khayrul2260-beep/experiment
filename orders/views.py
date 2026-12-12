@@ -1,3 +1,4 @@
+import json
 import uuid
 from decimal import Decimal
 
@@ -10,7 +11,7 @@ from django.views.decorators.http import require_POST
 
 from catalog.models import ProductSize
 from cart.services import get_cart
-from core.ratelimit import rate_limited
+from core.ratelimit import is_rate_limited, record_failure, reset_rate_limit
 from promotions.models import Coupon
 from store_settings.models import DeliveryZone, SiteSettings
 
@@ -74,6 +75,7 @@ def checkout(request):
                 if cart:  # remove bought item from cart if present
                     for size, _q in items:
                         cart.items.filter(product_size=size).delete()
+            request.session["tracked_order"] = _tracking_token(order)
             return redirect("orders:success", order_number=order.order_number)
     else:
         initial = {"idempotency_key": uuid.uuid4().hex, "payment_method": Order.PaymentMethod.COD}
@@ -102,57 +104,98 @@ def _checkout_ctx(request, form, items, subtotal, source, cart):
         if not ok:
             discount = Decimal("0")
     district = form.cleaned_data.get("district", "") if request.method == "POST" and form.is_valid() else ""
-    zone = DeliveryZone.charge_for(district) if district else None
+    if request.method == "GET" and request.user.is_authenticated:
+        district = getattr(getattr(request.user, "profile", None), "district", "") or ""
+    zone = DeliveryZone.charge_for(district)  # falls back to Default zone
     delivery = zone.charge if zone else Decimal("0")
     site = SiteSettings.load()
     if site.free_shipping_threshold and (subtotal - discount) >= site.free_shipping_threshold:
         delivery = Decimal("0")
+    zones = list(DeliveryZone.objects.filter(is_active=True).order_by("sort_order", "name"))
+    zones_payload = {z.name.lower(): str(z.charge) for z in zones}
+    default_zone = next((z for z in zones if z.is_default), zones[0] if zones else None)
     return {"form": form, "items": items, "subtotal": subtotal, "discount": discount,
             "delivery_charge": delivery, "grand_total": subtotal - discount + delivery,
-            "source": source, "delivery_zones": DeliveryZone.objects.filter(is_active=True)}
+            "source": source, "delivery_zones": zones,
+            "delivery_zones_json": json.dumps(zones_payload),
+            "default_delivery_charge": str(default_zone.charge) if default_zone else "0",
+            "free_shipping_threshold": str(site.free_shipping_threshold) if site.free_shipping_threshold else ""}
+
+
+def _norm_phone(p):
+    return "".join(ch for ch in (p or "") if ch.isdigit())
+
+
+def _tracking_token(order):
+    return signing.dumps({"order_number": order.order_number, "phone": _norm_phone(order.customer_phone)})
+
+
+def _token_verified_order(request, order_number):
+    """Return the order only if the signed session token proves order# + mobile."""
+    token = request.session.get("tracked_order")
+    if not token:
+        return None
+    try:
+        data = signing.loads(token, max_age=60 * 60 * 2)
+    except Exception:
+        return None
+    order = Order.objects.filter(order_number__iexact=order_number).first()
+    if not order:
+        return None
+    if data.get("order_number") == order.order_number and data.get("phone") == _norm_phone(order.customer_phone):
+        return order
+    return None
 
 
 def order_success(request, order_number):
-    order = get_object_or_404(Order.objects.prefetch_related("items"), order_number=order_number)
-    return render(request, "orders/success.html", {"order": order})
+    # SECURITY: never expose order details from the public order number alone.
+    # Requires either the signed token issued at checkout (proves mobile) or
+    # being logged in as the order's owner.
+    order = _token_verified_order(request, order_number)
+    if order is None and request.user.is_authenticated:
+        order = Order.objects.filter(order_number__iexact=order_number, user=request.user).first()
+    if order is None:
+        messages.error(request, "Please verify your order number and mobile number to view this order.")
+        return redirect("orders:track")
+    items = list(order.items.all())
+    return render(request, "orders/success.html", {"order": order, "items": items})
 
 
 def track_order(request):
-    """Guest tracking: requires order number + checkout phone. Rate-limited. Generic errors."""
-    if rate_limited(f"track:{request.META.get('REMOTE_ADDR','')}", 10, 600):
-        messages.error(request, "Too many tracking attempts. Please try again later.")
-        return render(request, "orders/track.html", {})
+    """Guest tracking: requires order number + checkout phone. Rate-limited. Generic errors.
+
+    Only failed POST verification attempts are counted — ordinary GET page
+    visits never consume the allowance.
+    """
+    key = f"track:{request.META.get('REMOTE_ADDR', '')}"
     if request.method == "POST":
+        if is_rate_limited(key, 10):
+            messages.error(request, "Too many tracking attempts. Please try again later.")
+            return redirect("orders:track")
         number = (request.POST.get("order_number") or "").strip().upper()
         phone = (request.POST.get("phone") or "").strip()
         order = Order.objects.filter(order_number__iexact=number).first()
-        def norm(p):
-            return "".join(ch for ch in (p or "") if ch.isdigit())
-        if order and norm(order.customer_phone) == norm(phone) and norm(phone):
-            token = signing.dumps({"order_number": order.order_number, "phone": norm(phone)})
-            request.session["tracked_order"] = token
+        if order and _norm_phone(phone) and _norm_phone(order.customer_phone) == _norm_phone(phone):
+            reset_rate_limit(key)
+            request.session["tracked_order"] = _tracking_token(order)
             return redirect("orders:tracked_detail", order_number=order.order_number)
+        record_failure(key, 600)
         messages.error(request, "No order found matching that number and mobile number.")
         return redirect("orders:track")
     return render(request, "orders/track.html", {})
 
 
 def tracked_detail(request, order_number):
-    token = request.session.get("tracked_order")
-    user_ok = request.user.is_authenticated and Order.objects.filter(order_number=order_number, user=request.user).exists()
-    verified = False
-    if token:
-        try:
-            data = signing.loads(token, max_age=60 * 60 * 2)
-            order = Order.objects.filter(order_number__iexact=order_number).first()
-            if order and data.get("order_number") == order.order_number:
-                verified = True
-        except Exception:
-            verified = False
-    if not (verified or user_ok):
+    order = _token_verified_order(request, order_number)
+    user_ok = False
+    if order is None and request.user.is_authenticated:
+        order = Order.objects.filter(order_number__iexact=order_number, user=request.user).prefetch_related("items", "status_history").first()
+        user_ok = order is not None
+    if order is None:
         messages.error(request, "Please verify your order number and mobile number to view this order.")
         return redirect("orders:track")
-    order = get_object_or_404(Order.objects.prefetch_related("items", "status_history"), order_number__iexact=order_number)
+    if not user_ok:
+        order = Order.objects.prefetch_related("items", "status_history").get(pk=order.pk)
     return render(request, "orders/tracked_detail.html", {"order": order, "can_request_return": _can_return(order)})
 
 
@@ -177,6 +220,10 @@ def request_return(request, order_number):
     order = get_object_or_404(Order, order_number=order_number, user=request.user)
     if not _can_return(order):
         messages.error(request, "This order is outside the return/exchange window.")
+        return redirect("orders:detail", order_number=order_number)
+    product_name = (request.POST.get("product_name") or "")[:200]
+    if ReturnRequest.objects.filter(order=order, status__in=["pending", "approved"], product_name__iexact=product_name).exists():
+        messages.error(request, "A request for this item is already being processed.")
         return redirect("orders:detail", order_number=order_number)
     req = ReturnRequest.objects.create(
         order=order, user=request.user,

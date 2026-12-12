@@ -230,3 +230,59 @@ class DashboardPermissionTests(BaseShopTest):
         self.client.post(reverse("dashboard:stock_adjust", args=[self.size_m.pk]), {"quantity": 10, "note": "restock"})
         self.size_m.refresh_from_db()
         self.assertEqual(self.size_m.stock, 15)
+
+
+class AuditRegressionTests(BaseShopTest):
+    """Post-development audit (2026-12-12) regression coverage."""
+
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+
+    def test_seed_demo_never_creates_users_in_production(self):
+        from django.contrib.auth import get_user_model as _gum
+        from django.core.management import call_command
+        from django.test import override_settings
+        from io import StringIO
+        U = _gum()
+        U.objects.filter(email__in=["admin@safaloom.com", "customer@example.com"]).delete()
+        out = StringIO()
+        import tempfile
+        with override_settings(DEBUG=False, MEDIA_ROOT=tempfile.mkdtemp(prefix="safaloom-seed-test-")):
+            call_command("seed_demo", stdout=out, verbosity=0)
+        self.assertIn("skipping demo user creation", out.getvalue())
+        self.assertFalse(U.objects.filter(email="admin@safaloom.com").exists())
+        self.assertFalse(U.objects.filter(email="customer@example.com").exists())
+
+    def test_production_refuses_dev_secret_key(self):
+        import os
+        import subprocess
+        import sys
+        from django.conf import settings as dj_settings
+        env = {k: v for k, v in os.environ.items() if k not in ("SECRET_KEY", "DATABASE_URL")}
+        env["DEBUG"] = "False"
+        result = subprocess.run(
+            [sys.executable, "manage.py", "check"],
+            cwd=str(dj_settings.BASE_DIR), env=env,
+            capture_output=True, text=True, timeout=120,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("SECRET_KEY must be set", result.stdout + result.stderr)
+
+    def test_order_success_requires_verification_for_guest(self):
+        self.add_to_cart(qty=1)
+        self.client.post(reverse("orders:checkout"), self.checkout_data(phone="01733333333"))
+        order = Order.objects.get()
+        from django.test import Client
+        fresh = Client()
+        r = fresh.get(reverse("orders:success", args=[order.order_number]), follow=True)
+        self.assertRedirects(r, reverse("orders:track"))
+
+    def test_tracking_page_gets_do_not_lock_out(self):
+        self.add_to_cart(qty=1)
+        self.client.post(reverse("orders:checkout"), self.checkout_data(phone="01744444444"))
+        order = Order.objects.get()
+        for _ in range(12):
+            self.client.get(reverse("orders:track"))
+        r = self.client.post(reverse("orders:track"), {"order_number": order.order_number, "phone": "01744444444"})
+        self.assertRedirects(r, reverse("orders:tracked_detail", args=[order.order_number]))

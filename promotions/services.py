@@ -1,20 +1,28 @@
 import secrets
-from decimal import Decimal
 
-from django.utils import timezone
+from django.db import transaction
 
 from .models import Coupon, PromotionCampaign, PromotionEnrollment
 
 
+@transaction.atomic
 def maybe_enroll_first_customers(user):
-    """Enroll newly registered user in active capped campaigns (e.g. first 100). Returns coupon code or ''."""
+    """Enroll newly registered user in active capped campaigns (e.g. first 100).
+
+    The campaign row is locked (select_for_update) so concurrent registrations
+    cannot exceed max_customers. Returns coupon code or ''.
+    """
     if not user or not user.is_authenticated:
         return ""
     issued = ""
-    for campaign in PromotionCampaign.objects.filter(is_active=True):
-        if not campaign.is_running() or PromotionEnrollment.objects.filter(campaign=campaign, user=user).exists():
+    campaign_ids = list(PromotionCampaign.objects.filter(is_active=True).values_list("id", flat=True))
+    for cid in campaign_ids:
+        campaign = PromotionCampaign.objects.select_for_update().get(pk=cid)
+        if not campaign.is_running():
             continue
-        code = f"{campaign.name.upper()[:8].replace(' ','')}-{secrets.token_hex(3).upper()}"
+        if PromotionEnrollment.objects.filter(campaign=campaign, user=user).exists():
+            continue
+        code = f"{campaign.name.upper()[:8].replace(' ', '')}-{secrets.token_hex(3).upper()}"
         coupon = Coupon.objects.create(
             code=code, coupon_type=Coupon.Type.PERCENT, value=campaign.discount_percent,
             max_discount=campaign.max_discount, expires_at=campaign.expires_at,

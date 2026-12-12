@@ -8,7 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from cart.services import merge_guest_cart
-from core.ratelimit import rate_limited, reset_rate_limit
+from core.ratelimit import is_rate_limited, record_failure, reset_rate_limit
 
 from .forms import AddressForm, LoginForm, ProfileForm, RegisterForm
 from .models import Address, Profile
@@ -46,14 +46,15 @@ def register(request):
                 return redirect("accounts:login")
             from promotions.services import maybe_enroll_first_customers
             code = maybe_enroll_first_customers(user)
+            guest_key = request.session.session_key
             login(request, user)
-            merge_guest_cart(request, user)
+            merge_guest_cart(request, user, guest_session_key=guest_key)
             _merge_session_wishlist(request, user)
             messages.success(request, f"Welcome to SAFALOOM, {user.profile.full_name or ''}." + (f" Your promo code: {code}" if code else ""))
             return redirect("accounts:dashboard")
     else:
         form = RegisterForm()
-    return render(request, "accounts/register.html", {"form": form})
+    return render(request, "accounts/register.html", {"form": form, "google_enabled": bool(settings.GOOGLE_CLIENT_ID and settings.GOOGLE_CLIENT_SECRET)})
 
 
 def verify_email(request, token):
@@ -76,24 +77,26 @@ def login_view(request):
         if form.is_valid():
             email = form.cleaned_data["email"].lower()
             ip = request.META.get("REMOTE_ADDR", "")
-            if rate_limited(f"login:{ip}:{email}", 8, 900):
+            if is_rate_limited(f"login:{ip}:{email}", 8):
                 messages.error(request, "Too many login attempts. Please try again later.")
-                return render(request, "accounts/login.html", {"form": form})
+                return render(request, "accounts/login.html", {"form": form, "google_enabled": bool(settings.GOOGLE_CLIENT_ID and settings.GOOGLE_CLIENT_SECRET)})
             user = User.objects.filter(email__iexact=email).first()
             if user and user.is_active and user.check_password(form.cleaned_data["password"]):
                 reset_rate_limit(f"login:{ip}:{email}")
+                guest_key = request.session.session_key
                 login(request, user)
-                merge_guest_cart(request, user)
+                merge_guest_cart(request, user, guest_session_key=guest_key)
                 _merge_session_wishlist(request, user)
                 messages.success(request, "Welcome back.")
                 nxt = request.GET.get("next") or request.POST.get("next") or ""
                 if nxt and not nxt.startswith("http"):
                     return redirect(nxt)
                 return redirect("dashboard:home" if user.is_staff_role else "accounts:dashboard")
+            record_failure(f"login:{ip}:{email}", 900)
             messages.error(request, "Invalid email or password.")
     else:
         form = LoginForm()
-    return render(request, "accounts/login.html", {"form": form, "next": request.GET.get("next", "")})
+    return render(request, "accounts/login.html", {"form": form, "next": request.GET.get("next", ""), "google_enabled": bool(settings.GOOGLE_CLIENT_ID and settings.GOOGLE_CLIENT_SECRET)})
 
 
 @require_POST

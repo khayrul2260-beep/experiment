@@ -19,9 +19,14 @@ def get_cart(request):
     return cart
 
 
-def merge_guest_cart(request, user):
-    """Merge session guest cart into user cart on login/register. Validates stock, caps quantities."""
-    key = request.session.session_key
+def merge_guest_cart(request, user, guest_session_key=None):
+    """Merge session guest cart into user cart on login/register. Validates stock, caps quantities.
+
+    Callers MUST capture `guest_session_key` BEFORE calling login(), because
+    login() rotates the session key and the guest cart row is keyed by the
+    pre-login key.
+    """
+    key = guest_session_key or request.session.session_key
     if not key:
         return
     guest_qs = Cart.objects.filter(session_key=key, user__isnull=True)
