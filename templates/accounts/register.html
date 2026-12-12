@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Register — SAFALOOM{% endblock %}{% block content %}
+<section class="narrow"><h1>Create Account</h1>
+<form method="post" class="form-card">{% csrf_token %}{{ form.as_p }}<button class="btn btn-dark btn-block" type="submit">Register</button></form>
+<p>Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+{% if google_enabled %}<a class="btn btn-outline btn-block" href="{% url 'accounts:google_login' %}">Continue with Google</a>{% endif %}
+</section>{% endblock %}

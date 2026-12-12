@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Contact — SAFALOOM{% endblock %}{% block content %}
+<section class="narrow"><h1>Contact Us</h1>
+{% if site.support_email %}<p>Email: <a href="mailto:{{ site.support_email }}">{{ site.support_email }}</a></p>{% endif %}
+{% if site.support_phone %}<p>Phone: {{ site.support_phone }}</p>{% endif %}
+{% if site.store_address %}<p>{{ site.store_address }}</p>{% endif %}
+<form method="post" class="form-card">{% csrf_token %}{{ form.as_p }}<button class="btn btn-dark" type="submit">Send Message</button></form></section>{% endblock %}

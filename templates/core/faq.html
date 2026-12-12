@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}FAQ — SAFALOOM{% endblock %}{% block content %}
+<section class="narrow-wide"><h1>Frequently Asked Questions</h1>
+{% for f in faqs %}<details><summary>{{ f.question }}</summary><p>{{ f.answer|linebreaksbr }}</p></details>{% empty %}<p>Questions? <a href="{% url 'core:contact' %}">Contact us</a>.</p>{% endfor %}</section>{% endblock %}

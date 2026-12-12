@@ -1,0 +1,1 @@
+{% extends "dashboard/base.html" %}{% block content %}<h1>Staff Activity Logs</h1>{% for l in logs %}<p>{{ l.created_at|date:"d M H:i" }} — {{ l.action }} {{ l.target }} {{ l.details }} ({{ l.user }})</p>{% empty %}<p>No activity yet.</p>{% endfor %}{% endblock %}

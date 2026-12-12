@@ -1,0 +1,4 @@
+{% extends "dashboard/base.html" %}{% block content %}<h1>Return / Exchange Requests</h1>
+{% for r in requests %}<article class="order-row"><p><strong>{{ r.order.order_number }}</strong> — {{ r.get_request_type_display }} / {{ r.get_reason_display }} / {{ r.get_status_display }} · {{ r.product_name }} ×{{ r.quantity }}</p><p>{{ r.message }}</p>
+<form method="post" action="{% url 'dashboard:return_update' r.pk %}" class="inline-form">{% csrf_token %}<select name="status">{% for v,l in r.status.field.choices %}<option value="{{ v }}" {% if r.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select><input name="admin_note" value="{{ r.admin_note }}" placeholder="Admin note"><button class="btn btn-outline" type="submit">Update</button></form>
+{% for e in r.events.all %}<p class="muted">{{ e.created_at|date:"d M H:i" }} {{ e.get_status_display }} — {{ e.note }}</p>{% endfor %}</article>{% empty %}<p>No requests.</p>{% endfor %}{% endblock %}

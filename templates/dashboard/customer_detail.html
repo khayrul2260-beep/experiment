@@ -1,0 +1,2 @@
+{% extends "dashboard/base.html" %}{% block content %}<h1>{{ customer.email }}</h1><p>{{ customer.get_full_name }} · {{ customer.phone }} · Role: {{ customer.role }} · Active: {{ customer.is_active }}</p>
+<h2>Orders</h2>{% for o in orders %}<p><a href="{% url 'dashboard:order_detail' o.order_number %}">{{ o.order_number }}</a> — ৳{{ o.grand_total }} ({{ o.get_status_display }})</p>{% empty %}<p>No orders.</p>{% endfor %}{% endblock %}

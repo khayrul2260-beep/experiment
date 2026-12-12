@@ -1,0 +1,35 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Dashboard — SAFALOOM{% endblock %}</title><link rel="stylesheet" href="{% static 'css/main.css' %}"><link rel="stylesheet" href="{% static 'css/dashboard.css' %}"></head>
+<body class="dash-body">
+<button class="menu-btn dash-menu-btn" id="menuBtn" aria-label="Toggle dashboard menu">☰ Menu</button>
+<div class="dash-layout">
+<aside class="sidebar" id="sidebar">
+  <a class="brand brand-dark" href="{% url 'dashboard:home' %}">SAFALOOM<span>Admin</span></a>
+  {% if "overview" in sections %}<a href="{% url 'dashboard:home' %}">Overview</a>{% endif %}
+  {% if "products" in sections %}<a href="{% url 'dashboard:products' %}">Products</a>{% endif %}
+  {% if "categories" in sections %}<a href="{% url 'dashboard:categories' %}">Categories</a>{% endif %}
+  {% if "orders" in sections %}<a href="{% url 'dashboard:orders' %}">Orders</a>{% endif %}
+  {% if "customers" in sections %}<a href="{% url 'dashboard:customers' %}">Customers</a>{% endif %}
+  {% if "inventory" in sections %}<a href="{% url 'dashboard:inventory' %}">Inventory</a>{% endif %}
+  {% if "coupons" in sections %}<a href="{% url 'dashboard:coupons' %}">Coupons</a>{% endif %}
+  {% if "promotions" in sections %}<a href="{% url 'dashboard:promotions' %}">Promotions</a>{% endif %}
+  {% if "reviews" in sections %}<a href="{% url 'dashboard:reviews' %}">Reviews</a>{% endif %}
+  {% if "returns" in sections %}<a href="{% url 'dashboard:returns' %}">Returns / Exchange</a>{% endif %}
+  {% if "messages" in sections %}<a href="{% url 'dashboard:messages' %}">Messages</a>{% endif %}
+  {% if "homepage" in sections %}<a href="{% url 'dashboard:homepage' %}">Homepage</a>{% endif %}
+  {% if "delivery" in sections %}<a href="{% url 'dashboard:delivery' %}">Delivery</a>{% endif %}
+  {% if "settings" in sections %}<a href="{% url 'dashboard:settings' %}">Store Settings</a>{% endif %}
+  {% if "reports" in sections %}<a href="{% url 'dashboard:reports' %}">Reports</a>{% endif %}
+  {% if "staff" in sections %}<a href="{% url 'dashboard:staff' %}">Staff &amp; Roles</a>{% endif %}
+  {% if "logs" in sections %}<a href="{% url 'dashboard:logs' %}">Activity Logs</a>{% endif %}
+  <a href="{% url 'admin:index' %}">Django Admin</a>
+  <a href="{% url 'core:home' %}">View Store</a>
+  <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="link-btn">Logout ({{ user.email }} · {{ user.role }})</button></form>
+</aside>
+<main class="dash-main">
+{% if messages %}{% for m in messages %}<p class="msg msg-{{ m.tags }}">{{ m }}</p>{% endfor %}{% endif %}
+{% block content %}{% endblock %}
+</main></div>
+<script src="{% static 'js/main.js' %}" defer></script>
+</body></html>

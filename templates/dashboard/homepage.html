@@ -1,0 +1,7 @@
+{% extends "dashboard/base.html" %}{% block content %}<h1>Homepage Management</h1>
+<h2>Hero Slides</h2><form method="post" enctype="multipart/form-data" class="form-card"><input type="hidden" name="kind" value="hero">{% csrf_token %}{{ hero_form.as_p }}<button class="btn btn-dark" type="submit">Save Hero</button></form>
+{% for h in heroes %}<p>{{ h.title }} — {{ h.is_active|yesno:"active,inactive" }}</p>{% endfor %}
+<h2>Promo Banner</h2><form method="post" class="form-card"><input type="hidden" name="kind" value="promo">{% csrf_token %}{{ promo_form.as_p }}<button class="btn btn-dark" type="submit">Save Promo</button></form>
+{% for p in promos %}<p>{{ p.title }} — {{ p.is_active|yesno:"active,inactive" }}</p>{% endfor %}
+<h2>FAQs</h2><form method="post" class="form-card"><input type="hidden" name="kind" value="faq">{% csrf_token %}{{ faq_form.as_p }}<button class="btn btn-dark" type="submit">Save FAQ</button></form>
+{% for f in faqs %}<p>{{ f.question }}</p>{% endfor %}{% endblock %}

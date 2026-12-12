@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}My Orders — SAFALOOM{% endblock %}{% block content %}
+<section class="narrow-wide"><h1>My Orders</h1>
+{% for o in orders %}<article class="order-row"><h3><a href="{% url 'orders:detail' o.order_number %}">{{ o.order_number }}</a></h3>
+<p>{{ o.created_at|date:"d M Y" }} · {{ o.get_status_display }} · ৳{{ o.grand_total }} · {{ o.items.count }} item(s)</p></article>
+{% empty %}<p>No orders yet. <a href="{% url 'catalog:list' %}">Shop now</a></p>{% endfor %}</section>{% endblock %}

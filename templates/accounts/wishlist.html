@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Wishlist — SAFALOOM{% endblock %}{% block content %}
+<section class="section"><h1>Wishlist</h1>
+{% if products %}<div class="product-grid">{% for p in products %}{% include "includes/product_card.html" with product=p %}{% endfor %}</div>
+{% else %}<div class="empty-state"><p>Your wishlist is empty.</p><a class="btn btn-dark" href="{% url 'catalog:list' %}">Discover products</a></div>{% endif %}
+</section>{% endblock %}

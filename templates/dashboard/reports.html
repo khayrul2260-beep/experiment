@@ -1,0 +1,5 @@
+{% extends "dashboard/base.html" %}{% block content %}<h1>Reports</h1><p>Total revenue (excluding cancelled): <strong>৳{{ revenue }}</strong></p>
+<h2>By Status</h2>{% for r in by_status %}<p>{{ r.status }}: {{ r.count }} — ৳{{ r.total }}</p>{% endfor %}
+<h2>By Payment Status</h2>{% for r in by_payment %}<p>{{ r.payment_status }}: {{ r.count }}</p>{% endfor %}
+<h2>Top Products</h2>{% for name,row in top_products.items %}<p>{{ name }} — {{ row.qty }} sold · ৳{{ row.revenue }}</p>{% endfor %}
+<h2>Daily Sales</h2><table class="table"><thead><tr><th>Day</th><th>Orders</th><th>Revenue</th></tr></thead><tbody>{% for d in daily %}<tr><td>{{ d.day }}</td><td>{{ d.count }}</td><td>৳{{ d.total }}</td></tr>{% endfor %}</tbody></table>{% endblock %}

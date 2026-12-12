@@ -1,0 +1,11 @@
+{% extends "dashboard/base.html" %}{% block content %}<h1>{{ order.order_number }}</h1>
+<p>{{ order.customer_name }} · {{ order.customer_phone }} · {{ order.customer_email }}<br>{{ order.delivery_address }}, {{ order.delivery_area }} {{ order.district }}</p>
+{% for i in order.items.all %}<p>{{ i.product_name }} ({{ i.size_label }}) × {{ i.quantity }} — ৳{{ i.line_total }}</p>{% endfor %}
+<p>Subtotal ৳{{ order.subtotal }} · Discount −৳{{ order.discount }}{% if order.coupon_code %} ({{ order.coupon_code }}){% endif %} · Delivery ৳{{ order.delivery_charge }} · <strong>Total ৳{{ order.grand_total }}</strong></p>
+<p>Payment: {{ order.get_payment_method_display }} / {{ order.get_payment_status_display }} · Notes: {{ order.notes }}</p>
+<form method="post" action="{% url 'dashboard:order_update' order.order_number %}" class="form-card">{% csrf_token %}
+<label>Status <select name="status">{% for v,l in order.status.field.choices %}<option value="{{ v }}" {% if order.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+<label>Payment status <select name="payment_status">{% for v,l in order.payment_status.field.choices %}<option value="{{ v }}" {% if order.payment_status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+<label>Note <textarea name="note"></textarea></label><button class="btn btn-dark" type="submit">Update Order</button></form>
+<h2>History</h2>{% for h in order.status_history.all %}<p>{{ h.created_at|date:"d M Y H:i" }} — {{ h.get_status_display }}{% if h.payment_status %} / {{ h.payment_status }}{% endif %} {{ h.note }} ({{ h.changed_by }})</p>{% endfor %}
+{% endblock %}

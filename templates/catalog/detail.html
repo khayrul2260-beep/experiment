@@ -1,0 +1,67 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ product.meta_title|default:product.name }} — SAFALOOM{% endblock %}
+{% block meta_description %}{{ product.meta_description|default:product.short_description }}{% endblock %}
+{% block og_title %}{{ product.name }} — SAFALOOM{% endblock %}
+{% block extra_head %}<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"{{ product.name|escapejs }}","description":"{{ product.short_description|escapejs }}","offers":{"@type":"Offer","priceCurrency":"BDT","price":"{{ product.price }}","availability":"https://schema.org/{% if product.is_in_stock %}InStock{% else %}OutOfStock{% endif %}"}}</script>{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a> / <a href="{% url 'catalog:list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a> / <span>{{ product.name }}</span></nav>
+<section class="product-detail">
+  <div class="gallery">
+    {% with img=product.primary_image %}
+      {% if img %}<img id="mainImage" src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}">{% else %}<img id="mainImage" src="{% static 'images/placeholder.svg' %}" alt="{{ product.name }}">{% endif %}
+    {% endwith %}
+    <div class="thumbs">
+      {% for im in product.images.all %}<button type="button" class="thumb" data-src="{{ im.image.url }}" aria-label="View image {{ forloop.counter }}"><img src="{{ im.image.url }}" alt="{{ im.alt_text }}" loading="lazy"></button>{% endfor %}
+    </div>
+  </div>
+  <div class="detail-info">
+    <p class="eyebrow">{{ product.category.name }}</p>
+    <h1>{{ product.name }}</h1>
+    {% if avg_rating %}<p class="rating">★ {{ avg_rating|floatformat:1 }} ({{ reviews.count }} reviews)</p>{% endif %}
+    <p class="price big">৳{{ product.price }}{% if product.discount_percent %} <s>৳{{ product.compare_at_price }}</s> <span class="badge badge-sale">Save {{ product.discount_percent }}%</span>{% endif %}</p>
+    <p>{{ product.short_description }}</p><p>{{ product.description|linebreaksbr }}</p>
+
+    <form method="post" action="{% url 'cart:add' %}" id="addToCartForm">
+      {% csrf_token %}
+      <fieldset class="size-fieldset"><legend>Select size <button type="button" class="link-btn" id="sizeGuideBtn">Size guide</button></legend>
+        <div class="size-options">
+        {% for s in product.sizes.all %}{% if s.is_active %}
+          <label class="size-option"><input type="radio" name="size_id" value="{{ s.pk }}" data-stock="{{ s.stock }}" data-price="{{ s.unit_price }}" {% if s.stock == 0 %}disabled{% endif %} required>
+            <span>{{ s.size }}</span><small class="stock-hint">{% if s.stock == 0 %}Out of stock{% elif s.stock <= 5 %}Only {{ s.stock }} left{% else %}In stock{% endif %}</small></label>
+        {% endif %}{% endfor %}
+        </div>
+        <p id="sizeStockMsg" class="stock-note" role="status"></p>
+      </fieldset>
+      <label>Quantity <input type="number" name="quantity" id="qtyInput" value="1" min="1" max="99" required></label>
+      <div class="detail-actions">
+        <button class="btn btn-dark" type="submit" {% if not product.is_in_stock %}disabled{% endif %}>Add to Cart</button>
+        <button class="btn btn-outline" type="submit" name="next" value="buy_now" formaction="{% url 'cart:buy_now' %}" {% if not product.is_in_stock %}disabled{% endif %}>Buy Now</button>
+      </div>
+    </form>
+    <form method="post" action="{% url 'accounts:wishlist_toggle' %}" class="wishlist-form">{% csrf_token %}<input type="hidden" name="product_id" value="{{ product.pk }}"><button class="btn btn-ghost" type="submit">{% if in_wishlist %}♥ Saved to Wishlist{% else %}♡ Add to Wishlist{% endif %}</button></form>
+
+    <div id="sizeGuide" class="size-guide" hidden>
+      <h3>Size Guide (inches)</h3>
+      <table><thead><tr><th>Size</th><th>Chest</th><th>Length</th><th>Shoulder</th><th>Sleeve</th></tr></thead>
+      <tbody>{% for r in size_guide %}<tr><td>{{ r.size }}</td><td>{{ r.chest }}</td><td>{{ r.length }}</td><td>{{ r.shoulder }}</td><td>{{ r.sleeve }}</td></tr>{% empty %}<tr><td colspan="5">Size guide coming soon.</td></tr>{% endfor %}</tbody></table>
+    </div>
+
+    <details><summary>Product information</summary><p>Sku: {{ product.sku|default:"—" }} · Category: {{ product.category.name }}</p><p>{{ product.description|linebreaksbr }}</p></details>
+    <details><summary>Shipping</summary><p>Delivery across Bangladesh. Charges depend on district and are shown at checkout. Estimated time is shown with your delivery zone at checkout.</p></details>
+    <details><summary>Returns &amp; exchange</summary><p>Returns/exchanges may be requested within {{ site.return_window_days }} days of ordering from your order page or order tracking. See <a href="{% url 'core:returns_policy' %}">policy</a>.</p></details>
+  </div>
+</section>
+
+<section class="section" id="reviews"><h2>Customer Reviews</h2>
+{% for r in reviews %}<article class="review"><p>{% for _ in "12345" %}{% if forloop.counter <= r.rating %}★{% else %}☆{% endif %}{% endfor %} <strong>{{ r.title }}</strong> {% if r.is_verified_purchase %}<span class="verified">✓ Verified purchase</span>{% endif %}</p><p>{{ r.body }}</p><p class="muted">— {{ r.user.email }} · {{ r.created_at|date:"d M Y" }}</p></article>
+{% empty %}<p>No approved reviews yet.</p>{% endfor %}
+{% if user.is_authenticated %}
+<form method="post" class="form-card">{% csrf_token %}<h3>Write a review</h3>
+<label>Rating <select name="rating" required><option value="">Select</option>{% for i in "12345" %}<option value="{{ i }}">{{ i }} star</option>{% endfor %}</select></label>
+<label>Title <input name="title"></label><label>Review <textarea name="body" required></textarea></label>
+<button class="btn btn-dark" type="submit">Submit review</button><p class="muted">Reviews are moderated before appearing.</p></form>
+{% else %}<p><a href="{% url 'accounts:login' %}?next={{ product.get_absolute_url }}">Log in</a> to write a review.</p>{% endif %}
+</section>
+
+{% if related %}<section class="section"><h2>You may also like</h2><div class="product-grid">{% for p in related %}{% include "includes/product_card.html" with product=p %}{% endfor %}</div></section>{% endif %}
+{% endblock %}

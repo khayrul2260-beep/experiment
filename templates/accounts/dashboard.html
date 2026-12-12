@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}My Account — SAFALOOM{% endblock %}{% block content %}
+<section class="narrow-wide"><h1>My Account</h1><p>Welcome, {{ user.email }}</p>
+<div class="three-grid">
+<a class="card-link" href="{% url 'accounts:my_orders' %}"><h3>My Orders</h3><p>{{ orders_count }} order(s)</p></a>
+<a class="card-link" href="{% url 'accounts:profile' %}"><h3>Profile &amp; Addresses</h3><p>Manage details</p></a>
+<a class="card-link" href="{% url 'accounts:wishlist' %}"><h3>Wishlist</h3><p>Saved items</p></a>
+<a class="card-link" href="{% url 'orders:track' %}"><h3>Track Order</h3><p>By order number + mobile</p></a>
+<a class="card-link" href="{% url 'accounts:password_change' %}"><h3>Change Password</h3><p>Security</p></a>
+{% if user.is_staff_role %}<a class="card-link" href="{% url 'dashboard:home' %}"><h3>Dashboard</h3><p>Store management</p></a>{% endif %}
+</div>
+<form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn-outline" type="submit">Logout</button></form></section>{% endblock %}

@@ -1,0 +1,3 @@
+{% extends "dashboard/base.html" %}{% block content %}<h1>Contact Messages</h1><p><a href="?unread=1">Unread only</a> · <a href="?">All</a></p>
+{% for m in messages_list %}<article class="order-row"><p><strong>{{ m.subject }}</strong> — {{ m.name }} &lt;{{ m.email }}&gt; {{ m.phone }} {% if not m.is_read %}· <em>unread</em>{% endif %}</p><p>{{ m.message }}</p>
+{% if not m.is_read %}<form method="post" action="{% url 'dashboard:message_read' m.pk %}">{% csrf_token %}<button class="btn btn-outline">Mark read</button></form>{% endif %}</article>{% empty %}<p>No messages.</p>{% endfor %}{% endblock %}

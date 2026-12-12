@@ -1,0 +1,7 @@
+{% extends "dashboard/base.html" %}{% block content %}<h1>Products</h1>
+<p><a class="btn btn-dark" href="{% url 'dashboard:product_create' %}">+ New Product</a></p>
+<form method="get"><input name="q" value="{{ q }}" placeholder="Search name, SKU, category"><button class="btn btn-outline" type="submit">Search</button></form>
+<table class="table"><thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Active</th><th>Actions</th></tr></thead><tbody>
+{% for p in products %}<tr><td><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></td><td>{{ p.category.name }}</td><td>৳{{ p.price }}</td><td>{{ p.total_stock }}</td><td>{{ p.is_active|yesno:"Yes,No" }}</td>
+<td><a href="{% url 'dashboard:product_edit' p.pk %}">Edit</a> <form method="post" action="{% url 'dashboard:product_delete' p.pk %}" class="inline-form" onsubmit="return confirm('Deactivate this product?')">{% csrf_token %}<button class="link-btn danger">Deactivate</button></form></td></tr>{% endfor %}
+</tbody></table>{% endblock %}

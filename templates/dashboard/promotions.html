@@ -1,0 +1,3 @@
+{% extends "dashboard/base.html" %}{% block content %}<h1>Promotions / Campaigns</h1>
+<form method="post" class="form-card">{% csrf_token %}{{ form.as_p }}<button class="btn btn-dark" type="submit">Save Campaign</button></form>
+{% for c in campaigns %}<p><strong>{{ c.name }}</strong> — {{ c.discount_percent }}% off, first {{ c.max_customers }}, enrolled {{ c.enrollments.count }}, {{ c.is_active|yesno:"active,inactive" }} {{ c.gift_description }}</p>{% empty %}<p>No campaigns.</p>{% endfor %}{% endblock %}

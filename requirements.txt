@@ -1,18 +1,7 @@
-asgiref==3.12.1
-certifi==2026.7.22
-charset-normalizer==3.5.1
-cloudinary==1.46.0
-Django==6.0.7
-django-cloudinary-storage==0.3.0
-idna==3.19
-pillow==12.3.0
-python-decouple==3.8
-requests==2.34.2
-six==1.17.0
-sqlparse==0.5.5
-tzdata==2026.3
-urllib3==2.7.0
+Django==5.2.20
+Pillow==13.0.0
 whitenoise==6.12.0
-social-auth-app-django==7.1.0 
+python-decouple==3.8
 dj-database-url==3.1.2
+# Production PostgreSQL driver (only needed when DATABASE_URL uses postgres):
 psycopg[binary]==3.3.6

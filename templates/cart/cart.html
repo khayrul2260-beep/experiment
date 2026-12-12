@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Cart — SAFALOOM{% endblock %}
+{% block content %}
+<section class="page-head"><h1>Shopping Cart</h1></section>
+{% if items %}
+<div class="cart-layout">
+  <div>
+  {% for item in items %}
+    <article class="cart-item">
+      <a href="{{ item.product.get_absolute_url }}">{% if item.product.primary_image %}<img src="{{ item.product.primary_image.image.url }}" alt="{{ item.product.name }}">{% endif %}</a>
+      <div class="grow"><h3><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></h3>
+      <p>Size: {{ item.product_size.size }} · ৳{{ item.unit_price }} each</p>
+      <form method="post" action="{% url 'cart:update' item.pk %}" class="inline-form">{% csrf_token %}
+        <label>Qty <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.product_size.stock }}"></label>
+        <button class="btn btn-outline" type="submit">Update</button></form>
+      <form method="post" action="{% url 'cart:remove' item.pk %}">{% csrf_token %}<button class="link-btn danger" type="submit">Remove</button></form>
+      </div><p class="line-total">৳{{ item.line_total }}</p>
+    </article>
+  {% endfor %}
+  </div>
+  <aside class="summary">
+    <h2>Summary</h2>
+    <p>Subtotal <strong>৳{{ cart.subtotal }}</strong></p>
+    {% if cart.coupon %}<p>Coupon: {{ cart.coupon.code }} −৳{{ cart.coupon_discount }}
+      <form method="post" action="{% url 'cart:remove_coupon' %}">{% csrf_token %}<button class="link-btn" type="submit">Remove</button></form></p>{% endif %}
+    <p class="muted">Delivery charge calculated at checkout by district.</p>
+    <form method="post" action="{% url 'cart:apply_coupon' %}" class="coupon-form">{% csrf_token %}
+      <label>Coupon code <input name="code" placeholder="e.g. WELCOME15"></label><button class="btn btn-outline" type="submit">Apply</button></form>
+    <a class="btn btn-dark btn-block" href="{% url 'orders:checkout' %}">Proceed to Checkout</a>
+    <a href="{% url 'catalog:list' %}">Continue shopping</a>
+  </aside>
+</div>
+{% else %}<div class="empty-state"><h2>Your cart is empty</h2><p>Add something you love.</p><a class="btn btn-dark" href="{% url 'catalog:list' %}">Start shopping</a></div>{% endif %}
+{% endblock %}

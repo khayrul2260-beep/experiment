@@ -1,0 +1,5 @@
+{% extends "dashboard/base.html" %}{% block content %}<h1>Orders</h1>
+<form method="get"><input name="q" value="{{ q }}" placeholder="Order #, phone, name, email"><select name="status"><option value="">All statuses</option>{% for v,l in statuses %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select><button class="btn btn-outline" type="submit">Filter</button></form>
+<table class="table"><thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Payment</th><th>Total</th><th>Date</th></tr></thead><tbody>
+{% for o in orders %}<tr><td><a href="{% url 'dashboard:order_detail' o.order_number %}">{{ o.order_number }}</a></td><td>{{ o.customer_name }}<br>{{ o.customer_phone }}</td><td>{{ o.get_status_display }}</td><td>{{ o.get_payment_status_display }}</td><td>৳{{ o.grand_total }}</td><td>{{ o.created_at|date:"d M Y" }}</td></tr>{% empty %}<tr><td colspan="6">No orders.</td></tr>{% endfor %}
+</tbody></table>{% endblock %}

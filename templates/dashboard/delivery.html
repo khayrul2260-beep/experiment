@@ -1,0 +1,3 @@
+{% extends "dashboard/base.html" %}{% block content %}<h1>Delivery Settings</h1>
+<form method="post" class="form-card">{% csrf_token %}{{ form.as_p }}<button class="btn btn-dark" type="submit">Save Zone</button></form>
+{% for z in zones %}<p>{{ z.name }} — ৳{{ z.charge }} · {{ z.estimated_days }} {% if z.is_default %}(default){% endif %} {{ z.is_active|yesno:"active,inactive" }}</p>{% endfor %}{% endblock %}

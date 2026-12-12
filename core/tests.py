@@ -1,0 +1,232 @@
+import uuid
+from decimal import Decimal
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+
+from catalog.models import Category, Product, ProductSize
+from orders.models import Order
+from promotions.models import Coupon
+from store_settings.models import DeliveryZone
+
+User = get_user_model()
+
+
+class BaseShopTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.cat = Category.objects.create(name="T-Shirts", slug="t-shirts")
+        cls.product = Product.objects.create(
+            name="Test Tee", slug="test-tee", category=cls.cat,
+            price=Decimal("1000"), compare_at_price=Decimal("1250"), sku="TEST1")
+        cls.size_m = ProductSize.objects.create(product=cls.product, size="M", stock=5)
+        cls.size_l = ProductSize.objects.create(product=cls.product, size="L", stock=0)
+        DeliveryZone.objects.create(name="Dhaka", charge=Decimal("60"), is_default=True)
+        cls.user = User.objects.create_user(username="buyer", email="buyer@example.com", password="TestPass123!")
+        cls.owner = User.objects.create_user(username="owner", email="owner@example.com", password="TestPass123!", role=User.Role.OWNER, is_staff=True)
+        cls.support = User.objects.create_user(username="support", email="support@example.com", password="TestPass123!", role=User.Role.SUPPORT, is_staff=True)
+
+    def add_to_cart(self, size=None, qty=1):
+        return self.client.post(reverse("cart:add"), {"size_id": (size or self.size_m).pk, "quantity": qty})
+
+    def checkout_data(self, **kw):
+        data = {"full_name": "Test Buyer", "phone": "01711111111", "email": "buyer@example.com",
+                "district": "Dhaka", "delivery_area": "Mirpur", "address": "House 1, Road 2",
+                "payment_method": "cod", "idempotency_key": uuid.uuid4().hex}
+        data.update(kw)
+        return data
+
+
+class CatalogTests(BaseShopTest):
+    def test_home_and_list(self):
+        self.assertEqual(self.client.get(reverse("core:home")).status_code, 200)
+        r = self.client.get(reverse("catalog:list"))
+        self.assertContains(r, "Test Tee")
+        r = self.client.get(reverse("catalog:list"), {"q": "nope-not-found"})
+        self.assertNotContains(r, "Test Tee")
+
+    def test_detail_shows_sizes_and_out_of_stock(self):
+        r = self.client.get(self.product.get_absolute_url())
+        self.assertContains(r, "Test Tee")
+        self.assertContains(r, "Out of stock")  # L size
+
+    def test_cannot_add_out_of_stock_size(self):
+        r = self.add_to_cart(size=self.size_l, qty=1)
+        self.assertEqual(r.status_code, 302)
+        from cart.services import get_cart
+        # fresh request cart check via page
+        self.assertNotContains(self.client.get(reverse("cart:page")), "Test Tee")
+
+    def test_cannot_exceed_stock(self):
+        r = self.add_to_cart(qty=99)
+        self.assertRedirects(r, self.product.get_absolute_url())
+        self.assertNotContains(self.client.get(reverse("cart:page")), "Test Tee")
+
+
+class CartAndCheckoutTests(BaseShopTest):
+    def test_guest_cart_and_checkout_creates_order_and_decrements_stock(self):
+        self.add_to_cart(qty=2)
+        r = self.client.get(reverse("cart:page"))
+        self.assertContains(r, "Test Tee")
+        r = self.client.post(reverse("orders:checkout"), self.checkout_data())
+        self.assertEqual(r.status_code, 302)
+        order = Order.objects.get()
+        self.assertEqual(order.subtotal, Decimal("2000"))
+        self.assertEqual(order.delivery_charge, Decimal("60"))
+        self.assertEqual(order.grand_total, Decimal("2060"))
+        self.size_m.refresh_from_db()
+        self.assertEqual(self.size_m.stock, 3)
+
+    def test_duplicate_submission_same_idempotency_no_second_order(self):
+        self.add_to_cart(qty=1)
+        key = uuid.uuid4().hex
+        self.client.post(reverse("orders:checkout"), self.checkout_data(idempotency_key=key))
+        self.add_to_cart(qty=1)
+        self.client.post(reverse("orders:checkout"), self.checkout_data(idempotency_key=key))
+        self.assertEqual(Order.objects.count(), 1)
+
+    def test_coupon_percent_and_minimum(self):
+        coupon = Coupon.objects.create(code="SAVE15", coupon_type=Coupon.Type.PERCENT, value=Decimal(15), min_order_amount=Decimal(500))
+        ok, _, discount = coupon.validate(Decimal("1000"))
+        self.assertTrue(ok)
+        self.assertEqual(discount, Decimal("150"))
+        coupon2 = Coupon.objects.create(code="MIN5000", coupon_type=Coupon.Type.PERCENT, value=Decimal(10), min_order_amount=Decimal(5000))
+        ok, _, _ = coupon2.validate(Decimal("1000"))
+        self.assertFalse(ok)
+
+    def test_coupon_applied_at_checkout(self):
+        Coupon.objects.create(code="SAVE15", coupon_type=Coupon.Type.PERCENT, value=Decimal(15), min_order_amount=Decimal(500))
+        self.add_to_cart(qty=1)
+        self.client.post(reverse("orders:checkout"), self.checkout_data(coupon_code="SAVE15"))
+        order = Order.objects.get()
+        self.assertEqual(order.discount, Decimal("150"))
+
+    def test_guest_cart_merges_on_login(self):
+        self.add_to_cart(qty=1)
+        self.client.post(reverse("accounts:login"), {"email": "buyer@example.com", "password": "TestPass123!"})
+        r = self.client.get(reverse("cart:page"))
+        self.assertContains(r, "Test Tee")
+
+    def test_buy_now_checkout(self):
+        r = self.client.post(reverse("cart:buy_now"), {"size_id": self.size_m.pk, "quantity": 1})
+        self.assertRedirects(r, reverse("orders:checkout"))
+        r = self.client.post(reverse("orders:checkout"), self.checkout_data())
+        self.assertEqual(Order.objects.count(), 1)
+
+
+class TrackingTests(BaseShopTest):
+    def _make_order(self):
+        self.add_to_cart(qty=1)
+        self.client.post(reverse("orders:checkout"), self.checkout_data(phone="01799999999"))
+        return Order.objects.get()
+
+    def test_guest_tracking_requires_matching_phone(self):
+        order = self._make_order()
+        self.client.logout()
+        # wrong phone
+        r = self.client.post(reverse("orders:track"), {"order_number": order.order_number, "phone": "01000000000"})
+        self.assertRedirects(r, reverse("orders:track"))
+        # correct phone
+        r = self.client.post(reverse("orders:track"), {"order_number": order.order_number, "phone": "01799999999"})
+        self.assertRedirects(r, reverse("orders:tracked_detail", args=[order.order_number]))
+        r = self.client.get(reverse("orders:tracked_detail", args=[order.order_number]))
+        self.assertContains(r, order.order_number)
+
+    def test_other_user_cannot_view_order_detail(self):
+        order = self._make_order()
+        other = User.objects.create_user(username="other", email="other@example.com", password="TestPass123!")
+        self.client.force_login(other)
+        r = self.client.get(reverse("orders:detail", args=[order.order_number]))
+        self.assertEqual(r.status_code, 404)  # no leak / no existence oracle content
+
+    def test_my_orders_login_protected(self):
+        r = self.client.get(reverse("accounts:my_orders"))
+        self.assertEqual(r.status_code, 302)
+
+
+class AuthTests(BaseShopTest):
+    def test_register_and_login_logout(self):
+        r = self.client.post(reverse("accounts:register"), {
+            "full_name": "New User", "email": "newuser@example.com", "phone": "01700000000",
+            "password1": "Str0ngPass!xyz", "password2": "Str0ngPass!xyz"})
+        self.assertTrue(User.objects.filter(email="newuser@example.com").exists())
+        self.client.post(reverse("accounts:logout"))
+        r = self.client.post(reverse("accounts:login"), {"email": "newuser@example.com", "password": "Str0ngPass!xyz"})
+        self.assertRedirects(r, reverse("accounts:dashboard"))
+
+    def test_wrong_password_rejected(self):
+        r = self.client.post(reverse("accounts:login"), {"email": "buyer@example.com", "password": "wrong"})
+        self.assertContains(r, "Invalid email or password")
+
+    def test_wishlist_login_required_persistence(self):
+        self.client.force_login(self.user)
+        self.client.post(reverse("accounts:wishlist_toggle"), {"product_id": self.product.pk})
+        r = self.client.get(reverse("accounts:wishlist"))
+        self.assertContains(r, "Test Tee")
+
+    def test_guest_wishlist_session(self):
+        self.client.post(reverse("accounts:wishlist_toggle"), {"product_id": self.product.pk})
+        r = self.client.get(reverse("accounts:wishlist"))
+        self.assertContains(r, "Test Tee")
+
+
+class ReviewReturnContactTests(BaseShopTest):
+    def test_review_needs_login_and_moderation(self):
+        self.client.post(self.product.get_absolute_url(), {"rating": 5, "body": "Great"})
+        from reviews.models import Review
+        self.assertEqual(Review.objects.count(), 0)  # guest blocked
+        self.client.force_login(self.user)
+        self.client.post(self.product.get_absolute_url(), {"rating": 5, "body": "Great quality"})
+        review = Review.objects.get()
+        self.assertFalse(review.is_approved)  # pending moderation
+
+    def test_return_request_flow(self):
+        self.client.force_login(self.user)
+        self.add_to_cart(qty=1)
+        self.client.post(reverse("orders:checkout"), self.checkout_data())
+        order = Order.objects.get()
+        r = self.client.post(reverse("orders:request_return", args=[order.order_number]),
+                             {"request_type": "return", "reason": "damaged", "message": "Broken", "product_name": "Test Tee"})
+        self.assertEqual(r.status_code, 302)
+        from returns.models import ReturnRequest
+        self.assertTrue(ReturnRequest.objects.exists())
+
+    def test_contact_form(self):
+        r = self.client.post(reverse("core:contact"), {"name": "A", "email": "a@example.com", "subject": "Hi", "message": "Hello"})
+        self.assertRedirects(r, reverse("core:contact"))
+        from core.models import ContactMessage
+        self.assertTrue(ContactMessage.objects.exists())
+
+
+class DashboardPermissionTests(BaseShopTest):
+    def test_customer_cannot_access_dashboard(self):
+        self.client.force_login(self.user)
+        r = self.client.get(reverse("dashboard:home"), follow=True)
+        self.assertContains(r, "My Account")  # redirected to customer dashboard, not admin
+
+    def test_support_can_view_orders_but_not_products(self):
+        self.client.force_login(self.support)
+        self.assertEqual(self.client.get(reverse("dashboard:orders")).status_code, 200)
+        r = self.client.get(reverse("dashboard:products"), follow=True)
+        self.assertRedirects(r, reverse("dashboard:home"))
+
+    def test_owner_dashboard_and_order_update(self):
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.get(reverse("dashboard:home")).status_code, 200)
+        self.client.logout()
+        self.add_to_cart(qty=1)
+        self.client.post(reverse("orders:checkout"), self.checkout_data())
+        order = Order.objects.get()
+        self.client.force_login(self.owner)
+        self.client.post(reverse("dashboard:order_update", args=[order.order_number]),
+                         {"status": "confirmed", "payment_status": "paid", "note": "ok"})
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.CONFIRMED)
+        self.assertEqual(order.payment_status, Order.PaymentStatus.PAID)
+
+    def test_inventory_adjustment(self):
+        self.client.force_login(self.owner)
+        self.client.post(reverse("dashboard:stock_adjust", args=[self.size_m.pk]), {"quantity": 10, "note": "restock"})
+        self.size_m.refresh_from_db()
+        self.assertEqual(self.size_m.stock, 15)

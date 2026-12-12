@@ -1,0 +1,2 @@
+{% extends "dashboard/base.html" %}{% block content %}<h1>Customers</h1><form method="get"><input name="q" value="{{ q }}" placeholder="Email, username, phone"><button class="btn btn-outline" type="submit">Search</button></form>
+{% for c in customers %}<p><a href="{% url 'dashboard:customer_detail' c.pk %}">{{ c.email }}</a> · {{ c.phone }} · {{ c.order_count }} order(s) · joined {{ c.date_joined|date:"d M Y" }}</p>{% empty %}<p>No customers.</p>{% endfor %}{% endblock %}

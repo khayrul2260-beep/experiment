@@ -1,0 +1,6 @@
+{% extends "dashboard/base.html" %}{% block content %}<h1>{% if product %}Edit{% else %}New{% endif %} Product</h1>
+<form method="post" enctype="multipart/form-data" class="form-card">{% csrf_token %}{{ form.as_p }}
+<h3>Sizes &amp; Stock</h3>{{ formset.management_form }}{{ formset.as_p }}
+<h3>Images</h3><label>Upload images <input type="file" name="product_images" multiple accept="image/*"></label>
+{% if product %}{% for im in product.images.all %}<p><img class="thumb-sm" src="{{ im.image.url }}" alt=""> <label><input type="radio" name="primary_image" value="{{ im.pk }}" {% if im.is_primary %}checked{% endif %}> Primary</label> <label><input type="checkbox" name="delete_images" value="{{ im.pk }}"> Delete</label></p>{% endfor %}{% endif %}
+<button class="btn btn-dark" type="submit">Save Product</button></form>{% endblock %}

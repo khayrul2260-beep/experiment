@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Profile — SAFALOOM{% endblock %}{% block content %}
+<section class="narrow-wide"><h1>Profile</h1>
+<form method="post" class="form-card">{% csrf_token %}{{ form.as_p }}<button class="btn btn-dark" type="submit">Save profile</button></form>
+<h2>Saved Addresses</h2>
+{% for a in addresses %}<p>{{ a.label }} — {{ a.full_name }}, {{ a.phone }}, {{ a.address }}, {{ a.area }} {{ a.district }} {% if a.is_default %}(default){% endif %}
+<form method="post" action="{% url 'accounts:address_delete' a.pk %}">{% csrf_token %}<button class="link-btn danger">Delete</button></form></p>{% empty %}<p>No saved addresses yet.</p>{% endfor %}
+<h2>Add Address</h2>
+<form method="post" action="{% url 'accounts:address_add' %}" class="form-card">{% csrf_token %}{{ address_form.as_p }}<button class="btn btn-outline" type="submit">Add address</button></form>
+</section>{% endblock %}

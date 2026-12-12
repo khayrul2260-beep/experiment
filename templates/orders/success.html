@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed — SAFALOOM{% endblock %}
+{% block content %}
+<section class="empty-state"><h1>Thank you! Order placed.</h1>
+<p>Order number: <strong>{{ order.order_number }}</strong></p>
+<p>Keep this number and your mobile number <strong>{{ order.customer_phone }}</strong> to track your order.</p>
+<p>Total: ৳{{ order.grand_total }} · {{ order.get_payment_method_display }}</p>
+<a class="btn btn-dark" href="{% url 'orders:track' %}">Track your order</a>
+<a class="btn btn-outline" href="{% url 'catalog:list' %}">Continue shopping</a></section>
+{% endblock %}

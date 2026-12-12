@@ -1,0 +1,5 @@
+{% extends "dashboard/base.html" %}{% block content %}<h1>Staff &amp; Roles (Owner only)</h1>
+<form method="post" class="form-card">{% csrf_token %}<label>Existing user email <input type="email" name="email" required></label>
+<label>Role <select name="role">{% for v,l in roles %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></label>
+<button class="btn btn-dark" type="submit">Set Role</button><p class="muted">Create the user via Registration/Django Admin first, then assign a role here.</p></form>
+{% for s in staff %}<p>{{ s.email }} — {{ s.role }} · active={{ s.is_active }}</p>{% endfor %}{% endblock %}

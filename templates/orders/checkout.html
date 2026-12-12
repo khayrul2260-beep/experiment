@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Checkout — SAFALOOM{% endblock %}
+{% block content %}
+<section class="page-head"><h1>Checkout</h1><p>{% if user.is_authenticated %}Checkout as {{ user.email }}{% else %}Guest checkout — no account needed.{% endif %}</p></section>
+<div class="checkout-layout">
+  <form method="post" class="form-card" id="checkoutForm">{% csrf_token %}
+    {{ form.idempotency_key }}
+    {% if form.errors %}<div class="form-errors">{{ form.errors }}</div>{% endif %}
+    <label>Full name * {{ form.full_name }}</label>
+    <label>Mobile number * {{ form.phone }} <small>You'll use this + order number to track your order.</small></label>
+    <label>Email {{ form.email }}</label>
+    <label>District * {{ form.district }}</label>
+    <label>Delivery area {{ form.delivery_area }}</label>
+    <label>Full delivery address * {{ form.address }}</label>
+    <label>Order notes {{ form.notes }}</label>
+    <label>Payment method {{ form.payment_method }}</label>
+    <label>Coupon code {{ form.coupon_code }}</label>
+    <button class="btn btn-dark btn-block" type="submit">Place Order — ৳{{ grand_total }}</button>
+    <p class="muted">Delivery: {% if delivery_charge == 0 %}Free{% else %}৳{{ delivery_charge }}{% endif %} · {% if discount %}Discount −৳{{ discount }}{% endif %}</p>
+  </form>
+  <aside class="summary"><h2>Order Summary</h2>
+    {% for size, qty in items %}<p>{{ size.product.name }} ({{ size.size }}) × {{ qty }} — ৳{{ size.unit_price }}</p>{% endfor %}
+    <hr><p>Subtotal ৳{{ subtotal }}</p><p>Discount −৳{{ discount }}</p><p>Delivery {% if delivery_charge == 0 %}Free{% else %}৳{{ delivery_charge }}{% endif %}</p>
+    <p class="big-total">Total ৳{{ grand_total }}</p>
+    {% if delivery_zones %}<details><summary>Delivery charges by district</summary>{% for z in delivery_zones %}<p>{{ z.name }} — ৳{{ z.charge }} ({{ z.estimated_days }})</p>{% endfor %}</details>{% endif %}
+  </aside>
+</div>
+{% endblock %}

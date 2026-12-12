@@ -1,0 +1,21 @@
+{% extends "dashboard/base.html" %}{% block content %}
+<h1>Dashboard Overview</h1>
+<div class="stat-grid">
+  <div class="stat"><span>Total Orders</span><strong>{{ stats.total_orders }}</strong></div>
+  <div class="stat"><span>Revenue (৳)</span><strong>{{ stats.total_revenue }}</strong></div>
+  <div class="stat"><span>Pending</span><strong>{{ stats.pending_orders }}</strong></div>
+  <div class="stat"><span>Delivered</span><strong>{{ stats.delivered_orders }}</strong></div>
+  <div class="stat"><span>Customers</span><strong>{{ stats.total_customers }}</strong></div>
+  <div class="stat"><span>Products</span><strong>{{ stats.total_products }}</strong></div>
+  <div class="stat warn"><span>Low Stock</span><strong>{{ stats.low_stock_count }}</strong></div>
+</div>
+<h2>Recent Orders</h2>
+<table class="table"><thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Total</th><th>Date</th></tr></thead><tbody>
+{% for o in recent_orders %}<tr><td><a href="{% url 'dashboard:order_detail' o.order_number %}">{{ o.order_number }}</a></td><td>{{ o.customer_name }}<br>{{ o.customer_phone }}</td><td>{{ o.get_status_display }}</td><td>৳{{ o.grand_total }}</td><td>{{ o.created_at|date:"d M Y" }}</td></tr>{% empty %}<tr><td colspan="5">No orders yet.</td></tr>{% endfor %}
+</tbody></table>
+<h2>Low Stock</h2>
+{% for s in low_stock %}<p>{{ s.product.name }} — {{ s.size }}: <strong>{{ s.stock }} left</strong> <a href="{% url 'dashboard:inventory' %}">Adjust</a></p>{% empty %}<p>Nothing low right now.</p>{% endfor %}
+<h2>Sales (last 14 days with orders)</h2>
+<table class="table"><thead><tr><th>Day</th><th>Orders</th><th>Revenue</th></tr></thead><tbody>
+{% for s in sales %}<tr><td>{{ s.day }}</td><td>{{ s.count }}</td><td>৳{{ s.total }}</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

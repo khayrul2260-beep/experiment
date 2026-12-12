@@ -1,0 +1,1 @@
+{% extends "dashboard/base.html" %}{% block content %}<h1>{% if coupon %}Edit{% else %}New{% endif %} Coupon</h1><form method="post" class="form-card">{% csrf_token %}{{ form.as_p }}<button class="btn btn-dark" type="submit">Save Coupon</button></form>{% endblock %}

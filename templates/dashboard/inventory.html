@@ -1,0 +1,6 @@
+{% extends "dashboard/base.html" %}{% block content %}<h1>Inventory</h1><p>Low stock threshold: {{ threshold }}</p>
+<form method="get"><input name="q" value="{{ q }}" placeholder="Product or size"><button class="btn btn-outline" type="submit">Search</button></form>
+<table class="table"><thead><tr><th>Product</th><th>Size</th><th>Stock</th><th>Adjust</th></tr></thead><tbody>
+{% for s in sizes %}<tr class="{% if s.stock <= threshold %}row-warn{% endif %}"><td>{{ s.product.name }}</td><td>{{ s.size }}</td><td>{{ s.stock }}{% if s.stock == 0 %} (out){% elif s.stock <= threshold %} (low){% endif %}</td>
+<td><form method="post" action="{% url 'dashboard:stock_adjust' s.pk %}" class="inline-form">{% csrf_token %}<input type="number" name="quantity" value="1" aria-label="Quantity delta"><input name="note" placeholder="Note"><button class="btn btn-outline" type="submit">Adjust</button></form></td></tr>{% endfor %}
+</tbody></table><h2>Recent Movements</h2>{% for m in movements %}<p>{{ m.created_at|date:"d M H:i" }} — {{ m.product_name }} {{ m.size_label }}: {{ m.quantity_delta }} ({{ m.get_reason_display }}) {{ m.reference }} {{ m.note }}</p>{% endfor %}{% endblock %}

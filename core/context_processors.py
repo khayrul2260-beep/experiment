@@ -1,0 +1,27 @@
+from store_settings.models import SiteSettings
+
+from cart.services import get_cart
+
+
+def site_settings(request):
+    try:
+        settings_obj = SiteSettings.load()
+    except Exception:
+        settings_obj = None
+    return {"site": settings_obj}
+
+
+def cart_counts(request):
+    count = 0
+    wishlist_count = 0
+    try:
+        if hasattr(request, "user"):
+            if request.user.is_authenticated:
+                from accounts.models import WishlistItem
+                wishlist_count = WishlistItem.objects.filter(user=request.user).count()
+            else:
+                wishlist_count = len(request.session.get("wishlist", []))
+            count = get_cart(request).total_quantity
+    except Exception:
+        pass
+    return {"cart_count": count, "wishlist_count": wishlist_count}

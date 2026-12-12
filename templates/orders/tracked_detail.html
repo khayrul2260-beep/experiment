@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.order_number }} — SAFALOOM{% endblock %}
+{% block content %}
+<section class="narrow-wide"><h1>Order {{ order.order_number }}</h1>
+<p>Placed {{ order.created_at|date:"d M Y, h:i A" }} · Status: <strong>{{ order.get_status_display }}</strong> · Payment: <strong>{{ order.get_payment_status_display }}</strong> ({{ order.get_payment_method_display }})</p>
+<div class="progress" role="progressbar" aria-valuenow="{{ order.progress_percent }}" aria-valuemin="0" aria-valuemax="100"><div style="width:{{ order.progress_percent }}%"></div></div>
+<ol class="timeline">
+{% for h in order.status_history.all %}<li><strong>{{ h.get_status_display }}</strong> — {{ h.created_at|date:"d M Y h:i A" }}{% if h.note %}<br>{{ h.note }}{% endif %}</li>{% empty %}<li>{{ order.get_status_display }}</li>{% endfor %}
+</ol>
+<h2>Items</h2>
+{% for i in order.items.all %}<p>{{ i.product_name }} ({{ i.size_label }}) × {{ i.quantity }} — ৳{{ i.line_total }}</p>{% endfor %}
+<hr><p>Subtotal ৳{{ order.subtotal }} · Discount −৳{{ order.discount }} · Delivery ৳{{ order.delivery_charge }}</p><p class="big-total">Total ৳{{ order.grand_total }}</p>
+<h2>Delivery</h2><p>{{ order.customer_name }} · {{ order.customer_phone }}<br>{{ order.delivery_area }} {{ order.delivery_address }}<br>{{ order.district }}{% if order.delivery_zone %} · {{ order.delivery_zone.estimated_days }}{% endif %}</p>
+{% if can_request_return and user.is_authenticated %}
+<h2>Request return / exchange</h2>
+<form method="post" action="{% url 'orders:request_return' order.order_number %}" class="form-card">{% csrf_token %}
+<label>Type <select name="request_type"><option value="return">Return</option><option value="exchange">Exchange</option></select></label>
+<label>Reason <select name="reason"><option value="damaged">Damaged / defective</option><option value="wrong_size">Wrong size</option><option value="wrong_item">Wrong item</option><option value="quality">Quality issue</option><option value="other">Other</option></select></label>
+<label>Product <input name="product_name"></label><label>Message <textarea name="message"></textarea></label>
+<button class="btn btn-outline" type="submit">Submit request</button></form>
+{% endif %}
+</section>
+{% endblock %}

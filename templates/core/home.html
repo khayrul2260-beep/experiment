@@ -1,0 +1,51 @@
+{% extends "base.html" %}{% load static %}
+{% block content %}
+<section class="hero">
+  {% if hero and hero.image %}<img src="{{ hero.image.url }}" alt="{{ hero.title }}">{% endif %}
+  <div class="hero-text">
+    <p class="eyebrow">SAFALOOM — Premium Men's Fashion</p>
+    <h1>{{ hero.title|default:"Modesty Is True Elegance" }}</h1>
+    <p>{{ hero.subtitle|default:"Timeless essentials, honest fabrics and calm design — made for the modern man in Bangladesh." }}</p>
+    <a class="btn btn-light" href="{{ hero.button_url|default:'/shop/' }}">{{ hero.button_text|default:"Shop New Arrivals" }}</a>
+  </div>
+</section>
+
+<section class="section"><div class="section-head"><h2>Shop by Category</h2><a href="{% url 'catalog:list' %}">View all →</a></div>
+  <div class="category-grid">
+  {% for c in categories %}
+    <a class="category-card" href="{% url 'catalog:list' %}?category={{ c.slug }}">
+      {% if c.image %}<img src="{{ c.image.url }}" alt="{{ c.name }}" loading="lazy">{% else %}<img src="{% static 'images/placeholder.svg' %}" alt="{{ c.name }}" loading="lazy">{% endif %}
+      <span>{{ c.name }}</span></a>
+  {% empty %}<p>No categories yet.</p>{% endfor %}
+  </div>
+</section>
+
+{% if new_arrivals %}<section class="section"><div class="section-head"><h2>New Arrivals</h2><a href="{% url 'catalog:list' %}?sort=newest">Shop new →</a></div>
+<div class="product-grid">{% for p in new_arrivals %}{% include "includes/product_card.html" with product=p %}{% endfor %}</div></section>{% endif %}
+
+{% if featured %}<section class="section section-alt"><div class="section-head"><h2>Featured</h2></div>
+<div class="product-grid">{% for p in featured %}{% include "includes/product_card.html" with product=p %}{% endfor %}</div></section>{% endif %}
+
+{% if best_sellers %}<section class="section"><div class="section-head"><h2>Best Sellers</h2></div>
+<div class="product-grid">{% for p in best_sellers %}{% include "includes/product_card.html" with product=p %}{% endfor %}</div></section>{% endif %}
+
+<section class="story">
+  <h2>{{ site.story_title }}</h2><p>{{ site.story_body }}</p>
+  <a class="btn btn-dark" href="{% url 'catalog:list' %}">Explore the Collection</a>
+</section>
+
+{% if promo %}<section class="promo-banner"><h2>{{ promo.title }}</h2><p>{{ promo.text }}</p>{% if promo.button_url %}<a class="btn btn-light" href="{{ promo.button_url }}">{{ promo.button_text }}</a>{% endif %}</section>{% endif %}
+
+<section class="section philosophy"><h2>The SAFALOOM Philosophy</h2>
+<div class="three-grid">
+  <div><h3>Modest by design</h3><p>Clean silhouettes and considered coverage — elegance without excess.</p></div>
+  <div><h3>Honest quality</h3><p>Breathable fabrics chosen for Bangladesh's climate and everyday wear.</p></div>
+  <div><h3>Fair &amp; simple</h3><p>Clear pricing in Taka, cash on delivery, and easy order tracking by mobile number.</p></div>
+</div></section>
+
+<section class="section newsletter"><h2>Join the SAFALOOM list</h2><p>New arrivals and private offers. No spam.</p>
+<form method="post" action="{% url 'core:newsletter' %}">{% csrf_token %}<label class="sr-only" for="nl-email">Email</label><input id="nl-email" type="email" name="email" required placeholder="Your email"><button class="btn btn-dark" type="submit">Subscribe</button></form></section>
+
+<section class="section social"><div class="section-head"><h2>@SAFALOOM on Instagram</h2>{% if site.instagram_url %}<a href="{{ site.instagram_url }}" rel="noopener">Follow →</a>{% endif %}</div>
+<div class="product-grid">{% for p in featured|slice:":4" %}{% include "includes/product_card.html" with product=p %}{% endfor %}</div></section>
+{% endblock %}
