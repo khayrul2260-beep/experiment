@@ -80,12 +80,6 @@ class LocalityDataIntegrityTests(TestCase):
     def test_verified_localities_per_district(self):
         """Every verified locality is cross-confirmed by a Wikipedia
         district/city article and belongs to the correct district."""
-        # Debug: print all localities per district
-        for d in District.objects.all():
-            locs = DhakaLocality.objects.filter(district=d)
-            if locs.exists():
-                verified = [l.name for l in locs.filter(verified=True)]
-                print(f"DEBUG {d.name}: {locs.count()} total, verified: {verified}")
         expected = {
             "Dhaka": {"Motijheel", "Banani", "Bania Nagar",
                       "Gulshan 1", "Gulshan 2", "Kumartuli",

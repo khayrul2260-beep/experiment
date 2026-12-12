@@ -201,8 +201,10 @@ VERIFIED_LOCALITIES = {
          "https://en.wikipedia.org/wiki/Dhaka_District"),
         ("Bania Nagar", TYPE_NEIGHBOURHOOD,
          "https://en.wikipedia.org/wiki/Dhaka_District"),
-        ("Goal Nagar", TYPE_NEIGHBOURHOOD,
-         "https://en.wikipedia.org/wiki/Dhaka_District"),
+    ],
+    "Cumilla": [
+        ("Dulipara", TYPE_OTHER,
+         "https://en.wikipedia.org/wiki/Comilla"),
     ],
 }
 
@@ -358,9 +360,6 @@ class Command(BaseCommand):
                         "geographic_type": gtype,
                     },
                 )
-                if district_name == "Cumilla":
-                    import sys as _sys
-                    print(f"DEBUG CUMILLA: created={was_new}, obj={obj}, verified={obj.verified}", file=_sys.stderr)
                 created["localities"] += int(was_new)
 
         # --- Unverified localities that must exist for data-quality tracking ---
