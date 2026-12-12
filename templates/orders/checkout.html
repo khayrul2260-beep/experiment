@@ -21,6 +21,12 @@
     <button class="btn btn-dark btn-block" type="submit" id="placeOrderBtn">Place Order — ৳{{ grand_total }}</button>
     <p class="muted">Delivery: <span id="deliveryChargeText">{% if delivery_charge == 0 %}Free{% else %}৳{{ delivery_charge }}{% endif %}</span> · {% if discount %}Discount −৳{{ discount }}{% endif %}</p>
     <p class="muted">Final delivery charge is recalculated on the server from your division, district, upazila or Dhaka area when you place the order.</p>
+    {% if autofill.source and user.is_authenticated %}
+    <p class="msg msg-success" id="autofillNotice" style="margin-top:10px;padding:8px;background:#e7f7ee;color:#1b5e20;border:1px solid #b9e6ca;border-radius:4px;font-size:0.9rem;">
+      <strong>Saved address loaded.</strong> You can edit any field before placing your order.
+    </p>
+    {% endif %}
+    <script id="checkoutAutofillData" type="application/json">{{ autofill_json|safe }}</script>
   </form>
   <aside class="summary"><h2>Order Summary</h2>
     {% for size, qty in items %}<p>{{ size.product.name }} ({{ size.size }}) × {{ qty }} — ৳{{ size.unit_price }}</p>{% endfor %}

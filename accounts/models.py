@@ -39,17 +39,33 @@ class Address(models.Model):
     label = models.CharField(max_length=60, default="Home")
     full_name = models.CharField(max_length=120)
     phone = models.CharField(max_length=20)
-    district = models.CharField(max_length=80)
-    area = models.CharField(max_length=120, blank=True)
+    district = models.CharField(max_length=80, help_text="District name (kept for legacy display).")
+    area = models.CharField(max_length=120, blank=True, help_text="Local area / upazila name (kept for legacy display).")
     address = models.TextField()
     is_default = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
+    # Structured location references for reliable auto-fill restoration.
+    # district_ref / upazila / dhaka_locality are FKs so the checkout can
+    # restore by database ID instead of fragile name matching.
+    division = models.ForeignKey("store_settings.Division", on_delete=models.SET_NULL, null=True, blank=True, related_name="addresses")
+    district_ref = models.ForeignKey("store_settings.District", on_delete=models.SET_NULL, null=True, blank=True, related_name="addresses")
+    upazila = models.ForeignKey("store_settings.Upazila", on_delete=models.SET_NULL, null=True, blank=True, related_name="addresses")
+    dhaka_locality = models.ForeignKey("store_settings.DhakaLocality", on_delete=models.SET_NULL, null=True, blank=True, related_name="addresses")
 
     class Meta:
         ordering = ["-is_default", "-created_at"]
 
     def __str__(self):
         return f"{self.label} — {self.district}"
+
+    @property
+    def local_area_typed_id(self):
+        """Return the typed identifier used by the checkout form: u:<pk> or l:<pk>."""
+        if self.dhaka_locality_id:
+            return "l:%d" % self.dhaka_locality_id
+        if self.upazila_id:
+            return "u:%d" % self.upazila_id
+        return ""
 
 
 class WishlistItem(models.Model):

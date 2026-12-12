@@ -13,11 +13,12 @@ from catalog.models import ProductSize
 from cart.services import get_cart
 from core.ratelimit import is_rate_limited, record_failure, reset_rate_limit
 from promotions.models import Coupon
-from store_settings.models import DeliveryZone, DhakaLocality, Division, SiteSettings
+from store_settings.models import DeliveryZone, DhakaLocality, Division, District, SiteSettings, Upazila
 
 from .forms import CheckoutForm
 from .models import Order
 from .services import OrderError, create_order
+from accounts.models import Address
 
 
 def _checkout_items(request):
@@ -32,12 +33,139 @@ def _checkout_items(request):
     return items, "cart", cart
 
 
+def _saved_address_for_user(user):
+    """Return the latest valid saved shipping address for the user.
+
+    Priority: default address first, then most recently created.
+    Only active location references are considered valid.
+    """
+    if not user or not user.is_authenticated:
+        return None
+    return (
+        Address.objects.filter(user=user)
+        .select_related("division", "district_ref", "upazila", "dhaka_locality")
+        .order_by("-is_default", "-created_at")
+        .first()
+    )
+
+
+def _latest_valid_order_for_user(user):
+    """Return the customer's latest successful (non-cancelled, non-failed) order."""
+    if not user or not user.is_authenticated:
+        return None
+    return (
+        Order.objects.filter(user=user)
+        .exclude(status=Order.Status.CANCELLED)
+        .exclude(payment_status=Order.PaymentStatus.FAILED)
+        .select_related("division", "district_ref", "upazila", "dhaka_locality")
+        .order_by("-created_at")
+        .first()
+    )
+
+
+def _autofill_initial(request):
+    """Build checkout form initial data from the best available source.
+
+    Priority:
+      1. Customer's latest valid saved shipping address.
+      2. Customer's latest successful order shipping information.
+      3. Customer profile information as fallback.
+    """
+    user = request.user if request.user.is_authenticated else None
+    initial = {"idempotency_key": uuid.uuid4().hex, "payment_method": Order.PaymentMethod.COD}
+
+    source = None
+    saved_address = _saved_address_for_user(user)
+    if saved_address:
+        source = "address"
+    else:
+        latest_order = _latest_valid_order_for_user(user)
+        if latest_order:
+            source = "order"
+
+    if source == "address" and saved_address:
+        a = saved_address
+        # Only auto-select an active locality/upazila; inactive ones are left
+        # for the customer to choose manually.
+        local_area_id = ""
+        if a.dhaka_locality_id and a.dhaka_locality.is_active:
+            local_area_id = "l:%d" % a.dhaka_locality_id
+        elif a.upazila_id and a.upazila.is_active:
+            local_area_id = "u:%d" % a.upazila_id
+        initial.update({
+            "full_name": a.full_name,
+            "phone": a.phone,
+            "email": request.user.email,
+            "division": a.division,
+            "district": a.district_ref,
+            "local_area": local_area_id,
+            "address": a.address,
+            "_autofill_source": "address",
+            "_autofill_division_id": str(a.division_id) if a.division_id else "",
+            "_autofill_district_id": str(a.district_ref_id) if a.district_ref_id else "",
+            "_autofill_local_area": local_area_id,
+            "_autofill_address_id": a.pk,
+        })
+    elif source == "order" and latest_order:
+        o = latest_order
+        # Only auto-select an active locality/upazila.
+        local_area_id = ""
+        if o.dhaka_locality_id:
+            try:
+                loc = DhakaLocality.objects.get(pk=o.dhaka_locality_id)
+                if loc.is_active:
+                    local_area_id = "l:%d" % loc.pk
+            except DhakaLocality.DoesNotExist:
+                pass
+        elif o.upazila_id:
+            try:
+                upa = Upazila.objects.get(pk=o.upazila_id)
+                if upa.is_active:
+                    local_area_id = "u:%d" % upa.pk
+            except Upazila.DoesNotExist:
+                pass
+        initial.update({
+            "full_name": o.customer_name,
+            "phone": o.customer_phone,
+            "email": o.customer_email or request.user.email,
+            "division": o.division,
+            "district": o.district_ref,
+            "local_area": local_area_id,
+            "address": o.delivery_address,
+            "_autofill_source": "order",
+            "_autofill_division_id": str(o.division_id) if o.division_id else "",
+            "_autofill_district_id": str(o.district_ref_id) if o.district_ref_id else "",
+            "_autofill_local_area": local_area_id,
+        })
+    elif user:
+        profile = getattr(user, "profile", None)
+        district_obj = None
+        if profile and getattr(profile, "district", ""):
+            district_obj = District.objects.filter(name__iexact=profile.district).first()
+        initial.update({
+            "full_name": getattr(profile, "full_name", "") or user.get_full_name(),
+            "phone": getattr(profile, "phone", "") or user.phone,
+            "email": user.email,
+            "district": district_obj.pk if district_obj else "",
+            "address": getattr(profile, "address", ""),
+            "_autofill_source": "profile",
+        })
+
+    if cart_has_coupon := getattr(request, "_cart_coupon_code", None):
+        initial["coupon_code"] = cart_has_coupon
+
+    return initial, source
+
+
 def checkout(request):
     items, source, cart = _checkout_items(request)
     if not items:
         messages.error(request, "Your cart is empty.")
         return redirect("catalog:list")
     subtotal = sum((s.unit_price * q for s, q in items), Decimal("0"))
+
+    # Capture coupon code for initial data before form processing.
+    request._cart_coupon_code = (cart.coupon.code if cart and cart.coupon else "")
 
     if request.method == "POST":
         form = CheckoutForm(request.POST)
@@ -68,8 +196,15 @@ def checkout(request):
                     dhaka_locality=form.cleaned_data.get("dhaka_locality"),
                 )
             except OrderError as exc:
+                # Order creation failed: do NOT save/update any address.
                 messages.error(request, str(exc))
                 return render(request, "orders/checkout.html", _checkout_ctx(request, form, items, subtotal, source, cart))
+
+            # --- Save/update customer's default address only after successful order ---
+            user = request.user if request.user.is_authenticated else None
+            if user:
+                _persist_address_after_order(user, order, form.cleaned_data)
+
             if source == "cart" and cart:
                 cart.items.all().delete()
                 cart.coupon = None
@@ -82,23 +217,62 @@ def checkout(request):
             request.session["tracked_order"] = _tracking_token(order)
             return redirect("orders:success", order_number=order.order_number)
     else:
-        initial = {"idempotency_key": uuid.uuid4().hex, "payment_method": Order.PaymentMethod.COD}
-        if request.user.is_authenticated:
-            profile = getattr(request.user, "profile", None)
-            district_obj = None
-            if profile and getattr(profile, "district", ""):
-                district_obj = District.objects.filter(name__iexact=profile.district).first()
-            initial.update({
-                "full_name": getattr(profile, "full_name", "") or request.user.get_full_name(),
-                "phone": getattr(profile, "phone", "") or request.user.phone,
-                "email": request.user.email,
-                "district": district_obj.pk if district_obj else "",
-                "address": getattr(profile, "address", ""),
-            })
-            if cart and cart.coupon:
-                initial["coupon_code"] = cart.coupon.code
+        initial, autofill_source = _autofill_initial(request)
         form = CheckoutForm(initial=initial)
     return render(request, "orders/checkout.html", _checkout_ctx(request, form, items, subtotal, source, cart))
+
+
+def _persist_address_after_order(user, order, cleaned):
+    """Create or update the user's default shipping address from a successful order.
+
+    Never creates duplicates: updates the existing default address if one exists,
+    otherwise creates a new one and marks it default (demoting any prior default).
+    """
+    division = cleaned.get("division")
+    district_ref = cleaned.get("district_ref")
+    upazila = cleaned.get("upazila")
+    dhaka_locality = cleaned.get("dhaka_locality")
+
+    # Build legacy text fields for display fallback.
+    district_name = district_ref.name if district_ref else (order.district or "")
+    area_name = ""
+    if upazila:
+        area_name = upazila.name
+    elif dhaka_locality:
+        area_name = dhaka_locality.name
+
+    existing_default = (
+        Address.objects.filter(user=user, is_default=True)
+        .order_by("-created_at")
+        .first()
+    )
+
+    if existing_default:
+        existing_default.full_name = order.customer_name
+        existing_default.phone = order.customer_phone
+        existing_default.district = district_name
+        existing_default.area = area_name
+        existing_default.address = order.delivery_address
+        existing_default.division = division
+        existing_default.district_ref = district_ref
+        existing_default.upazila = upazila
+        existing_default.dhaka_locality = dhaka_locality
+        existing_default.save()
+    else:
+        Address.objects.create(
+            user=user,
+            label="Home",
+            full_name=order.customer_name,
+            phone=order.customer_phone,
+            district=district_name,
+            area=area_name,
+            address=order.delivery_address,
+            is_default=True,
+            division=division,
+            district_ref=district_ref,
+            upazila=upazila,
+            dhaka_locality=dhaka_locality,
+        )
 
 
 def _checkout_ctx(request, form, items, subtotal, source, cart):
@@ -128,6 +302,16 @@ def _checkout_ctx(request, form, items, subtotal, source, cart):
     zones = list(DeliveryZone.objects.filter(is_active=True).order_by("sort_order", "name"))
     zones_payload = {z.name.lower(): str(z.charge) for z in zones}
     default_zone = next((z for z in zones if z.is_default), zones[0] if zones else None)
+    # Autofill context for JS: typed IDs and source so the frontend can restore
+    # the dependent dropdowns without name-based matching.
+    autofill_source = form.initial.get("_autofill_source", "") if form.initial else ""
+    autofill = {
+        "source": autofill_source,
+        "division_id": form.initial.get("_autofill_division_id", "") if form.initial else "",
+        "district_id": form.initial.get("_autofill_district_id", "") if form.initial else "",
+        "local_area": form.initial.get("_autofill_local_area", "") if form.initial else "",
+        "address_id": form.initial.get("_autofill_address_id", "") if form.initial else "",
+    }
     return {"form": form, "items": items, "subtotal": subtotal, "discount": discount,
             "delivery_charge": delivery, "grand_total": subtotal - discount + delivery,
             "source": source, "delivery_zones": zones,
@@ -135,7 +319,9 @@ def _checkout_ctx(request, form, items, subtotal, source, cart):
             "default_delivery_charge": str(default_zone.charge) if default_zone else "0",
             "free_shipping_threshold": str(site.free_shipping_threshold) if site.free_shipping_threshold else "",
             "divisions": Division.objects.filter(is_active=True),
-            "dhaka_localities": DhakaLocality.objects.filter(is_active=True)}
+            "dhaka_localities": DhakaLocality.objects.filter(is_active=True),
+            "autofill": autofill,
+            "autofill_json": json.dumps(autofill)}
 
 
 def _norm_phone(p):

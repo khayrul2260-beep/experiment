@@ -298,6 +298,69 @@
 
 (function () {
   "use strict";
+  // Checkout: restore an authenticated customer's saved address into the
+  // dependent dropdowns (Division → District → Local Area / Upazila).
+  // The chain waits for each async fetch to complete before setting the next
+  // value, so a saved selection is never overwritten by an in-flight load.
+  var form = document.getElementById("checkoutForm");
+  if (!form) return;
+  var dataEl = document.getElementById("checkoutAutofillData");
+  if (!dataEl) return;
+  var autofill = {};
+  try { autofill = JSON.parse(dataEl.textContent || "{}"); } catch (e) { return; }
+  if (!autofill.source) return;
+
+  var divisionSel = form.querySelector('[name="division"]');
+  var districtSel = form.querySelector('[name="district"]');
+  var areaSel = form.querySelector('[name="local_area"]');
+  if (!divisionSel || !districtSel || !areaSel) return;
+
+  // Wait up to `timeoutMs` for a select to have options beyond its placeholder.
+  function optionsReady(sel, timeoutMs) {
+    return new Promise(function (resolve) {
+      var start = Date.now();
+      function check() {
+        if (sel.options.length > 1) { resolve(true); return; }
+        if (Date.now() - start > timeoutMs) { resolve(false); return; }
+        setTimeout(check, 40);
+      }
+      check();
+    });
+  }
+
+  function restoreChain() {
+    if (autofill.division_id) {
+      divisionSel.value = autofill.division_id;
+    }
+    // Step 1: division → load districts
+    divisionSel.dispatchEvent(new Event("change"));
+    optionsReady(districtSel, 3000).then(function (ready) {
+      if (!ready) return; // network error or no districts
+      if (autofill.district_id) {
+        districtSel.value = autofill.district_id;
+      }
+      // Step 2: district → load areas
+      districtSel.dispatchEvent(new Event("change"));
+      return optionsReady(areaSel, 3000);
+    }).then(function (ready) {
+      if (!ready) return;
+      if (autofill.local_area) {
+        var found = Array.from(areaSel.options).some(function (o) { return o.value === autofill.local_area; });
+        if (found) {
+          areaSel.value = autofill.local_area;
+        }
+        // If the saved local area is inactive/invalid, leave blank for manual selection.
+      }
+    }).catch(function () {
+      // Silently ignore: customer can still select manually.
+    });
+  }
+
+  restoreChain();
+})();
+
+(function () {
+  "use strict";
   var input = document.getElementById("searchInput");
   var box = document.getElementById("searchSuggest");
   if (!input || !box) return;
