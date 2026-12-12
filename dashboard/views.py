@@ -245,7 +245,7 @@ def stock_adjust(request, pk):
                 return redirect("dashboard:inventory")
             size.stock += delta
             size.save(update_fields=["stock"])
-            StockMovement.objects.create(product_size=size, product_name=size.product.name, size_label=size.size,
+            StockMovement.objects.create(product_size=size, product_name=size.product.name, size_label=size.label,
                                          reason=StockMovement.Reason.ADJUSTMENT, quantity_delta=delta, stock_after=size.stock,
                                          note=form.cleaned_data["note"], created_by=request.user)
         log_activity(request, "stock.adjusted", f"{size.product.name} {size.size}", f"{delta:+d}")
@@ -351,7 +351,7 @@ def return_update(request, pk):
     with transaction.atomic():
         req.save()
         # Restock ONLY on inspected completion, never on approval/receipt.
-        if status == ReturnRequest.Status.COMPLETED and request.POST.get("restock") and req.product_size_id:
+        if was != ReturnRequest.Status.COMPLETED and status == ReturnRequest.Status.COMPLETED and request.POST.get("restock") and req.product_size_id:
             size = ProductSize.objects.select_for_update().select_related("product").get(pk=req.product_size_id)
             size.stock += req.quantity
             size.save(update_fields=["stock"])

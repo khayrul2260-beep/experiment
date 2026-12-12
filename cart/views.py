@@ -6,18 +6,17 @@ from django.views.decorators.http import require_POST
 from catalog.models import Product, ProductSize
 from promotions.models import Coupon
 
+from core.safe_redirect import safe_referer
+
 from .services import get_cart
 
 
 def _parse_size_product(request):
     size_id = request.POST.get("size_id") or request.POST.get("product_size")
     qty = request.POST.get("quantity", "1")
-    try:
-        qty = int(qty)
-    except ValueError:
-        qty = 1
+    qty = int(qty)  # ValueError propagates: invalid quantity is rejected by caller
     size = get_object_or_404(ProductSize.objects.select_related("product"), pk=size_id, is_active=True, product__is_active=True)
-    return size, max(1, qty)
+    return size, qty
 
 
 def cart_page(request):
@@ -30,8 +29,8 @@ def add_item(request):
     try:
         size, qty = _parse_size_product(request)
     except Exception:
-        messages.error(request, "Please select a valid size.")
-        return redirect(request.META.get("HTTP_REFERER") or "catalog:list")
+        messages.error(request, "Please select a valid size and quantity.")
+        return redirect(safe_referer(request, "catalog:list"))
     if qty < 1 or qty > size.stock:
         messages.error(request, f"Only {size.stock} available for size {size.size}.")
         return redirect(size.product.get_absolute_url())

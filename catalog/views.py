@@ -9,6 +9,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
 
+from core.safe_redirect import safe_referer
 from reviews.models import Review
 
 from .models import Brand, Category, Product, ProductSize, SizeGuideRow
@@ -205,13 +206,13 @@ def compare_toggle(request):
         messages.success(request, f"{product.name} removed from comparison.")
     elif len(ids) >= COMPARE_MAX:
         messages.error(request, f"You can compare up to {COMPARE_MAX} products.")
-        return redirect(request.META.get("HTTP_REFERER") or product.get_absolute_url())
+        return redirect(safe_referer(request, product.get_absolute_url()))
     else:
         ids.append(pk)
         messages.success(request, f"{product.name} added to comparison.")
     request.session[COMPARE_KEY] = ids
     request.session.modified = True
-    return redirect(request.META.get("HTTP_REFERER") or "catalog:compare")
+    return redirect(safe_referer(request, "catalog:compare"))
 
 
 @require_POST

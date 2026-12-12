@@ -47,6 +47,8 @@ class CampaignForm(forms.ModelForm):
 
 
 class DeliveryZoneForm(forms.ModelForm):
+    sort_order = forms.IntegerField(required=False, initial=0, min_value=0)
+
     class Meta:
         model = DeliveryZone
         fields = ["name", "charge", "estimated_days", "is_default", "is_active", "sort_order"]

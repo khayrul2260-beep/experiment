@@ -7,6 +7,8 @@ from django.views.decorators.http import require_POST
 from catalog.models import Category, Product
 from core.ratelimit import rate_limited
 
+from core.safe_redirect import safe_referer
+
 from .forms import ContactForm, NewsletterForm
 from .models import FAQ, HeroSlide, PromoBanner
 
@@ -73,7 +75,7 @@ def newsletter_subscribe(request):
         messages.success(request, "Subscribed. Welcome to SAFALOOM.")
     else:
         messages.error(request, "Please enter a valid email address.")
-    return redirect(request.META.get("HTTP_REFERER") or "core:home")
+    return redirect(safe_referer(request, "core:home"))
 
 
 def robots_txt(request):

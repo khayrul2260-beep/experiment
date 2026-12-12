@@ -9,6 +9,7 @@ from django.views.decorators.http import require_POST
 
 from cart.services import merge_guest_cart
 from core.ratelimit import is_rate_limited, record_failure, reset_rate_limit
+from core.safe_redirect import safe_referer
 
 from .forms import AddressForm, LoginForm, ProfileForm, RegisterForm
 from .models import Address, Profile
@@ -210,4 +211,4 @@ def wishlist_toggle(request):
     if request.headers.get("X-Requested-With") == "fetch":
         from django.http import JsonResponse
         return JsonResponse({"action": action, "wishlist_count": (WishlistItem.objects.filter(user=request.user).count() if request.user.is_authenticated else len(request.session.get("wishlist", [])))})
-    return redirect(request.META.get("HTTP_REFERER") or "accounts:wishlist")
+    return redirect(safe_referer(request, "accounts:wishlist"))
