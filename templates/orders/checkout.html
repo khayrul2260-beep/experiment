@@ -110,7 +110,9 @@
       {% for size, qty in items %}
       <div class="order-item-row">
         <div class="order-item-thumb" style="background:#f5f5f5">
-          {% if size.product.image %}<img src="{{ size.product.image.url }}" alt="{{ size.product.name }}">{% else %}<span class="thumb-placeholder">SAFALOOM</span>{% endif %}
+          {% with img=size.image|default:size.product.primary_image %}
+          {% if img and img.image %}<img src="{{ img.image.url }}" alt="{{ size.product.name }}">{% else %}<span class="thumb-placeholder">SAFALOOM</span>{% endif %}
+          {% endwith %}
         </div>
         <div class="order-item-info">
           <div class="order-item-name">{{ size.product.name }}</div>

@@ -43,8 +43,8 @@ main{min-height:60vh;width:100%;max-width:var(--max-width);margin:0 auto}
 .nafi-navbar{position:sticky;top:0;z-index:1000;width:100%;height:78px;background:var(--nafi-black);border-bottom:1px solid var(--nafi-border)}
 .nafi-navbar-container{width:100%;max-width:var(--max-width);height:100%;margin:0 auto;padding:0 3%;display:flex;align-items:center;box-sizing:border-box}
 .nafi-mobile-toggle{display:none;background:none;border:0;color:#fff;padding:8px}
-.nafi-logo{height:60px;flex:none;display:flex;align-items:center}
-.logo_{height:100%;display:flex;align-items:center;text-decoration:none}
+.nafi-logo{height:44px;flex:none;display:flex;align-items:center;gap:8px}
+.logo_{height:100%;display:flex;align-items:center;text-decoration:none;gap:8px}
 .brand_logo_,.brand_title_{height:100%;width:auto;object-fit:contain;display:block;transition:transform .25s ease}
 .brand_logo_:hover,.brand_title_:hover{transform:translateY(-2px)}
 .nafi-navigation{height:100%;flex:1;display:flex;align-items:center;justify-content:center}
@@ -70,6 +70,7 @@ main{min-height:60vh;width:100%;max-width:var(--max-width);margin:0 auto}
 .search-bar[hidden]{display:none}.search-bar input{flex:1}
 .mobile-nav{display:flex;flex-direction:column;padding:1rem 1.25rem;gap:.35rem;background:#050608;border-bottom:1px solid var(--nafi-border)}
 .mobile-nav[hidden]{display:none}
+.mobile-nav ul{margin:0;padding:0;list-style:none}
 .mobile-nav a,.mobile-nav button.link-btn{color:#eee;text-decoration:none;font-weight:600;padding:.55rem 0;display:block;text-align:left;background:none}
 .mobile-nav .mobile-cat{display:flex;justify-content:space-between;align-items:center;width:100%}
 .mobile-subnav{display:flex;flex-direction:column;padding-left:1rem}
@@ -135,10 +136,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--nafi-blue);outline:2p
 .hero-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.45);color:#fff;font-size:20px}
 .hero-arrow.prev{left:14px}.hero-arrow.next{right:14px}
 /* second hero + features + categories */
-.second-hero{width:92%;max-width:var(--max-width);margin:0 auto;padding:64px 0 8px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.second-hero{width:92%;max-width:var(--max-width);margin:0 auto;padding:64px 0 8px;display:flex;flex-direction:column;gap:24px;align-items:flex-start}
 .second-hero h2{font-family:"Black Ops One",system-ui;font-size:clamp(1.7rem,3.5vw,2.8rem);letter-spacing:3px;text-transform:uppercase;color:#fff;margin:.3rem 0 1rem}
 .second-hero p{color:rgba(255,255,255,.68);max-width:540px;line-height:1.8}
-.second-hero img{width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid rgba(125,183,255,.3)}
+
+/* second hero responsive */
+@media(max-width:576px){
+  .second-hero{padding:40px 0 8px}
+}
 .feature-strip{width:92%;max-width:var(--max-width);margin:0 auto;padding:56px 0 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .feature-card{border:1px solid var(--nafi-border);background:#050608;padding:26px;display:flex;gap:16px;align-items:flex-start}
 .feature-card .svg-icon{width:34px;height:34px;color:var(--nafi-blue)}
@@ -479,7 +484,7 @@ body.nafi-menu-open{overflow:hidden}
 @media(max-width:1024px){.gallery{grid-template-columns:1fr}.gallery #mainImage{order:1}.gallery .thumbs{order:2;flex-direction:row;max-height:none;overflow:visible}
   .nafi-navigation{display:none}.nafi-mobile-toggle{display:block}
   .hero-slide-inner{grid-template-columns:1fr;padding:56px 0 72px;min-height:auto}
-  .hero-visual img{max-height:420px}.second-hero{grid-template-columns:1fr}
+  .hero-visual img{max-height:420px}
   .product-detail{grid-template-columns:1fr;gap:36px}
   .shop-layout{grid-template-columns:1fr}.cart-layout,.checkout-layout{grid-template-columns:1fr}
   .feature-strip{grid-template-columns:1fr}
