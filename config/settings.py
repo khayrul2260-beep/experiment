@@ -39,6 +39,7 @@ TEMPLATES = [{
         "core.context_processors.site_settings",
         "core.context_processors.cart_counts",
         "core.context_processors.nav_categories",
+        "core.context_processors.notification_count",
     ]},
 }]
 WSGI_APPLICATION = "config.wsgi.application"

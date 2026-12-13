@@ -1,7 +1,32 @@
 from django.contrib.auth.models import AbstractUser
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from urllib.parse import urlparse
+
+UNSAFE_URL_SCHEMES = {"javascript", "data", "vbscript", "file", "ftp"}
+
+
+def validate_internal_url(value):
+    """Validate that target_url is a safe internal application URL.
+
+    Rejects unsafe schemes (javascript:, data:, vbscript:, etc.),
+    external domains, and protocol-relative URLs. Allows relative
+    paths with optional query strings and fragments.
+    """
+    if not value:
+        return
+    parsed = urlparse(value)
+    scheme = parsed.scheme.lower()
+    if scheme and scheme in UNSAFE_URL_SCHEMES:
+        raise ValidationError("Unsafe URL scheme.")
+    if scheme in ("http", "https") and parsed.netloc:
+        raise ValidationError("External URLs are not allowed.")
+    if not scheme and parsed.netloc:
+        raise ValidationError("Protocol-relative URLs are not allowed.")
+    if value and not value.startswith("/"):
+        raise ValidationError("URL must be an internal path starting with /.")
 
 
 class User(AbstractUser):
@@ -107,7 +132,11 @@ class Notification(models.Model):
     )
     title = models.CharField(max_length=160)
     message = models.TextField()
-    target_url = models.CharField(max_length=500, blank=True)
+    target_url = models.CharField(
+        max_length=500, blank=True,
+        validators=[validate_internal_url],
+        help_text="Optional internal destination URL (relative path only).",
+    )
     is_read = models.BooleanField(default=False)
     read_at = models.DateTimeField(null=True, blank=True)
     is_important = models.BooleanField(default=False)
@@ -141,3 +170,18 @@ class Notification(models.Model):
                 self.save(update_fields=["is_read", "read_at"])
             return True
         return False
+
+    @property
+    def safe_target_url(self):
+        """Return target_url only if it passes internal URL validation.
+
+        Returns None for empty or unsafe URLs so templates never render
+        a clickable link to an unsafe destination.
+        """
+        if not self.target_url:
+            return None
+        try:
+            validate_internal_url(self.target_url)
+        except ValidationError:
+            return None
+        return self.target_url

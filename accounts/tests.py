@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.cache import cache
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
@@ -186,6 +187,65 @@ class NotificationModelTests(TestCase):
         self.assertEqual(qs.first(), n2)
         self.assertEqual(qs.last(), n1)
 
+    def test_safe_target_url_accepts_internal_path(self):
+        n = Notification.objects.create(
+            recipient=self.user, notification_type=Notification.Type.ORDER,
+            title="Order", message="M", target_url="/orders/my/SL-0001/",
+        )
+        self.assertEqual(n.safe_target_url, "/orders/my/SL-0001/")
+
+    def test_safe_target_url_accepts_internal_path_with_query_and_fragment(self):
+        n = Notification.objects.create(
+            recipient=self.user, notification_type=Notification.Type.ORDER,
+            title="Order", message="M", target_url="/orders/my/SL-0001/?tab=items#section",
+        )
+        self.assertEqual(n.safe_target_url, "/orders/my/SL-0001/?tab=items#section")
+
+    def test_safe_target_url_rejects_empty(self):
+        n = Notification.objects.create(
+            recipient=self.user, notification_type=Notification.Type.INFO,
+            title="T", message="M", target_url="",
+        )
+        self.assertIsNone(n.safe_target_url)
+
+    def test_safe_target_url_rejects_unsafe_schemes(self):
+        for scheme in ["javascript:", "data:", "vbscript:", "file:", "ftp:"]:
+            n = Notification(
+                recipient=self.user, notification_type=Notification.Type.INFO,
+                title="T", message="M", target_url=scheme + "//evil.com",
+            )
+            with self.assertRaises(ValidationError):
+                n.full_clean()
+            self.assertIsNone(n.safe_target_url)
+
+    def test_safe_target_url_rejects_external_http_https(self):
+        for url in ["http://evil.com/", "https://evil.com/path", "http://evil.com/?x=1"]:
+            n = Notification(
+                recipient=self.user, notification_type=Notification.Type.INFO,
+                title="T", message="M", target_url=url,
+            )
+            with self.assertRaises(ValidationError):
+                n.full_clean()
+            self.assertIsNone(n.safe_target_url)
+
+    def test_safe_target_url_rejects_protocol_relative(self):
+        n = Notification(
+            recipient=self.user, notification_type=Notification.Type.INFO,
+            title="T", message="M", target_url="//evil.com/path",
+        )
+        with self.assertRaises(ValidationError):
+            n.full_clean()
+        self.assertIsNone(n.safe_target_url)
+
+    def test_safe_target_url_rejects_non_slash_path(self):
+        n = Notification(
+            recipient=self.user, notification_type=Notification.Type.INFO,
+            title="T", message="M", target_url="orders/my/SL-0001/",
+        )
+        with self.assertRaises(ValidationError):
+            n.full_clean()
+        self.assertIsNone(n.safe_target_url)
+
 
 # -------------------- Notification Security Tests --------------------
 
@@ -253,6 +313,30 @@ class NotificationSecurityTests(TestCase):
         self.assertEqual(r.status_code, 200)
         data = r.json()
         self.assertEqual(data["unread_count"], 3)  # 2 existing + 1 new = 3 for self.user
+
+    def test_staff_owner_can_access_notification_admin(self):
+        self.client.force_login(self.user)
+        # self.user is a customer by default; make them an owner
+        self.user.role = "owner"
+        self.user.is_staff = True
+        self.user.save(update_fields=["role", "is_staff"])
+        r = self.client.get("/admin/accounts/notification/")
+        self.assertEqual(r.status_code, 200)
+
+    def test_customer_cannot_access_notification_admin(self):
+        self.client.force_login(self.user)
+        # self.user is a customer (role=customer, is_staff=False)
+        r = self.client.get("/admin/accounts/notification/")
+        self.assertEqual(r.status_code, 302)  # redirect to login (not staff)
+
+    def test_staff_manager_can_access_notification_admin(self):
+        manager = User.objects.create_user(username="mgr", email="mgr@example.com", password="TestPass123!")
+        manager.role = "manager"
+        manager.is_staff = True
+        manager.save(update_fields=["role", "is_staff"])
+        self.client.force_login(manager)
+        r = self.client.get("/admin/accounts/notification/")
+        self.assertEqual(r.status_code, 200)
 
 
 # -------------------- Notification Functional Tests --------------------
@@ -394,3 +478,76 @@ class NotificationTriggerTests(TransactionTestCase):
             r = self._place_order()
         self.assertEqual(r.status_code, 200)  # form re-rendered with error
         self.assertEqual(Notification.objects.count(), 0)
+
+    def test_payment_status_change_creates_notification(self):
+        # Place an order as customer
+        r = self._place_order()
+        self.assertEqual(r.status_code, 302)
+        order = self.user.orders.latest("created_at")
+
+        # Simulate staff updating payment status via dashboard
+        staff = User.objects.create_user(username="staff", email="staff@example.com", password="TestPass123!")
+        staff.role = "owner"
+        staff.is_staff = True
+        staff.save(update_fields=["role", "is_staff"])
+        self.client.force_login(staff)
+
+        from django.urls import reverse as _reverse
+        r = self.client.post(_reverse("dashboard:order_update", args=[order.order_number]), {
+            "status": order.status,
+            "payment_status": "paid",
+            "note": "",
+        })
+        self.assertEqual(r.status_code, 302)
+
+        # Customer should receive a PAYMENT notification
+        notif = Notification.objects.filter(
+            recipient=self.user, notification_type=Notification.Type.PAYMENT
+        ).first()
+        self.assertIsNotNone(notif)
+        self.assertEqual(notif.title, "Payment Status Updated")
+        self.assertIn(order.order_number, notif.message)
+        self.assertIn("paid", notif.message.lower())
+
+    def test_return_status_change_creates_notification(self):
+        # Place an order as customer
+        r = self._place_order()
+        self.assertEqual(r.status_code, 302)
+        order = self.user.orders.latest("created_at")
+
+        # Create a return request
+        from returns.models import ReturnRequest
+        ret = ReturnRequest.objects.create(
+            order=order, user=self.user,
+            request_type="return", reason="damaged",
+            message="Item arrived damaged", product_name="Tee", quantity=1,
+        )
+
+        # Simulate staff updating return status via dashboard
+        staff = User.objects.create_user(username="staff2", email="staff2@example.com", password="TestPass123!")
+        staff.role = "manager"
+        staff.is_staff = True
+        staff.save(update_fields=["role", "is_staff"])
+        self.client.force_login(staff)
+
+        from django.urls import reverse as _reverse
+        r = self.client.post(_reverse("dashboard:return_update", args=[ret.pk]), {
+            "status": "approved",
+            "admin_note": "Approved for refund",
+            "customer_note": "",
+            "refund_amount": "",
+            "refund_method": "",
+            "received_condition": "",
+            "exchange_product_name": "",
+            "restock": "",
+        })
+        self.assertEqual(r.status_code, 302)
+
+        # Customer should receive an ACCOUNT notification
+        notif = Notification.objects.filter(
+            recipient=self.user, notification_type=Notification.Type.ACCOUNT
+        ).first()
+        self.assertIsNotNone(notif)
+        self.assertEqual(notif.title, "Return/Exchange Status Updated")
+        self.assertIn(order.order_number, notif.message)
+        self.assertIn("approved", notif.message.lower())

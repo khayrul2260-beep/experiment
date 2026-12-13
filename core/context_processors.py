@@ -2,6 +2,8 @@ from store_settings.models import SiteSettings
 
 from cart.services import get_cart
 
+from accounts.models import Notification
+
 
 def site_settings(request):
     try:
@@ -25,6 +27,17 @@ def cart_counts(request):
     except Exception:
         pass
     return {"cart_count": count, "wishlist_count": wishlist_count}
+
+
+def notification_count(request):
+    """Unread notification count for the header badge (authenticated users only)."""
+    count = 0
+    try:
+        if hasattr(request, "user") and request.user.is_authenticated:
+            count = Notification.objects.filter(recipient=request.user, is_read=False).count()
+    except Exception:
+        pass
+    return {"unread_notification_count": count}
 
 
 def nav_categories(request):

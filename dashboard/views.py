@@ -154,6 +154,7 @@ def order_update(request, order_number):
     new_payment = request.POST.get("payment_status", "")
     note = request.POST.get("note", "")
     ignored = []
+    old_payment = None
     if new_status in dict(Order.Status.choices) and new_status != order.status:
         allowed = False
         if role in ("owner", "manager"):
@@ -203,10 +204,27 @@ def order_update(request, order_number):
             ignored.append(f"status->{new_status}")
     if new_payment in dict(Order.PaymentStatus.choices) and new_payment != order.payment_status:
         if role in ("owner", "manager"):
+            old_payment = order.payment_status
             order.payment_status = new_payment
         else:
             ignored.append(f"payment_status->{new_payment}")
+            old_payment = None
     order.save()
+
+    # Notify the customer of payment status change (after commit).
+    if old_payment is not None:
+        def _notify_payment_status_changed(order_=order, old_payment_=old_payment, new_payment_=new_payment):
+            from accounts.models import Notification as _Notification
+            _Notification.objects.create(
+                recipient=order_.user,
+                notification_type=_Notification.Type.PAYMENT,
+                title="Payment Status Updated",
+                message=f"Your order {order_.order_number} payment status changed from {dict(Order.PaymentStatus.choices).get(old_payment_, old_payment_)} to {order_.get_payment_status_display()}.",
+                target_url="/orders/my/{}/".format(order_.order_number),
+                is_important=new_payment_ in (Order.PaymentStatus.FAILED, Order.PaymentStatus.REFUNDED),
+                dedupe_key="order:payment:%s:%s" % (order_.order_number, new_payment_),
+            )
+        transaction.on_commit(_notify_payment_status_changed)
     OrderStatusHistory.objects.create(order=order, status=order.status, payment_status=order.payment_status,
                                       note=("Ignored disallowed change(s) for role "
                                             f"{role}: {', '.join(ignored)}. " if ignored else "") + note,
@@ -376,6 +394,20 @@ def return_update(request, pk):
                 reference=req.order.order_number, note="Inspected return restocked.", created_by=request.user)
         ReturnEvent.objects.create(request=req, status=status,
                                    note=(req.customer_note or req.admin_note), changed_by=request.user)
+        # Notify the customer of return status change (after commit).
+        if was != status and req.user_id:
+            def _notify_return_status_changed(req_=req, was_=was, status_=status):
+                from accounts.models import Notification as _Notification
+                _Notification.objects.create(
+                    recipient=req_.user,
+                    notification_type=_Notification.Type.ACCOUNT,
+                    title="Return/Exchange Status Updated",
+                    message=f"Your return/exchange request for order {req_.order.order_number} status changed from {dict(ReturnRequest.Status.choices).get(was_, was_)} to {req_.get_status_display()}.",
+                    target_url="/orders/my/{}/".format(req_.order.order_number),
+                    is_important=status_ in (ReturnRequest.Status.REFUNDED, ReturnRequest.Status.REJECTED, ReturnRequest.Status.COMPLETED),
+                    dedupe_key="return:status:%s:%s" % (req_.order.order_number, status_),
+                )
+            transaction.on_commit(_notify_return_status_changed)
     log_activity(request, "return.updated", str(req), f"{was}->{status}")
     messages.success(request, "Return request updated.")
     return redirect("dashboard:returns")

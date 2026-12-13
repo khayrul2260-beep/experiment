@@ -34,7 +34,7 @@
         <div class="notice-meta">
           {% if n.is_read %}Read {% if n.read_at %}{{ n.read_at|date:"M d, Y h:i A" }}{% endif %}{% else %}Unread{% endif %}
           • {{ n.created_at|date:"M d, Y h:i A" }}
-          {% if n.target_url %} • <a href="{{ n.target_url }}">{{ n.target_url|truncatechars:40 }}</a>{% endif %}
+          {% if n.safe_target_url %} • <a href="{{ n.safe_target_url }}">{{ n.safe_target_url|truncatechars:40 }}</a>{% endif %}
         </div>
       </div>
       <div class="notice-actions">
