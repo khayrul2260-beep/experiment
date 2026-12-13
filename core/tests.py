@@ -200,6 +200,27 @@ class ReviewReturnContactTests(BaseShopTest):
         from core.models import ContactMessage
         self.assertTrue(ContactMessage.objects.exists())
 
+    def test_contact_form_invalid_displays_field_errors(self):
+        r = self.client.post(reverse("core:contact"), {"email": "not-an-email", "message": "Hello"})
+        self.assertEqual(r.status_code, 200)
+        html = r.content.decode()
+        self.assertIn("name", html)
+        self.assertIn("This field is required", html)
+
+    def test_contact_form_invalid_repopulates_values(self):
+        r = self.client.post(reverse("core:contact"), {"name": "John Doe", "email": "bad-email", "message": "Test message"})
+        self.assertEqual(r.status_code, 200)
+        html = r.content.decode()
+        self.assertIn('value="John Doe"', html)
+        self.assertIn('value="bad-email"', html)
+        self.assertIn("Test message", html)
+
+    def test_contact_form_valid_still_succeeds(self):
+        r = self.client.post(reverse("core:contact"), {"name": "A", "email": "a@example.com", "subject": "Hi", "message": "Hello"})
+        self.assertRedirects(r, reverse("core:contact"))
+        from core.models import ContactMessage
+        self.assertTrue(ContactMessage.objects.exists())
+
 
 class DashboardPermissionTests(BaseShopTest):
     def test_customer_cannot_access_dashboard(self):
