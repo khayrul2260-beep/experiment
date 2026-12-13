@@ -1,8 +1,26 @@
-{% extends "base.html" %}{% block title %}Login — SAFALOOM{% endblock %}{% block content %}
+{% extends "base.html" %}
+{% block title %}Log In — SAFALOOM{% endblock %}
+{% block content %}
 <section class="narrow"><h1>Log In</h1>
-<form method="post" class="form-card">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
-<label>Email <input type="email" name="email" required></label><label>Password <input type="password" name="password" required></label>
-<button class="btn btn-dark btn-block" type="submit">Log In</button></form>
-<p><a href="{% url 'accounts:password_reset' %}">Forgot password?</a> · <a href="{% url 'accounts:register' %}">Create account</a></p>
-{% if google_enabled %}<a class="btn btn-outline" href="{% url 'accounts:google_login' %}">Continue with Google</a>{% endif %}
-</section>{% endblock %}
+  <form method="post" class="form-card" id="loginForm">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {{ form.non_field_errors }}
+    <div class="auth-field">
+      {{ form.email.label_tag }}
+      <input type="email" name="{{ form.email.name }}" id="{{ form.email.id_for_label }}" placeholder="Email address" autocomplete="email"{% if form.email.field.required %} required{% endif %} value="{{ form.email.value|default:'' }}">
+      {% if form.email.errors %}<span class="contact-field-error">{{ form.email.errors|join:", " }}</span>{% endif %}
+    </div>
+    <div class="auth-field password-wrap">
+      {{ form.password.label_tag }}
+      <input type="password" name="{{ form.password.name }}" id="{{ form.password.id_for_label }}" placeholder="Password" autocomplete="current-password"{% if form.password.field.required %} required{% endif %} value="{{ form.password.value|default:'' }}">
+      <button type="button" class="password-toggle" id="loginPasswordToggle" aria-label="Toggle password visibility" aria-pressed="false">&#x1F441;</button>
+      {% if form.password.errors %}<span class="contact-field-error">{{ form.password.errors|join:", " }}</span>{% endif %}
+    </div>
+    <button class="btn btn-dark btn-block" type="submit">Log In</button>
+  </form>
+  <p class="auth-links"><a href="{% url 'accounts:password_reset' %}">Forgot password?</a> &middot; <a href="{% url 'accounts:register' %}">Create account</a></p>
+  {% if google_enabled %}
+  <a class="btn btn-outline btn-block" href="{% url 'accounts:google_login' %}"><span>Continue with Google</span></a>
+  {% endif %}
+</section>
+{% endblock %}

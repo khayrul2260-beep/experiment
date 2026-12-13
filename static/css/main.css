@@ -790,3 +790,133 @@ body.nafi-menu-open{overflow:hidden}
 .order-items p{color:#ddd;margin:.25rem 0}
 .order-track{margin-top:1rem}
 .order-track .form-card{max-width:400px}
+
+/* =========================================================
+   Phase 4 — Checkout, account & order pages
+   Legacy-aligned dark premium design
+========================================================= */
+
+/* ---- Auth forms (login / register) ---- */
+.auth-field{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1rem}
+.auth-field label{font-size:.88rem;color:#ddd;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.password-wrap{position:relative;display:flex;flex-direction:column;gap:.4rem;margin-bottom:1rem}
+.password-toggle{position:absolute;right:.65rem;top:calc(50% + 1.15rem);background:none;border:0;color:#aaa;font-size:1.15rem;cursor:pointer;padding:2px}
+.password-toggle:hover{color:#fff}
+.auth-links{margin-top:1rem;color:#aaa;font-size:.9rem;text-align:center}
+.auth-links a{color:var(--nafi-blue);text-decoration:none}
+.auth-links a:hover{color:#fff}
+
+/* ---- Checkout page ---- */
+.checkout-eyebrow{display:block;font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--nafi-blue);margin-bottom:.5rem}
+.checkout-section-title{font-size:clamp(1.5rem,3vw,2rem);letter-spacing:.05em;text-transform:uppercase;color:#fff;margin:0 0 .5rem}
+.checkout-section{margin-bottom:1.5rem}
+.checkout-field{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1rem}
+.checkout-field label{font-size:.88rem;color:#ddd;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.checkout-field select{width:100%;padding:.68rem .85rem;border:1px solid rgba(255,255,255,.22);border-radius:var(--radius);background:#0b0d10;color:#fff;font:inherit}
+.checkout-field select:focus{border-color:var(--nafi-blue);outline:2px solid rgba(30,155,255,.35)}
+.checkout-form .btn{margin-top:.5rem}
+
+/* Order summary card (checkout right column) */
+.order-summary-card{border:1px solid var(--nafi-border);padding:1.5rem;background:#050608;border-radius:var(--radius)}
+.order-summary-header{margin-bottom:1rem}
+.order-summary-title{font-size:1.25rem;font-weight:700;color:#fff;margin:0 0 .5rem}
+.order-items-list{display:flex;flex-direction:column;gap:.75rem;margin-bottom:1rem}
+.order-item-row{display:flex;gap:.75rem;align-items:center;border-bottom:1px solid var(--nafi-border);padding:.5rem 0}
+.order-item-thumb{flex:none;width:60px;height:75px;overflow:hidden;background:#f5f5f5;display:flex;align-items:center;justify-content:center;font-size:10px;color:#666;text-transform:uppercase;letter-spacing:.05em}
+.order-item-thumb img{width:100%;height:100%;object-fit:cover}
+.order-item-info{flex:1;min-width:0}
+.order-item-name{font-size:.9rem;font-weight:600;color:#fff;margin:0 0 .15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.order-item-meta{font-size:.75rem;color:var(--nafi-muted);margin:0}
+.order-item-price{flex:none;font-weight:700;color:#fff;white-space:nowrap}
+.order-summary-lines{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1rem}
+.summary-line{display:flex;justify-content:space-between;align-items:center;font-size:.95rem;color:#ddd}
+.summary-line span{color:#aaa}
+.summary-line strong{color:#fff}
+.summary-line.discount-line strong{color:var(--available)}
+.summary-divider{height:1px;background:var(--nafi-border);margin:.5rem 0}
+.summary-total{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--nafi-border);padding-top:.75rem}
+.summary-total span{font-size:.85rem;color:#aaa}
+.summary-total strong{font-size:1.25rem;font-weight:700;color:#fff}
+.payment-methods{margin-top:1rem}
+.payment-options{display:flex;flex-direction:column;gap:.5rem}
+.payment-option{display:flex;align-items:center;gap:.5rem;cursor:pointer}
+.payment-option input{width:auto;flex:none}
+.payment-label{font-size:.9rem;color:#ddd}
+.coupon-input{flex:1;padding:.68rem .85rem;border:1px solid rgba(255,255,255,.22);border-radius:var(--radius);background:#0b0d10;color:#fff;font:inherit}
+.coupon-form-inline{display:flex;gap:.5rem;margin-top:1rem}
+.free-shipping-note{font-size:.85rem;color:var(--nafi-muted)}
+.thumb-placeholder{font-size:10px;color:#666;text-transform:uppercase;letter-spacing:.05em}
+
+/* ---- Profile / addresses ---- */
+.profile-form{margin-bottom:2rem}
+.addresses-heading{font-size:1.1rem;text-transform:uppercase;letter-spacing:.1em;color:var(--nafi-blue);margin:1.5rem 0 .75rem}
+.address-list{display:flex;flex-direction:column;gap:.75rem}
+.address-card{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;padding:1rem;border:1px solid var(--nafi-border);border-radius:var(--radius);background:#050608}
+.address-card.address-default{border-color:var(--nafi-blue)}
+.address-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:.2rem}
+.address-label{display:flex;align-items:center;gap:.5rem}
+.address-title{font-weight:600;color:#fff;font-size:.95rem}
+.address-default-badge{font-size:.65rem;text-transform:uppercase;letter-spacing:.05em;background:var(--nafi-blue);color:#000;padding:.15rem .5rem;border-radius:4px}
+.address-detail{font-size:.85rem;color:var(--nafi-muted)}
+.address-delete-form{flex:none}
+.address-default-field{display:flex;align-items:center;gap:.5rem}
+.empty-addresses{color:var(--nafi-muted);font-size:.9rem;margin:1rem 0}
+
+/* ---- Order history ---- */
+.orders-header{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;margin-bottom:1.5rem}
+.orders-count{display:flex;align-items:center;gap:.5rem}
+.orders-count span{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--nafi-blue)}
+.orders-count strong{font-size:1.25rem;color:#fff}
+.order-history-list{display:flex;flex-direction:column;gap:1rem}
+.order-card{border:1px solid var(--nafi-border);background:#050608;border-radius:var(--radius);overflow:hidden}
+.order-card-top{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;padding:1rem 1.25rem;border-bottom:1px solid var(--nafi-border)}
+.order-number-block,.order-date-block{display:flex;flex-direction:column;gap:.2rem}
+.order-card-top span{font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:#aaa}
+.order-card-top strong{color:#fff;font-size:1rem}
+.order-card-middle{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;padding:1rem 1.25rem;border-bottom:1px solid var(--nafi-border)}
+.order-detail{display:flex;flex-direction:column;gap:.2rem}
+.order-detail span{font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:#aaa}
+.order-detail strong{color:#fff;font-size:.9rem}
+.order-detail.order-total strong{color:var(--available)}
+.order-status{text-transform:capitalize}
+.order-items-preview{display:flex;flex-direction:column;gap:.5rem;padding:1rem 1.25rem}
+.order-item-preview{display:flex;gap:.75rem;align-items:center}
+.order-card-footer{padding:1rem 1.25rem}
+.view-order-btn{display:inline-flex;align-items:center;gap:.5rem;color:var(--nafi-blue);text-decoration:none;font-weight:600;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase}
+.view-order-btn:hover{color:#fff}
+.orders-empty{text-align:center;padding:4.5rem 1.5rem;color:#ddd}
+.orders-empty-icon{width:64px;height:64px;margin:0 auto 1.5rem;display:flex;align-items:center;justify-content:center;color:#555}
+.orders-empty-eyebrow{display:block;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--nafi-blue);margin-bottom:.5rem}
+.orders-empty h2{font-size:1.75rem;font-weight:700;color:#fff;margin:0 0 1rem}
+.orders-empty p{color:#aaa;margin:0 0 1.5rem;max-width:400px;margin-left:auto;margin-right:auto}
+
+/* Status badges */
+.status-pending{color:#f59e0b}
+.status-confirmed{color:#3ddc84}
+.status-processing{color:#1e9bff}
+.status-shipped{color:#7dd3fc}
+.status-delivered{color:#10b981}
+.status-cancelled{color:#ff7373}
+
+/* ---- Order tracking / details ---- */
+.order-tracked h2{font-size:1.25rem;color:#fff;margin:1.5rem 0 .5rem}
+.order-items p{color:#ddd;margin:.25rem 0}
+.big-total{font-size:1.28rem;font-weight:700;color:#fff}
+.progress{height:10px;background:#222;border-radius:99px;overflow:hidden;margin:1rem 0}
+.progress>div{height:100%;background:var(--nafi-blue)}
+.timeline{padding-left:1.2rem}.timeline li{margin:.5rem 0}
+.order-actions{display:flex;gap:1rem;margin-top:1.5rem}
+
+/* Responsive checkout */
+@media (max-width:1024px){
+  .checkout-layout{grid-template-columns:1fr}
+  .order-card-middle{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:540px){
+  .order-card-middle{grid-template-columns:1fr}
+  .checkout-field{margin-bottom:.75rem}
+}
+
+/* =========================================================
+   End Phase 4 additions
+========================================================= */

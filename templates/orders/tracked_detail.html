@@ -1,34 +1,54 @@
 {% extends "base.html" %}
 {% block title %}Order {{ order.order_number }} — SAFALOOM{% endblock %}
 {% block content %}
-<nav class="breadcrumb" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a> / <a href="{% url 'orders:track' %}">Track Order</a> / <span>Order {{ order.order_number }}</span></nav>
-<section class="all-pages-header"><p class="all-pages-eyebrow">SAFALOOM COLLECTION</p><h1>Order {{ order.order_number }}</h1><p>Placed {{ order.created_at|date:"d M Y, h:i A" }} · Status: <strong>{{ order.get_status_display }}</strong> · Payment: <strong>{{ order.get_payment_status_display }}</strong> ({{ order.get_payment_method_display }})</p></section>
-<section class="section order-tracked">
-  <div class="progress" role="progressbar" aria-valuenow="{{ order.progress_percent }}" aria-valuemin="0" aria-valuemax="100"><div style="width:{{ order.progress_percent }}%"></div></div>
-  <ol class="timeline">
-  {% for h in order.status_history.all %}<li><strong>{{ h.get_status_display }}</strong> — {{ h.created_at|date:"d M Y h:i A" }}{% if h.note %}<br>{{ h.note }}{% endif %}</li>{% empty %}<li>{{ order.get_status_display }}</li>{% endfor %}
-  </ol>
-  <h2>Items</h2>
-  <div class="order-items">
-  {% for i in order.items.all %}<p>{{ i.product_name }} ({{ i.size_label }}) × {{ i.quantity }} — ৳{{ i.line_total }}</p>{% endfor %}
-  </div>
-  <hr>
-  <p>Subtotal ৳{{ order.subtotal }} · Discount −৳{{ order.discount }} · Delivery ৳{{ order.delivery_charge }}{% if order.delivery_rule_snapshot %} <span class="muted">({{ order.delivery_rule_snapshot }})</span>{% endif %}</p>
-  <p class="big-total">Total ৳{{ order.grand_total }}</p>
-  <h2>Delivery</h2>
-  <p>{{ order.customer_name }} · {{ order.customer_phone }}<br>{{ order.delivery_area }} {{ order.delivery_address }}<br>{% if order.division %}{{ order.division.name }} · {% endif %}{{ order.district }}{% if order.upazila %} · {{ order.upazila.name }}{% endif %}{% if order.dhaka_locality %} · {{ order.dhaka_locality.name }}{% endif %}{% if order.delivery_zone %} · {{ order.delivery_zone.estimated_days }}{% endif %}<br><span class="muted">Bangladesh</span></p>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a> / <a href="{% url 'accounts:my_orders' %}">My Orders</a> / <span>Order {{ order.order_number }}</span></nav>
+<section class="all-pages-header"><p class="all-pages-eyebrow">SAFALOOM ACCOUNT</p><h1>Order {{ order.order_number }}</h1><p>Placed {{ order.created_at|date:"d M Y, h:i A" }} &middot; Status: <strong>{{ order.get_status_display }}</strong> &middot; Payment: <strong>{{ order.get_payment_status_display }}</strong> ({{ order.get_payment_method_display }})</p></section>
 
+<section class="section order-tracked">
+  <!-- Progress -->
+  <div class="progress" role="progressbar" aria-valuenow="{{ order.progress_percent }}" aria-valuemin="0" aria-valuemax="100"><div style="width:{{ order.progress_percent }}%"></div></div>
+
+  <!-- Status timeline -->
+  <ol class="timeline">
+  {% for h in order.status_history.all %}
+  <li><strong>{{ h.get_status_display }}</strong> — {{ h.created_at|date:"d M Y h:i A" }}{% if h.note %}<br>{{ h.note }}{% endif %}</li>
+  {% empty %}
+  <li>{{ order.get_status_display }}</li>
+  {% endfor %}
+  </ol>
+
+  <!-- Order items -->
+  <h2>Order Items</h2>
+  <div class="order-items">
+  {% for i in order.items.all %}
+  <p>{{ i.product_name }} ({{ i.size_label }}) &times; {{ i.quantity }} &mdash; ৳{{ i.line_total }}</p>
+  {% empty %}
+  <p>No items found for this order.</p>
+  {% endfor %}
+  </div>
+
+  <hr>
+
+  <!-- Order summary -->
+  <p>Subtotal ৳{{ order.subtotal }} &middot; Discount −৳{{ order.discount }} &middot; Delivery ৳{{ order.delivery_charge }}{% if order.delivery_rule_snapshot %} <span class="muted">({{ order.delivery_rule_snapshot }})</span>{% endif %}</p>
+  <p class="big-total">Total ৳{{ order.grand_total }}</p>
+
+  <!-- Delivery -->
+  <h2>Delivery</h2>
+  <p>{{ order.customer_name }} &middot; {{ order.customer_phone }}<br>{{ order.delivery_area }} {{ order.delivery_address }}<br>{% if order.division %}{{ order.division.name }} &middot; {% endif %}{{ order.district }}{% if order.upazila %} &middot; {{ order.upazila.name }}{% endif %}{% if order.dhaka_locality %} &middot; {{ order.dhaka_locality.name }}{% endif %}{% if order.delivery_zone %} &middot; {{ order.delivery_zone.estimated_days }}{% endif %}<br><span class="muted">Bangladesh</span></p>
+
+  <!-- Return / exchange requests -->
   {% if order.return_requests.all %}
   <h2>Return / exchange requests</h2>
   {% for r in order.return_requests.all %}
   <article class="form-card">
-  <p><strong>{{ r.get_request_type_display }}</strong> — {{ r.get_reason_display }} · <strong>{{ r.get_status_display }}</strong> · {{ r.product_name }} ×{{ r.quantity }}</p>
+  <p><strong>{{ r.get_request_type_display }}</strong> &mdash; {{ r.get_reason_display }} &middot; <strong>{{ r.get_status_display }}</strong> &middot; {{ r.product_name }} &times;{{ r.quantity }}</p>
   {% if r.message %}<p>{{ r.message }}</p>{% endif %}
   {% if r.customer_note %}<p>Update from SAFALOOM: {{ r.customer_note }}</p>{% endif %}
   {% if r.refund_amount %}<p>Refund: ৳{{ r.refund_amount }}{% if r.refund_method %} ({{ r.refund_method }}){% endif %}</p>{% endif %}
   {% if r.exchange_product_name %}<p>Exchange item: {{ r.exchange_product_name }}</p>{% endif %}
   {% if r.supporting_image %}<p><img src="{{ r.supporting_image.url }}" alt="Supporting image for your request" style="max-width:220px"></p>{% endif %}
-  {% for e in r.events.all %}<p class="muted">{{ e.created_at|date:"d M Y, h:i A" }} — {{ e.get_status_display }}{% if e.note %} · {{ e.note }}{% endif %}</p>{% endfor %}
+  {% for e in r.events.all %}<p class="muted">{{ e.created_at|date:"d M Y, h:i A" }} &mdash; {{ e.get_status_display }}{% if e.note %} &middot; {{ e.note }}{% endif %}</p>{% endfor %}
   </article>
   {% endfor %}
   {% endif %}
@@ -48,5 +68,10 @@
   <label>Message <textarea name="message"></textarea></label>
   <button class="btn btn-outline" type="submit">Submit request</button></form>
   {% endif %}
+
+  <div class="order-actions" style="margin-top:1.5rem">
+    <a class="btn btn-outline" href="{% url 'accounts:my_orders' %}">Back to My Orders</a>
+    <a class="btn btn-dark" href="{% url 'catalog:list' %}">Continue Shopping</a>
+  </div>
 </section>
 {% endblock %}

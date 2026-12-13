@@ -2,39 +2,179 @@
 {% block title %}Checkout — SAFALOOM{% endblock %}
 {% block content %}
 <section class="all-pages-header"><p class="all-pages-eyebrow">CHECKOUT</p><h1>Checkout</h1><p>{% if user.is_authenticated %}Checkout as {{ user.email }}{% else %}Guest checkout — no account needed.{% endif %}</p></section>
+
+<div id="djangoMessagesData" type="application/json" hidden>{% for m in messages %}{% if not forloop.first %},{% endif %}{"level": "{{ m.level_tag }}", "message": "{{ m.message|escapejs }}"}{% endfor %}</div>
+
 <div class="checkout-layout">
-  <form method="post" class="form-card" id="checkoutForm">{% csrf_token %}
+  <!-- Left: Customer & shipping information -->
+  <form method="post" class="form-card checkout-form" id="checkoutForm">
+    {% csrf_token %}
     {{ form.idempotency_key }}
-    {% if form.errors %}<div class="form-errors">{{ form.errors }}</div>{% endif %}
-    <label>Full name * {{ form.full_name }}</label>
-    <label>Mobile number * {{ form.phone }} <small>You'll use this + order number to track your order.</small></label>
-    <label>Email {{ form.email }}</label>
-    <label>Country <input value="Bangladesh" disabled aria-disabled="true"></label>
-    <label>Division {{ form.division }}</label>
-    <label>District * {{ form.district }}</label>
-    <label>Local Area / Upazila {{ form.local_area }}</label>
-    <label>Delivery area / landmark {{ form.delivery_area }}</label>
-    <label>Full delivery address * {{ form.address }}</label>
-    <label>Order notes {{ form.notes }}</label>
-    <label>Payment method {{ form.payment_method }}</label>
-    <label>Coupon code {{ form.coupon_code }}</label>
-    <button class="btn btn-dark btn-block" type="submit" id="placeOrderBtn">Place Order — ৳{{ grand_total }}</button>
-    <p class="muted">Delivery: <span id="deliveryChargeText">{% if delivery_charge == 0 %}Free{% else %}৳{{ delivery_charge }}{% endif %}</span> · {% if discount %}Discount −৳{{ discount }}{% endif %}</p>
-    <p class="muted">Final delivery charge is recalculated on the server from your division, district, upazila or Dhaka area when you place the order.</p>
-    {% if autofill.source and user.is_authenticated %}
-    <p class="msg msg-success" id="autofillNotice" style="margin-top:10px;padding:8px;background:#e7f7ee;color:#1b5e20;border:1px solid #b9e6ca;border-radius:4px;font-size:0.9rem;">
-      <strong>Saved address loaded.</strong> You can edit any field before placing your order.
-    </p>
+
+    {% if form.non_field_errors %}
+    <div class="form-errors">
+      {% for err in form.non_field_errors %}<span class="contact-field-error">{{ err }}</span>{% endfor %}
+    </div>
     {% endif %}
-    <script id="checkoutAutofillData" type="application/json">{{ autofill_json|safe }}</script>
+
+    <!-- Customer information -->
+    <div class="checkout-section">
+      <span class="checkout-eyebrow">CUSTOMER INFORMATION</span>
+      <h2 class="checkout-section-title">Your Details</h2>
+
+      <div class="checkout-field">
+        {{ form.full_name.label_tag }}
+        <input type="text" name="{{ form.full_name.name }}" id="{{ form.full_name.id_for_label }}" placeholder="Full name" autocomplete="name"{% if form.full_name.field.required %} required{% endif %} value="{{ form.full_name.value|default:'' }}">
+        {% if form.full_name.errors %}<span class="contact-field-error">{{ form.full_name.errors|join:", " }}</span>{% endif %}
+      </div>
+
+      <div class="checkout-field">
+        {{ form.phone.label_tag }}
+        <input type="tel" name="{{ form.phone.name }}" id="{{ form.phone.id_for_label }}" placeholder="Mobile number" autocomplete="tel"{% if form.phone.field.required %} required{% endif %} value="{{ form.phone.value|default:'' }}">
+        <small class="muted">You'll use this + order number to track your order.</small>
+        {% if form.phone.errors %}<span class="contact-field-error">{{ form.phone.errors|join:", " }}</span>{% endif %}
+      </div>
+
+      <div class="checkout-field">
+        {{ form.email.label_tag }}
+        <input type="email" name="{{ form.email.name }}" id="{{ form.email.id_for_label }}" placeholder="Email address" autocomplete="email"{% if form.email.field.required %} required{% endif %} value="{{ form.email.value|default:'' }}">
+        {% if form.email.errors %}<span class="contact-field-error">{{ form.email.errors|join:", " }}</span>{% endif %}
+      </div>
+    </div>
+
+    <!-- Shipping information -->
+    <div class="checkout-section">
+      <span class="checkout-eyebrow">SHIPPING</span>
+      <h2 class="checkout-section-title">Delivery Address</h2>
+
+      <div class="checkout-field">
+        <label>Country</label>
+        <input type="text" value="Bangladesh" disabled aria-disabled="true" readonly>
+      </div>
+
+      <div class="checkout-field">
+        {{ form.division.label_tag }}
+        <select name="{{ form.division.name }}" id="{{ form.division.id_for_label }}"{% if form.division.field.required %} required{% endif %}>
+          <option value="">Select division (optional)</option>
+          {% for d in divisions %}<option value="{{ d.pk }}"{% if form.division.value == d.pk %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+        </select>
+        {% if form.division.errors %}<span class="contact-field-error">{{ form.division.errors|join:", " }}</span>{% endif %}
+      </div>
+
+      <div class="checkout-field">
+        {{ form.district.label_tag }}
+        <select name="{{ form.district.name }}" id="{{ form.district.id_for_label }}"{% if form.district.field.required %} required{% endif %}>
+          <option value="">Select district</option>
+        </select>
+        {% if form.district.errors %}<span class="contact-field-error">{{ form.district.errors|join:", " }}</span>{% endif %}
+      </div>
+
+      <div class="checkout-field">
+        {{ form.local_area.label_tag }}
+        <select name="{{ form.local_area.name }}" id="{{ form.local_area.id_for_label }}"{% if form.local_area.field.required %} required{% endif %} disabled>
+          <option value="">Select local area / upazila</option>
+        </select>
+        {% if form.local_area.errors %}<span class="contact-field-error">{{ form.local_area.errors|join:", " }}</span>{% endif %}
+      </div>
+
+      <div class="checkout-field">
+        {{ form.delivery_area.label_tag }}
+        <input type="text" name="{{ form.delivery_area.name }}" id="{{ form.delivery_area.id_for_label }}" placeholder="Area / landmark (optional)" autocomplete="off"{% if form.delivery_area.field.required %} required{% endif %} value="{{ form.delivery_area.value|default:'' }}">
+        {% if form.delivery_area.errors %}<span class="contact-field-error">{{ form.delivery_area.errors|join:", " }}</span>{% endif %}
+      </div>
+
+      <div class="checkout-field">
+        {{ form.address.label_tag }}
+        <textarea name="{{ form.address.name }}" id="{{ form.address.id_for_label }}" placeholder="Full delivery address" rows="3"{% if form.address.field.required %} required{% endif %}>{{ form.address.value|default:'' }}</textarea>
+        {% if form.address.errors %}<span class="contact-field-error">{{ form.address.errors|join:", " }}</span>{% endif %}
+      </div>
+
+      <div class="checkout-field">
+        {{ form.notes.label_tag }}
+        <textarea name="{{ form.notes.name }}" id="{{ form.notes.id_for_label }}" placeholder="Delivery notes (optional)" rows="2">{{ form.notes.value|default:'' }}</textarea>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-dark btn-block" id="placeOrderBtn">Place Order</button>
   </form>
-  <aside class="summary"><h2>Order Summary</h2>
-    {% for size, qty in items %}<p>{{ size.product.name }} ({{ size.size }}) × {{ qty }} — ৳{{ size.unit_price }}</p>{% endfor %}
-    <hr><p>Subtotal ৳<span id="summarySubtotal">{{ subtotal }}</span></p><p>Discount −৳{{ discount }}</p><p>Delivery <span id="summaryDelivery">{% if delivery_charge == 0 %}Free{% else %}৳{{ delivery_charge }}{% endif %}</span></p>
-    <p class="big-total">Total ৳<span id="summaryTotal">{{ grand_total }}</span></p>
-    {% if delivery_zones %}<details><summary>Delivery charges by district</summary>{% for z in delivery_zones %}<p>{{ z.name }} — ৳{{ z.charge }} ({{ z.estimated_days }})</p>{% endfor %}</details>{% endif %}
-  </aside>
+
+  <!-- Right: Order summary -->
+  <div class="order-summary-card">
+    <div class="order-summary-header">
+      <span class="checkout-eyebrow">ORDER SUMMARY</span>
+      <h2 class="order-summary-title">Order Summary</h2>
+    </div>
+
+    {% if items %}
+    <div class="order-items-list">
+      {% for size, qty in items %}
+      <div class="order-item-row">
+        <div class="order-item-thumb" style="background:#f5f5f5">
+          {% if size.product.image %}<img src="{{ size.product.image.url }}" alt="{{ size.product.name }}">{% else %}<span class="thumb-placeholder">SAFALOOM</span>{% endif %}
+        </div>
+        <div class="order-item-info">
+          <div class="order-item-name">{{ size.product.name }}</div>
+          <div class="order-item-meta">Size: {{ size.size }} &middot; Qty: {{ qty }}</div>
+        </div>
+        <div class="order-item-price">৳{{ size.unit_price|floatformat:0 }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><p>Your cart is empty.</p></div>
+    {% endif %}
+
+    <div class="order-summary-lines">
+      <div class="summary-line"><span>Subtotal</span><strong>৳{{ subtotal|floatformat:0 }}</strong></div>
+      {% if discount > 0 %}
+      <div class="summary-line discount-line"><span>Discount</span><strong>−৳{{ discount|floatformat:0 }}</strong></div>
+      {% endif %}
+      <div class="summary-line"><span>Delivery Charge</span><strong id="summaryDelivery">৳{{ delivery_charge|floatformat:0 }}</strong></div>
+      <div class="summary-divider"></div>
+      <div class="summary-total"><span>Grand Total</span><strong id="summaryTotal">৳{{ grand_total|floatformat:0 }}</strong></div>
+    </div>
+
+    {% if discount > 0 %}
+    <div class="cart-coupon-message"><span>Discount applied: −৳{{ discount|floatformat:0 }}</span></div>
+    {% endif %}
+
+    <div class="checkout-field" style="margin-bottom:.75rem">
+      {{ form.coupon_code.label_tag }}
+      <input type="text" name="{{ form.coupon_code.name }}" id="{{ form.coupon_code.id_for_label }}" placeholder="Apply coupon code" autocomplete="off" value="{{ form.coupon_code.value|default:'' }}">
+      {% if form.coupon_code.errors %}<span class="contact-field-error">{{ form.coupon_code.errors|join:", " }}</span>{% endif %}
+    </div>
+
+    <div class="payment-methods">
+      <span class="checkout-eyebrow" style="margin-bottom:.5rem">PAYMENT METHOD</span>
+      {{ form.payment_method.label_tag }}
+      <div class="payment-options">
+        {% for choice in form.payment_method %}
+        <label class="payment-option">
+          <input type="radio" name="{{ form.payment_method.name }}" value="{{ choice.choice_value }}"{% if choice.choice_selected %} checked{% endif %}>
+          <span class="payment-label">{{ choice.choice_label }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      {% if form.payment_method.errors %}<span class="contact-field-error">{{ form.payment_method.errors|join:", " }}</span>{% endif %}
+    </div>
+
+    <div id="deliveryChargeText" style="margin-top:.5rem;color:var(--nafi-muted);font-size:.85rem">Delivery: ৳{{ delivery_charge|floatformat:0 }}</div>
+
+    {% if free_shipping_threshold %}
+    <div class="free-shipping-note" style="margin-top:.5rem;color:var(--nafi-muted);font-size:.85rem">Free shipping on orders over ৳{{ free_shipping_threshold|floatformat:0 }}</div>
+    {% endif %}
+
+  </div>
 </div>
-<script type="application/json" id="deliveryZonesData">{{ delivery_zones_json|safe }}</script>
-<script>window.__SAFALOOM_DELIVERY__={defaultCharge:"{{ default_delivery_charge }}",freeThreshold:"{{ free_shipping_threshold }}",subtotal:"{{ subtotal }}",discount:"{{ discount }}"};</script>
+
+<script id="checkoutAutofillData" type="application/json" hidden>{{ autofill_json|safe }}</script>
+<script id="deliveryZonesData" type="application/json" hidden>{{ delivery_zones_json|safe }}</script>
+<script>
+  window.__SAFALOOM_DELIVERY__ = {
+    subtotal: {{ subtotal|floatformat:2 }},
+    discount: {{ discount|floatformat:2 }},
+    defaultCharge: {{ default_delivery_charge }},
+    freeThreshold: {{ free_shipping_threshold|floatformat:2 }}
+  };
+</script>
 {% endblock %}

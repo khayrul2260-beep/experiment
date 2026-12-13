@@ -1,5 +1,87 @@
-{% extends "base.html" %}{% block title %}My Orders — SAFALOOM{% endblock %}{% block content %}
+{% extends "base.html" %}
+{% block title %}My Orders — SAFALOOM{% endblock %}
+{% block content %}
 <section class="narrow-wide"><h1>My Orders</h1>
-{% for o in orders %}<article class="order-row"><h3><a href="{% url 'orders:detail' o.order_number %}">{{ o.order_number }}</a></h3>
-<p>{{ o.created_at|date:"d M Y" }} · {{ o.get_status_display }} · ৳{{ o.grand_total }} · {{ o.items.count }} item(s)</p></article>
-{% empty %}<p>No orders yet. <a href="{% url 'catalog:list' %}">Shop now</a></p>{% endfor %}</section>{% endblock %}
+  <div class="orders-header">
+    <div class="orders-count">
+      <span>ORDERS</span>
+      <strong>{{ orders|length }}</strong>
+    </div>
+  </div>
+
+  {% if orders %}
+  <div class="order-history-list">
+    {% for o in orders %}
+    <article class="order-card">
+      <div class="order-card-top">
+        <div class="order-number-block">
+          <span>ORDER NUMBER</span>
+          <strong>{{ o.order_number }}</strong>
+        </div>
+        <div class="order-date-block">
+          <span>ORDER DATE</span>
+          <strong>{{ o.created_at|date:"d M Y" }}</strong>
+        </div>
+      </div>
+
+      <div class="order-card-middle">
+        <div class="order-detail">
+          <span>ORDER STATUS</span>
+          <strong class="order-status status-{{ o.status }}">{{ o.get_status_display }}</strong>
+        </div>
+        <div class="order-detail">
+          <span>PAYMENT</span>
+          <strong>{{ o.get_payment_method_display }}</strong>
+        </div>
+        <div class="order-detail">
+          <span>PAYMENT STATUS</span>
+          <strong>{{ o.get_payment_status_display }}</strong>
+        </div>
+        <div class="order-detail">
+          <span>PRODUCTS</span>
+          <strong>{{ o.items.count }}</strong>
+        </div>
+        <div class="order-detail order-total">
+          <span>TOTAL</span>
+          <strong>৳{{ o.grand_total|floatformat:0 }}</strong>
+        </div>
+      </div>
+
+      <div class="order-items-preview">
+        {% for i in o.items.all %}
+        <div class="order-item-preview">
+          <div class="order-item-thumb" style="background:#f5f5f5">
+            {% if i.product and i.product.image %}<img src="{{ i.product.image.url }}" alt="{{ i.product_name }}">{% else %}<span class="thumb-placeholder">SAFALOOM</span>{% endif %}
+          </div>
+          <div class="order-item-info">
+            <strong>{{ i.product_name }}</strong>
+            <span>Size: {{ i.size_label }}</span>
+            <span>Qty: {{ i.quantity }}</span>
+          </div>
+          <div class="order-item-price">৳{{ i.line_total|floatformat:0 }}</div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="order-card-footer">
+        <a href="{% url 'orders:detail' o.order_number %}" class="view-order-btn">
+          <span>VIEW ORDER</span>
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="orders-empty">
+    <div class="orders-empty-icon" aria-hidden="true">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>
+    </div>
+    <span class="orders-empty-eyebrow">NO ORDERS YET</span>
+    <h2>Your order history is empty.</h2>
+    <p>Once you place an order, your orders will appear here.</p>
+    <a href="{% url 'catalog:list' %}" class="btn btn-dark" style="display:inline-flex;margin-top:1rem">START SHOPPING</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

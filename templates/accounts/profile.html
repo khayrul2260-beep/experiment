@@ -1,9 +1,106 @@
-{% extends "base.html" %}{% block title %}Profile — SAFALOOM{% endblock %}{% block content %}
+{% extends "base.html" %}
+{% block title %}Profile — SAFALOOM{% endblock %}
+{% block content %}
 <section class="narrow-wide"><h1>Profile</h1>
-<form method="post" class="form-card">{% csrf_token %}{{ form.as_p }}<button class="btn btn-dark" type="submit">Save profile</button></form>
-<h2>Saved Addresses</h2>
-{% for a in addresses %}<p>{{ a.label }} — {{ a.full_name }}, {{ a.phone }}, {{ a.address }}, {{ a.area }} {{ a.district }} {% if a.is_default %}(default){% endif %}
-<form method="post" action="{% url 'accounts:address_delete' a.pk %}">{% csrf_token %}<button class="link-btn danger">Delete</button></form></p>{% empty %}<p>No saved addresses yet.</p>{% endfor %}
-<h2>Add Address</h2>
-<form method="post" action="{% url 'accounts:address_add' %}" class="form-card">{% csrf_token %}{{ address_form.as_p }}<button class="btn btn-outline" type="submit">Add address</button></form>
-</section>{% endblock %}
+
+  <!-- Profile editing -->
+  <form method="post" class="form-card profile-form">{% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="auth-field">
+      {{ form.full_name.label_tag }}
+      <input type="text" name="{{ form.full_name.name }}" id="{{ form.full_name.id_for_label }}" placeholder="Full name"{% if form.full_name.field.required %} required{% endif %} value="{{ form.full_name.value|default:'' }}">
+      {% if form.full_name.errors %}<span class="contact-field-error">{{ form.full_name.errors|join:", " }}</span>{% endif %}
+    </div>
+    <div class="auth-field">
+      {{ form.phone.label_tag }}
+      <input type="tel" name="{{ form.phone.name }}" id="{{ form.phone.id_for_label }}" placeholder="Mobile number" autocomplete="tel"{% if form.phone.field.required %} required{% endif %} value="{{ form.phone.value|default:'' }}">
+      {% if form.phone.errors %}<span class="contact-field-error">{{ form.phone.errors|join:", " }}</span>{% endif %}
+    </div>
+    <div class="auth-field">
+      {{ form.district.label_tag }}
+      <input type="text" name="{{ form.district.name }}" id="{{ form.district.id_for_label }}" placeholder="District"{% if form.district.field.required %} required{% endif %} value="{{ form.district.value|default:'' }}">
+      {% if form.district.errors %}<span class="contact-field-error">{{ form.district.errors|join:", " }}</span>{% endif %}
+    </div>
+    <div class="auth-field">
+      {{ form.address.label_tag }}
+      <textarea name="{{ form.address.name }}" id="{{ form.address.id_for_label }}" placeholder="Address" rows="3">{% if form.address.value %}{{ form.address.value }}{% endif %}</textarea>
+      {% if form.address.errors %}<span class="contact-field-error">{{ form.address.errors|join:", " }}</span>{% endif %}
+    </div>
+    <button class="btn btn-dark" type="submit">Save profile</button>
+  </form>
+
+  <!-- Saved addresses -->
+  <h2 class="addresses-heading">Saved Addresses</h2>
+  {% if addresses %}
+  <div class="address-list">
+    {% for a in addresses %}
+    <article class="address-card{% if a.is_default %} address-default{% endif %}">
+      <div class="address-info">
+        <div class="address-label">
+          <span class="address-title">{{ a.label }}</span>
+          {% if a.is_default %}<span class="address-default-badge">DEFAULT</span>{% endif %}
+        </div>
+        <div class="address-detail">{{ a.full_name }}</div>
+        <div class="address-detail">{{ a.phone }}</div>
+        <div class="address-detail">{{ a.address }}</div>
+        <div class="address-detail">{{ a.area }} {{ a.district }}</div>
+      </div>
+      <form method="post" action="{% url 'accounts:address_delete' a.pk %}" class="address-delete-form">{% csrf_token %}
+        <button class="link-btn danger" type="submit" onclick="return confirm('Delete this address?')">Delete</button>
+      </form>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty-addresses">No saved addresses yet.</p>
+  {% endif %}
+
+  <!-- Add address -->
+  <h2 class="addresses-heading">Add Address</h2>
+  <form method="post" action="{% url 'accounts:address_add' %}" class="form-card address-form">{% csrf_token %}
+    {{ address_form.non_field_errors }}
+    <div class="auth-field">
+      {{ address_form.label.label_tag }}
+      <input type="text" name="{{ address_form.label.name }}" id="{{ address_form.label.id_for_label }}" placeholder="Label (e.g. Home, Office)" value="{{ address_form.label.value|default:'Home' }}">
+      {% if address_form.label.errors %}<span class="contact-field-error">{{ address_form.label.errors|join:", " }}</span>{% endif %}
+    </div>
+    <div class="auth-field">
+      {{ address_form.full_name.label_tag }}
+      <input type="text" name="{{ address_form.full_name.name }}" id="{{ address_form.full_name.id_for_label }}" placeholder="Full name"{% if address_form.full_name.field.required %} required{% endif %} value="{{ address_form.full_name.value|default:'' }}">
+      {% if address_form.full_name.errors %}<span class="contact-field-error">{{ address_form.full_name.errors|join:", " }}</span>{% endif %}
+    </div>
+    <div class="auth-field">
+      {{ address_form.phone.label_tag }}
+      <input type="tel" name="{{ address_form.phone.name }}" id="{{ address_form.phone.id_for_label }}" placeholder="Mobile number" autocomplete="tel"{% if address_form.phone.field.required %} required{% endif %} value="{{ address_form.phone.value|default:'' }}">
+      {% if address_form.phone.errors %}<span class="contact-field-error">{{ address_form.phone.errors|join:", " }}</span>{% endif %}
+    </div>
+    <div class="auth-field">
+      {{ address_form.district.label_tag }}
+      <select name="{{ address_form.district.name }}" id="{{ address_form.district.id_for_label }}">
+        {% for choice in address_form.district %}
+        <option value="{{ choice.choice_value }}"{% if choice.choice_selected %} selected{% endif %}>{{ choice.choice_label }}</option>
+        {% endfor %}
+      </select>
+      {% if address_form.district.errors %}<span class="contact-field-error">{{ address_form.district.errors|join:", " }}</span>{% endif %}
+    </div>
+    <div class="auth-field">
+      {{ address_form.area.label_tag }}
+      <input type="text" name="{{ address_form.area.name }}" id="{{ address_form.area.id_for_label }}" placeholder="Local area / upazila"{% if address_form.area.field.required %} required{% endif %} value="{{ address_form.area.value|default:'' }}">
+      {% if address_form.area.errors %}<span class="contact-field-error">{{ address_form.area.errors|join:", " }}</span>{% endif %}
+    </div>
+    <div class="auth-field">
+      {{ address_form.address.label_tag }}
+      <textarea name="{{ address_form.address.name }}" id="{{ address_form.address.id_for_label }}" placeholder="Full address" rows="3"{% if address_form.address.field.required %} required{% endif %}>{% if address_form.address.value %}{{ address_form.address.value }}{% endif %}</textarea>
+      {% if address_form.address.errors %}<span class="contact-field-error">{{ address_form.address.errors|join:", " }}</span>{% endif %}
+    </div>
+    <div class="auth-field address-default-field">
+      <label style="display:flex;align-items:center;gap:.5rem">
+        <input type="checkbox" name="{{ address_form.is_default.name }}" id="{{ address_form.is_default.id_for_label }}" {% if address_form.is_default.value %}checked{% endif %}>
+        <span>Set as default address</span>
+      </label>
+      {% if address_form.is_default.errors %}<span class="contact-field-error">{{ address_form.is_default.errors|join:", " }}</span>{% endif %}
+    </div>
+    <button class="btn btn-outline" type="submit">Add address</button>
+  </form>
+</section>
+{% endblock %}

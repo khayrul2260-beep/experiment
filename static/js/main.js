@@ -690,3 +690,27 @@ if (deliveryDataEl && districtSelect && window.__SAFALOOM_DELIVERY__) {
     if (!box.contains(e.target) && e.target !== input) box.hidden = true;
   });
 })();
+
+// Password visibility toggle (login / register forms)
+(function () {
+  "use strict";
+  document.querySelectorAll(".password-toggle").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var form = btn.closest("form");
+      if (!form) return;
+      var id = btn.getAttribute("aria-controls") ||
+        (btn.id && btn.id.replace("Toggle", "")) ||
+        "";
+      var input = id ? form.querySelector("#" + id) : null;
+      if (!input) {
+        // Fallback: toggle the nearest password input in the same field wrapper
+        input = btn.closest(".password-wrap").querySelector('input[type="password"],input[type="text"]');
+      }
+      if (!input) return;
+      var isPassword = input.type === "password";
+      input.type = isPassword ? "text" : "password";
+      btn.setAttribute("aria-pressed", isPassword ? "true" : "false");
+      btn.textContent = isPassword ? "&#x1F589;" : "&#x1F441;";
+    });
+  });
+})();

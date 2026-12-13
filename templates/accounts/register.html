@@ -1,6 +1,41 @@
-{% extends "base.html" %}{% block title %}Register — SAFALOOM{% endblock %}{% block content %}
+{% extends "base.html" %}
+{% block title %}Create Account — SAFALOOM{% endblock %}
+{% block content %}
 <section class="narrow"><h1>Create Account</h1>
-<form method="post" class="form-card">{% csrf_token %}{{ form.as_p }}<button class="btn btn-dark btn-block" type="submit">Register</button></form>
-<p>Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
-{% if google_enabled %}<a class="btn btn-outline btn-block" href="{% url 'accounts:google_login' %}">Continue with Google</a>{% endif %}
-</section>{% endblock %}
+  <form method="post" class="form-card" id="registerForm">{% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="auth-field">
+      {{ form.full_name.label_tag }}
+      <input type="text" name="{{ form.full_name.name }}" id="{{ form.full_name.id_for_label }}" placeholder="Full name" autocomplete="name"{% if form.full_name.field.required %} required{% endif %} value="{{ form.full_name.value|default:'' }}">
+      {% if form.full_name.errors %}<span class="contact-field-error">{{ form.full_name.errors|join:", " }}</span>{% endif %}
+    </div>
+    <div class="auth-field">
+      {{ form.email.label_tag }}
+      <input type="email" name="{{ form.email.name }}" id="{{ form.email.id_for_label }}" placeholder="Email address" autocomplete="email"{% if form.email.field.required %} required{% endif %} value="{{ form.email.value|default:'' }}">
+      {% if form.email.errors %}<span class="contact-field-error">{{ form.email.errors|join:", " }}</span>{% endif %}
+    </div>
+    <div class="auth-field">
+      {{ form.phone.label_tag }}
+      <input type="tel" name="{{ form.phone.name }}" id="{{ form.phone.id_for_label }}" placeholder="Mobile number" autocomplete="tel"{% if form.phone.field.required %} required{% endif %} value="{{ form.phone.value|default:'' }}">
+      {% if form.phone.errors %}<span class="contact-field-error">{{ form.phone.errors|join:", " }}</span>{% endif %}
+    </div>
+    <div class="auth-field password-wrap">
+      {{ form.password1.label_tag }}
+      <input type="password" name="{{ form.password1.name }}" id="{{ form.password1.id_for_label }}" placeholder="Password" autocomplete="new-password"{% if form.password1.field.required %} required{% endif %} value="{{ form.password1.value|default:'' }}">
+      <button type="button" class="password-toggle" id="registerPasswordToggle" aria-label="Toggle password visibility" aria-pressed="false">&#x1F441;</button>
+      {% if form.password1.errors %}<span class="contact-field-error">{{ form.password1.errors|join:", " }}</span>{% endif %}
+    </div>
+    <div class="auth-field password-wrap">
+      {{ form.password2.label_tag }}
+      <input type="password" name="{{ form.password2.name }}" id="{{ form.password2.id_for_label }}" placeholder="Confirm password" autocomplete="new-password"{% if form.password2.field.required %} required{% endif %} value="{{ form.password2.value|default:'' }}">
+      <button type="button" class="password-toggle" id="registerPasswordToggle2" aria-label="Toggle password visibility" aria-pressed="false">&#x1F441;</button>
+      {% if form.password2.errors %}<span class="contact-field-error">{{ form.password2.errors|join:", " }}</span>{% endif %}
+    </div>
+    <button class="btn btn-dark btn-block" type="submit">Register</button>
+  </form>
+  <p class="auth-links">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+  {% if google_enabled %}
+  <a class="btn btn-outline btn-block" href="{% url 'accounts:google_login' %}"><span>Continue with Google</span></a>
+  {% endif %}
+</section>
+{% endblock %}
