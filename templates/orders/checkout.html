@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Checkout — SAFALOOM{% endblock %}
 {% block content %}
-<section class="page-head"><h1>Checkout</h1><p>{% if user.is_authenticated %}Checkout as {{ user.email }}{% else %}Guest checkout — no account needed.{% endif %}</p></section>
+<section class="all-pages-header"><p class="all-pages-eyebrow">CHECKOUT</p><h1>Checkout</h1><p>{% if user.is_authenticated %}Checkout as {{ user.email }}{% else %}Guest checkout — no account needed.{% endif %}</p></section>
 <div class="checkout-layout">
   <form method="post" class="form-card" id="checkoutForm">{% csrf_token %}
     {{ form.idempotency_key }}

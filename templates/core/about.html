@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% load static %}
 {% block title %}About — SAFALOOM{% endblock %}
 {% block content %}
-<section class="page-head"><p class="eyebrow">About SAFALOOM</p><h1>{{ site.story_title|default:"Modesty Is True Elegance" }}</h1></section>
+<section class="all-pages-header"><p class="all-pages-eyebrow">ABOUT</p><h1>{{ site.story_title|default:"Modesty Is True Elegance" }}</h1></section>
 <section class="story">
   <img src="{% static 'images/nafi.png' %}" alt="SAFALOOM" style="width:180px;margin:0 auto 1.5rem">
   <p>{{ site.story_body }}</p>

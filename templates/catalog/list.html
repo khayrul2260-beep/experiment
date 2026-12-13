@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block title %}{{ title }} — SAFALOOM{% endblock %}
 {% block content %}
-<section class="page-head"><h1>{{ title }}</h1><p>{% if active_category %}{{ active_category.description }}{% elif active_brand %}{{ active_brand.description }}{% else %}Premium men's essentials — modest, timeless, made for everyday.{% endif %}</p></section>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a> / <span>{{ title }}</span></nav>
+<section class="all-pages-header"><p class="all-pages-eyebrow">SHOP</p><h1>{{ title }}</h1><p>{% if active_category %}{{ active_category.description }}{% elif active_brand %}{{ active_brand.description }}{% else %}Premium men's essentials — modest, timeless, made for everyday.{% endif %}</p></section>
 <div class="shop-layout">
   <aside class="filters" aria-label="Filters">
     <h2>Categories</h2>

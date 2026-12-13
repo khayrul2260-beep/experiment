@@ -196,16 +196,6 @@
     }
   });
 
-  // Mobile menu (storefront + dashboard sidebar) - keep existing simple mobile-nav toggle
-  if (menuBtn) {
-    menuBtn.addEventListener("click", function () {
-      var target = mobileNav || sidebar;
-      if (!target) return;
-      var isHidden = target.hidden || !target.classList.contains("open");
-      if (mobileNav) mobileNav.hidden = !isHidden;
-      if (sidebar && !mobileNav) sidebar.classList.toggle("open", isHidden);
-    });
-  }
   // Search toggle
   var searchBtn = document.getElementById("searchBtn");
   var searchBar = document.getElementById("searchBar");
@@ -398,10 +388,17 @@ if (deliveryDataEl && districtSelect && window.__SAFALOOM_DELIVERY__) {
       document.querySelectorAll(".mobile-nav-dropdown").forEach(function (other) {
         if (other !== dropWrap) other.classList.remove("dropdown-open");
         var ot = other.querySelector(".mobile-dropdown-trigger");
-        if (ot) ot.setAttribute("aria-expanded", "false");
+        if (ot) {
+          ot.setAttribute("aria-expanded", "false");
+          var oa = ot.querySelector(".svg-icon");
+          if (oa) oa.style.transform = "";
+        }
       });
       var isOpen = dropWrap.classList.toggle("dropdown-open");
       dropBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      // Rotate arrow
+      var arrow = dropBtn.querySelector(".svg-icon");
+      if (arrow) arrow.style.transform = isOpen ? "rotate(180deg)" : "";
     });
   });
   // Hero slider (auto + arrows + dots; paused on hover/focus/reduced-motion)
