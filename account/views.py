@@ -16,6 +16,7 @@ from django.contrib.auth import (
     logout,
     update_session_auth_hash,
 )
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.hashers import check_password
 from django.db import IntegrityError, transaction
@@ -146,7 +147,10 @@ def customer_register(request):
     return render(
         request,
         "account/register.html",
-        {"form": form},
+        {
+            "form": form,
+            "google_oauth_enabled": settings.GOOGLE_OAUTH2_ENABLED,
+        },
     )
 
 
@@ -194,7 +198,10 @@ def customer_login(request):
     return render(
         request,
         "account/login.html",
-        {"form": form},
+        {
+            "form": form,
+            "google_oauth_enabled": settings.GOOGLE_OAUTH2_ENABLED,
+        },
     )
 
 
@@ -262,6 +269,7 @@ def admin_password_verify(request):
     return render(
         request,
         "account/admin_password_verify.html",
+        {"google_oauth_enabled": settings.GOOGLE_OAUTH2_ENABLED},
     )
 
 
@@ -271,6 +279,14 @@ def admin_google_verify_begin(request):
 
     if not request.user.is_active or get_admin_role(request.user) is None:
         raise Http404("Page not found.")
+
+    if not settings.GOOGLE_OAUTH2_ENABLED:
+        messages.error(
+            request,
+            "Google sign-in is not configured. "
+            "Please use your account password.",
+        )
+        return redirect("admin_password_verify")
 
     # Only an already-linked Google identity is accepted.
     linked_google = UserSocialAuth.objects.filter(

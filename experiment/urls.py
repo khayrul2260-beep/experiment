@@ -37,9 +37,15 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('experiment1.urls')),
     path('admin_dashboard/', include('admin_dashboard.urls')),
-    path('auth/', include('social_django.urls', namespace='social')),
     path('account/', include('account.urls')),
 ]
+
+# Google OAuth routes exist only when credentials are configured;
+# direct visits while disabled return 404 instead of a broken OAuth flow.
+if settings.GOOGLE_OAUTH2_ENABLED:
+    urlpatterns.append(
+        path('auth/', include('social_django.urls', namespace='social'))
+    )
 
 
 if settings.DEBUG:
