@@ -93,6 +93,55 @@
   <button type="submit" class="btn btn-dark">Search</button>
   <div id="searchSuggest" class="search-suggest" hidden></div>
 </form>
+<!-- Mobile overlay (legacy pattern) -->
+<div class="nafi-mobile-overlay" id="nafiMobileOverlay"></div>
+
+<!-- Mobile side menu (legacy pattern) -->
+<aside class="nafi-mobile-menu" id="nafiMobileMenu" aria-hidden="true">
+  <div class="mobile-menu-header">
+    <a href="{% url 'core:home' %}" class="mobile-logo">
+      <img src="{% static 'images/nafi.png' %}" alt="SAFALOOM" class="mobile-logo-brand">
+      <img src="{% static 'images/logo_title.png' %}" alt="SAFALOOM" class="mobile-logo-title">
+    </a>
+    <button type="button" class="mobile-menu-close" id="nafiMobileClose" aria-label="Close menu">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="mobile-menu-body">
+    <ul class="mobile-nav-list">
+      <li>
+        <a href="{% url 'core:home' %}"><span>Home</span><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      </li>
+      <li class="mobile-nav-dropdown">
+        <button type="button" class="mobile-dropdown-trigger" aria-expanded="false">
+          <span>Shop</span><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="mobile-dropdown">
+          <a href="{% url 'catalog:list' %}">All Products</a>
+          {% for category in nav_categories %}<a href="{% url 'catalog:list' %}?category={{ category.slug }}">{{ category.name }}</a>{% endfor %}
+        </div>
+      </li>
+      <li><a href="{% url 'catalog:list' %}?sort=newest">New Arrivals</a></li>
+      <li><a href="{% url 'core:about' %}">About</a></li>
+      <li><a href="{% url 'core:contact' %}">Contact</a></li>
+    </ul>
+    <div class="mobile-actions">
+      {% if user.is_authenticated %}
+        <a href="{% url 'accounts:dashboard' %}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg><span>My Account</span></a>
+      {% else %}
+        <a href="{% url 'accounts:login' %}"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg><span>Login / Account</span></a>
+      {% endif %}
+      <a href="{% url 'accounts:wishlist' %}" class="nafi-action wishlist-action" title="Wishlist" aria-label="Wishlist">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 9 2.8C21 15 12 20.5 12 20.5z"/></svg>
+        {% if wishlist_count %}<span class="cart-count navbar-wishlist-count">{{ wishlist_count }}</span>{% endif %}
+      </a>
+      <a href="{% url 'cart:page' %}" class="nafi-action cart-action" title="Shopping Bag" aria-label="Shopping Bag">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="cart-count">{{ cart_count }}</span>
+      </a>
+    </div>
+  </div>
+</aside>
 <nav class="mobile-nav" id="mobileNav" aria-label="Mobile" hidden>
   <a href="{% url 'core:home' %}">Home</a>
   <button type="button" class="link-btn mobile-cat" id="mobileShopBtn" aria-expanded="false" aria-controls="mobileShopSub">Shop <span aria-hidden="true">▾</span></button>
@@ -154,12 +203,19 @@
       </form>
     </div>
   </div>
+  <div class="footer-bottom">
+    <div class="footer-bottom-container">
+      <p>© {% now "Y" %} <strong>SAFALOOM</strong>. All rights reserved. Prices in Bangladeshi Taka (BDT).</p>
+      <div class="footer-legal">
+        <a href="{% url 'core:privacy' %}">Privacy</a><span>|</span><a href="{% url 'core:terms' %}">Terms</a>
+      </div>
+    </div>
+  </div>
   <div class="footer-trust">
     <div class="trust-item"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><div><strong>Secure Payment</strong><span>Safe &amp; trusted checkout</span></div></div>
     <div class="trust-item"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 8h13v9H1zM14 11h4l3 3v3h-7z"/><circle cx="6" cy="19" r="1.8"/><circle cx="17" cy="19" r="1.8"/></svg><div><strong>Fast Delivery</strong><span>Reliable delivery service</span></div></div>
     <div class="trust-item"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><strong>Easy Tracking</strong><span>Track by order number + mobile</span></div></div>
   </div>
-  <p class="copyright">© {% now "Y" %} SAFALOOM. All rights reserved. Prices in Bangladeshi Taka (BDT).</p>
 </footer>
 <div class="modal" id="quickViewModal" hidden role="dialog" aria-modal="true" aria-label="Quick view"><div class="modal-backdrop" data-close></div><div class="modal-box"><button class="modal-close" data-close aria-label="Close">×</button><div id="quickViewContent"></div></div></div>
 <div class="toast-container" id="toastContainer" role="status" aria-live="polite" hidden></div>

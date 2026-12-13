@@ -6,7 +6,10 @@
     {% endwith %}
     {% if product.images.count > 1 %}{% with second=product.images.all.1 %}<img class="hover-img" src="{{ second.image.url }}" alt="" loading="lazy" aria-hidden="true">{% endwith %}{% endif %}
     {% if product.discount_percent %}<span class="badge badge-sale">-{{ product.discount_percent }}%</span>{% endif %}
-    {% if not product.is_in_stock %}<span class="badge badge-out">Out of Stock</span>{% endif %}
+    {% if not product.is_in_stock %}
+      <span class="badge badge-out">Out of Stock</span>
+      <div class="out-of-stock-overlay"><span>OUT OF STOCK</span></div>
+    {% endif %}
   </a>
   <div class="card-actions">
     <form method="post" action="{% url 'catalog:compare_toggle' %}" class="compare-form">{% csrf_token %}<input type="hidden" name="product_id" value="{{ product.pk }}"><button type="submit" class="btn btn-ghost" aria-label="Compare {{ product.name }}">{% if product.pk in compare_ids %}✓ Comparing{% else %}Compare{% endif %}</button></form>
