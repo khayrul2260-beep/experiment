@@ -1,5 +1,56 @@
 {% extends "base.html" %}{% block title %}Wishlist — SAFALOOM{% endblock %}{% block content %}
-<section class="section"><h1>Wishlist</h1>
-{% if products %}<div class="product-grid">{% for p in products %}{% include "includes/product_card.html" with product=p %}{% endfor %}</div>
-{% else %}<div class="empty-state"><p>Your wishlist is empty.</p><a class="btn btn-dark" href="{% url 'catalog:list' %}">Discover products</a></div>{% endif %}
-</section>{% endblock %}
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a> / <span>Wishlist</span></nav>
+<section class="all-pages-header"><p class="all-pages-eyebrow">SAFALOOM COLLECTION</p><h1>YOUR FAVOURITES</h1><p>Pieces you've chosen to keep close.</p></section>
+
+<section class="nafi-wishlist-page">
+  {% if products %}
+  <div class="wishlist-grid">
+    {% for p in products %}
+    <article class="wishlist-card">
+      <a href="{{ p.get_absolute_url }}" class="wishlist-image-link">
+        {% if p.primary_image %}
+          <img src="{{ p.primary_image.image.url }}" alt="{{ p.name }}" class="wishlist-product-image">
+        {% else %}
+          <div class="wishlist-no-image">SAFALOOM</div>
+        {% endif %}
+      </a>
+      <div class="wishlist-info">
+        {% if p.category %}<span class="wishlist-category">{{ p.category.name }}</span>{% endif %}
+        <h2 class="wishlist-product-name"><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></h2>
+        <div class="wishlist-price">
+          {% if p.discount_percent %}
+            <span class="wishlist-current-price">৳{{ p.price }}</span>
+            <span class="wishlist-old-price">৳{{ p.compare_at_price|default:p.price }}</span>
+          {% else %}
+            <span class="wishlist-current-price">৳{{ p.price }}</span>
+          {% endif %}
+        </div>
+        <div class="wishlist-actions">
+          <a href="{{ p.get_absolute_url }}" class="wishlist-view-btn">PRODUCT DETAILS</a>
+          <form method="post" action="{% url 'accounts:wishlist_toggle' %}" class="wishlist-remove-form">
+            {% csrf_token %}
+            <input type="hidden" name="product_id" value="{{ p.pk }}">
+            <button type="submit" class="wishlist-remove-btn" aria-label="Remove from wishlist">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="wishlist-empty">
+    <div class="wishlist-empty-icon">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 9 2.8C21 15 12 20.5 12 20.5z"/></svg>
+    </div>
+    <h2>YOUR WISHLIST IS EMPTY</h2>
+    <p>Save pieces you love and find them here later.</p>
+    <a href="{% url 'catalog:list' %}" class="wishlist-shop-btn">
+      EXPLORE COLLECTION
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 15l-6-6 6-6"/></svg>
+    </a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

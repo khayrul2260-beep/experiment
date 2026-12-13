@@ -1,17 +1,59 @@
 {% extends "base.html" %}{% load static %}
 {% block title %}About — SAFALOOM{% endblock %}
 {% block content %}
-<section class="all-pages-header"><p class="all-pages-eyebrow">ABOUT</p><h1>{{ site.story_title|default:"Modesty Is True Elegance" }}</h1></section>
-<section class="story">
-  <img src="{% static 'images/nafi.png' %}" alt="SAFALOOM" style="width:180px;margin:0 auto 1.5rem">
-  <p>{{ site.story_body }}</p>
-  <p>SAFALOOM creates premium men's essentials — t-shirts, shirts and punjabis — with honest fabrics, careful cuts and timeless design, delivered across Bangladesh.</p>
-  <a class="btn btn-dark" href="{% url 'catalog:list' %}">Explore the Collection</a>
-</section>
-<section class="section philosophy"><h2>The SAFALOOM Philosophy</h2>
-<div class="three-grid">
-  <div><h3>Modest by design</h3><p>Clean silhouettes and considered coverage — elegance without excess.</p></div>
-  <div><h3>Honest quality</h3><p>Breathable fabrics chosen for Bangladesh's climate and everyday wear.</p></div>
-  <div><h3>Fair &amp; simple</h3><p>Clear pricing in Taka, cash on delivery, and easy order tracking by mobile number.</p></div>
-</div></section>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a> / <span>About</span></nav>
+<section class="all-pages-header"><p class="all-pages-eyebrow">SAFALOOM COLLECTION</p><h1>{{ site.story_title|default:"Modesty Is True Elegance" }}</h1></section>
+
+<main class="nafi-about-page">
+  <!-- About Hero -->
+  <section class="about-hero">
+    <div class="about-hero-overlay"></div>
+    <div class="about-container about-hero-content">
+      <span class="about-eyebrow">{{ site.story_title|default:"SAFALOOM" }}</span>
+      <h1 class="about-hero-title">{{ site.story_title|default:"Modesty Is True Elegance" }}</h1>
+      {% if site.story_body %}<p class="about-hero-description">{{ site.story_body }}</p>{% endif %}
+    </div>
+  </section>
+
+  <!-- Story / Content -->
+  <section class="about-section story-section">
+    <div class="about-container">
+      <div class="about-story">
+        <div class="about-story-image">
+          <img src="{% static 'images/nafi.png' %}" alt="SAFALOOM">
+        </div>
+        <div class="about-story-text">
+          <h2>Our Story</h2>
+          <p>{{ site.story_body }}</p>
+          <p>SAFALOOM creates premium men's essentials — t-shirts, shirts and punjabis — with honest fabrics, careful cuts and timeless design, delivered across Bangladesh.</p>
+          <a class="btn btn-dark" href="{% url 'catalog:list' %}">Explore the Collection</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Philosophy -->
+  <section class="about-section philosophy-section">
+    <div class="about-container">
+      <div class="about-section-head">
+        <span class="about-eyebrow">Our Philosophy</span>
+        <h2 class="about-section-title">The SAFALOOM Philosophy</h2>
+      </div>
+      <div class="three-grid">
+        <div class="about-card">
+          <h3>Modest by design</h3>
+          <p>Clean silhouettes and considered coverage — elegance without excess.</p>
+        </div>
+        <div class="about-card">
+          <h3>Honest quality</h3>
+          <p>Breathable fabrics chosen for Bangladesh's climate and everyday wear.</p>
+        </div>
+        <div class="about-card">
+          <h3>Fair &amp; simple</h3>
+          <p>Clear pricing in Taka, cash on delivery, and easy order tracking by mobile number.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
 {% endblock %}

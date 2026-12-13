@@ -2,34 +2,201 @@
 {% block title %}Cart — SAFALOOM{% endblock %}
 {% block content %}
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a> / <span>Shopping Cart</span></nav>
-<section class="all-pages-header"><p class="all-pages-eyebrow">CART</p><h1>Shopping Cart</h1><p>Review your selected items before checkout.</p></section>
-{% if items %}
-<div class="cart-layout">
-  <div>
-  {% for item in items %}
-    <article class="cart-item">
-      <a href="{{ item.product.get_absolute_url }}">{% if item.product.primary_image %}<img src="{{ item.product.primary_image.image.url }}" alt="{{ item.product.name }}">{% endif %}</a>
-      <div class="grow"><h3><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></h3>
-      <p>Size: {{ item.product_size.size }} · ৳{{ item.unit_price }} each</p>
-      <form method="post" action="{% url 'cart:update' item.pk %}" class="inline-form">{% csrf_token %}
-        <label>Qty <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.product_size.stock }}"></label>
-        <button class="btn btn-outline" type="submit">Update</button></form>
-      <form method="post" action="{% url 'cart:remove' item.pk %}">{% csrf_token %}<button class="link-btn danger" type="submit">Remove</button></form>
-      </div><p class="line-total">৳{{ item.line_total }}</p>
-    </article>
-  {% endfor %}
+<section class="all-pages-header"><p class="all-pages-eyebrow">SAFALOOM COLLECTION</p><h1>SHOPPING BAG</h1><p>Review your selected pieces before checkout.</p></section>
+
+<section class="nafi-cart-page">
+  <div class="cart-container">
+    {% if items %}
+    <div class="cart-layout">
+      <!-- Left — Cart Items -->
+      <div class="cart-items-section">
+        <div class="cart-section-top">
+          <div>
+            <span class="section-label">SELECTED ITEMS</span>
+            <h2>Your Selection</h2>
+          </div>
+          <span class="cart-item-count">{{ items|length }} {% if items|length == 1 %}ITEM{% else %}ITEMS{% endif %}</span>
+        </div>
+
+        <div class="cart-items">
+        {% for item in items %}
+          <article class="cart-item">
+            <!-- Product Image -->
+            <div class="cart-product-image">
+              <a href="{{ item.product.get_absolute_url }}" class="cart-product-image-link">
+                {% if item.product.primary_image %}
+                  <img src="{{ item.product.primary_image.image.url }}" alt="{{ item.product.name }}" class="cart-product-image">
+                {% else %}
+                  <div class="cart-no-image">SAFALOOM</div>
+                {% endif %}
+              </a>
+            </div>
+
+            <!-- Product Information -->
+            <div class="cart-product-info">
+              {% if item.product.category %}
+                <span class="cart-product-category">{{ item.product.category.name }}</span>
+              {% endif %}
+              <h3 class="cart-product-name"><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></h3>
+              {% if item.product.sku %}
+                <span class="cart-product-code">SKU: {{ item.product.sku }}</span>
+              {% endif %}
+              <div class="cart-product-meta">
+                <!-- Size Selector -->
+                <div class="cart-size-selector">
+                  <span class="cart-size-label">SIZE</span>
+                  <form method="post" action="{% url 'cart:update' item.pk %}" class="cart-size-form">
+                    {% csrf_token %}
+                    <select name="size_id" class="cart-size-select" onchange="this.form.submit()">
+                      {% for s in item.product.sizes.all %}{% if s.is_active %}
+                        <option value="{{ s.pk }}" {% if item.product_size.pk == s.pk %}selected{% endif %}>{{ s.label }}</option>
+                      {% endif %}{% endfor %}
+                    </select>
+                  </form>
+                </div>
+                <div class="meta-divider"></div>
+                <div class="meta-item">
+                  <span>UNIT PRICE</span>
+                  <strong>৳{{ item.unit_price }}</strong>
+                </div>
+              </div>
+              <div class="cart-mobile-price">
+                <span>TOTAL</span>
+                <strong>৳{{ item.line_total }}</strong>
+              </div>
+            </div>
+
+            <!-- Quantity -->
+            <div class="cart-quantity-area">
+              <span class="quantity-label">QUANTITY</span>
+              <form method="post" action="{% url 'cart:update' item.pk %}" class="quantity-form">
+                {% csrf_token %}
+                <button type="submit" name="quantity" value="{{ item.quantity|add:'-1' }}" class="quantity-btn" aria-label="Decrease quantity">−</button>
+                <span class="quantity-number">{{ item.quantity }}</span>
+                <button type="submit" name="quantity" value="{{ item.quantity|add:'1' }}" class="quantity-btn" aria-label="Increase quantity">+</button>
+              </form>
+            </div>
+
+            <!-- Total -->
+            <div class="cart-item-total">
+              <span>TOTAL</span>
+              <strong>৳{{ item.line_total }}</strong>
+            </div>
+
+            <!-- Remove -->
+            <form method="post" action="{% url 'cart:remove' item.pk %}" class="remove-item-form">
+              {% csrf_token %}
+              <button type="submit" class="remove-item-btn" aria-label="Remove {{ item.product.name }}">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </form>
+          </article>
+        {% endfor %}
+        </div>
+
+        <!-- Cart Actions -->
+        <div class="cart-actions">
+          <a href="{% url 'catalog:list' %}" class="continue-shopping">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 15l-6-6 6-6"/></svg>
+            Continue Shopping
+          </a>
+        </div>
+      </div>
+
+      <!-- Right — Order Summary -->
+      <aside class="cart-summary">
+        <div class="summary-inner">
+          <span class="summary-eyebrow">ORDER SUMMARY</span>
+          <h2>Your Order</h2>
+
+          <div class="summary-line">
+            <span>Subtotal</span>
+            <strong>৳{{ cart.subtotal }}</strong>
+          </div>
+
+          <!-- Coupon Section -->
+          <div class="cart-promo-section">
+            <span class="promo-label">DISCOUNT CODE</span>
+            {% if cart.coupon %}
+              <div class="coupon-applied">
+                <div class="coupon-applied-info">
+                  <div class="coupon-success-icon"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></div>
+                  <div class="coupon-applied-text">
+                    <strong>{{ cart.coupon.code }}</strong>
+                    <span>Code applied</span>
+                  </div>
+                </div>
+                <form method="post" action="{% url 'cart:remove_coupon' %}" class="cart-coupon-remove-form">
+                  {% csrf_token %}
+                  <button type="submit" class="coupon-remove-btn" aria-label="Remove coupon">REMOVE</button>
+                </form>
+              </div>
+            {% else %}
+              <form method="post" action="{% url 'cart:apply_coupon' %}" class="cart-coupon-form" id="cart-coupon-form">
+                {% csrf_token %}
+                <div class="cart-coupon-input-wrap">
+                  <input type="text" name="code" id="cart-coupon-code" class="cart-coupon-input" placeholder="Enter discount code" autocomplete="off" maxlength="50">
+                  <button type="submit" class="cart-coupon-apply-btn" id="cart-coupon-apply-btn">APPLY</button>
+                </div>
+              </form>
+              {% if cart.coupon_error %}
+              <div class="cart-coupon-message error">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+                <span>{{ cart.coupon_error }}</span>
+              </div>
+              {% endif %}
+            {% endif %}
+          </div>
+
+          {% if cart.coupon_discount %}
+          <div class="summary-line discount-line">
+            <span>Discount</span>
+            <strong>−৳{{ cart.coupon_discount }}</strong>
+          </div>
+          {% endif %}
+
+          <div class="summary-line">
+            <span>Delivery</span>
+            <span class="delivery-note">Calculated at checkout</span>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-total">
+            <div>
+              <span>TOTAL</span>
+              <small>{% if cart.coupon_discount %}You save ৳{{ cart.coupon_discount }}{% else %}Including selected items{% endif %}</small>
+            </div>
+            <strong>৳{{ cart.grand_total }}</strong>
+          </div>
+
+          <a href="{% url 'orders:checkout' %}" class="checkout-btn">
+            <span>Proceed to Checkout</span>
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 15l-6-6 6-6"/></svg>
+          </a>
+          <div class="secure-checkout">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016zM15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span>Secure checkout</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    {% else %}
+    <!-- Empty Cart -->
+    <div class="empty-cart">
+      <div class="empty-cart-icon">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      </div>
+      <span class="empty-cart-eyebrow">SAFALOOM COLLECTION</span>
+      <h2>Your Cart is Empty</h2>
+      <p>Discover our latest collection and find something made for your style.</p>
+      <a href="{% url 'catalog:list' %}" class="empty-cart-btn">
+        Explore Collection
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 15l-6-6 6-6"/></svg>
+      </a>
+    </div>
+    {% endif %}
   </div>
-  <aside class="summary">
-    <h2>Summary</h2>
-    <p>Subtotal <strong>৳{{ cart.subtotal }}</strong></p>
-    {% if cart.coupon %}<p>Coupon: {{ cart.coupon.code }} −৳{{ cart.coupon_discount }}
-      <form method="post" action="{% url 'cart:remove_coupon' %}">{% csrf_token %}<button class="link-btn" type="submit">Remove</button></form></p>{% endif %}
-    <p class="muted">Delivery charge calculated at checkout by district.</p>
-    <form method="post" action="{% url 'cart:apply_coupon' %}" class="coupon-form">{% csrf_token %}
-      <label>Coupon code <input name="code" placeholder="e.g. WELCOME15"></label><button class="btn btn-outline" type="submit">Apply</button></form>
-    <a class="btn btn-dark btn-block" href="{% url 'orders:checkout' %}">Proceed to Checkout</a>
-    <a href="{% url 'catalog:list' %}">Continue shopping</a>
-  </aside>
-</div>
-{% else %}<div class="empty-state"><h2>Your cart is empty</h2><p>Add something you love.</p><a class="btn btn-dark" href="{% url 'catalog:list' %}">Start shopping</a></div>{% endif %}
+</section>
 {% endblock %}

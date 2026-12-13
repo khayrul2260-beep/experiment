@@ -1,3 +1,6 @@
 {% extends "base.html" %}{% block title %}FAQ — SAFALOOM{% endblock %}{% block content %}
-<section class="narrow-wide"><h1>Frequently Asked Questions</h1>
-{% for f in faqs %}<details><summary>{{ f.question }}</summary><p>{{ f.answer|linebreaksbr }}</p></details>{% empty %}<p>Questions? <a href="{% url 'core:contact' %}">Contact us</a>.</p>{% endfor %}</section>{% endblock %}
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a> / <span>FAQ</span></nav>
+<section class="all-pages-header"><p class="all-pages-eyebrow">SUPPORT</p><h1>Frequently Asked Questions</h1><p>Find answers to common questions about orders, shipping, and returns.</p></section>
+<section class="section faq-page"><div class="faq-container">
+{% for f in faqs %}<details class="faq-item"><summary class="faq-question">{{ f.question }}</summary><div class="faq-answer"><p>{{ f.answer|linebreaksbr }}</p></div></details>{% empty %}<p>Questions? <a href="{% url 'core:contact' %}">Contact us</a>.</p>{% endfor %}</div></section>
+{% endblock %}

@@ -1,24 +1,25 @@
 {% extends "base.html" %}
 {% block title %}Compare products — SAFALOOM{% endblock %}
 {% block content %}
-<section class="narrow-wide"><h1>Product comparison</h1>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a> / <span>Compare</span></nav>
+<section class="all-pages-header"><p class="all-pages-eyebrow">SAFALOOM COLLECTION</p><h1>Product Comparison</h1><p>Compare up to 4 products side by side.</p></section>
+<section class="section compare-page">
 {% if compare_products %}
-<p><a href="{% url 'catalog:list' %}">Continue shopping</a></p>
-<form method="post" action="{% url 'catalog:compare_clear' %}">{% csrf_token %}<button class="btn btn-outline" type="submit">Clear comparison</button></form>
-<div style="overflow-x:auto"><table class="table">
-<thead><tr><th></th>{% for p in compare_products %}<th><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></th>{% endfor %}</tr></thead>
-<tbody>
-<tr><th>Brand</th>{% for p in compare_products %}<td>{% if p.brand %}<a href="{{ p.brand.get_absolute_url }}">{{ p.brand.name }}</a>{% else %}—{% endif %}</td>{% endfor %}</tr>
-<tr><th>Category</th>{% for p in compare_products %}<td>{{ p.category.name }}</td>{% endfor %}</tr>
-<tr><th>Price</th>{% for p in compare_products %}<td>৳{{ p.price }}{% if p.discount_percent %} <s>৳{{ p.compare_at_price }}</s>{% endif %}</td>{% endfor %}</tr>
-<tr><th>Availability</th>{% for p in compare_products %}<td>{% if p.is_in_stock %}In stock{% else %}Out of stock{% endif %}</td>{% endfor %}</tr>
-<tr><th>Variants</th>{% for p in compare_products %}<td>{% for s in p.sizes.all %}{% if s.is_active %}{{ s.label }} ({{ s.stock }}){% if not forloop.last %}<br>{% endif %}{% endif %}{% endfor %}</td>{% endfor %}</tr>
-<tr><th>Short description</th>{% for p in compare_products %}<td>{{ p.short_description }}</td>{% endfor %}</tr>
-<tr><th></th>{% for p in compare_products %}<td><a class="btn btn-dark" href="{{ p.get_absolute_url }}">View product</a></td>{% endfor %}</tr>
-</tbody></table></div>
+  <p class="compare-actions"><a href="{% url 'catalog:list' %}">Continue shopping</a> · <a href="{% url 'catalog:compare_clear' %}" class="link-btn">Clear comparison</a></p>
+  <form method="post" action="{% url 'catalog:compare_clear' %}">{% csrf_token %}<button class="btn btn-outline" type="submit">Clear comparison</button></form>
+  <div class="compare-table-wrap"><table class="compare-table">
+    <thead><tr><th></th>{% for p in compare_products %}<th><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></th>{% endfor %}</tr></thead>
+    <tbody>
+    <tr><th>Brand</th>{% for p in compare_products %}<td>{% if p.brand %}<a href="{{ p.brand.get_absolute_url }}">{{ p.brand.name }}</a>{% else %}—{% endif %}</td>{% endfor %}</tr>
+    <tr><th>Category</th>{% for p in compare_products %}<td>{{ p.category.name }}</td>{% endfor %}</tr>
+    <tr><th>Price</th>{% for p in compare_products %}<td>৳{{ p.price }}{% if p.discount_percent %} <span class="old-price">৳{{ p.compare_at_price }}</span>{% endif %}</td>{% endfor %}</tr>
+    <tr><th>Availability</th>{% for p in compare_products %}<td>{% if p.is_in_stock %}<span class="stock-ok">In stock</span>{% else %}<span class="stock-no">Out of stock</span>{% endif %}</td>{% endfor %}</tr>
+    <tr><th>Variants</th>{% for p in compare_products %}<td>{% for s in p.sizes.all %}{% if s.is_active %}{{ s.label }} ({{ s.stock }}){% if not forloop.last %}<br>{% endif %}{% endif %}{% endfor %}</td>{% endfor %}</tr>
+    <tr><th>Short description</th>{% for p in compare_products %}<td>{{ p.short_description }}</td>{% endfor %}</tr>
+    <tr><th></th>{% for p in compare_products %}<td><a class="btn btn-dark" href="{{ p.get_absolute_url }}">View product</a></td>{% endfor %}</tr>
+    </tbody></table></div>
 {% else %}
-<p>No products selected for comparison yet. Use “Compare” on a product card or detail page (up to 4).</p>
-<a class="btn btn-dark" href="{% url 'catalog:list' %}">Browse products</a>
+  <div class="empty-state"><h2>No products selected</h2><p>Use “Compare” on a product card or detail page (up to 4).</p><a class="btn btn-dark" href="{% url 'catalog:list' %}">Browse products</a></div>
 {% endif %}
 </section>
 {% endblock %}

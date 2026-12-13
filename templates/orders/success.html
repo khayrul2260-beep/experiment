@@ -1,10 +1,18 @@
 {% extends "base.html" %}
 {% block title %}Order Confirmed — SAFALOOM{% endblock %}
 {% block content %}
-<section class="empty-state"><h1>Thank you! Order placed.</h1>
-<p>Order number: <strong>{{ order.order_number }}</strong></p>
-<p>Keep this number and your mobile number <strong>{{ order.customer_phone }}</strong> to track your order.</p>
-<p>Total: ৳{{ order.grand_total }} · {{ order.get_payment_method_display }}</p>
-<a class="btn btn-dark" href="{% url 'orders:track' %}">Track your order</a>
-<a class="btn btn-outline" href="{% url 'catalog:list' %}">Continue shopping</a></section>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a> / <span>Order Confirmed</span></nav>
+<section class="all-pages-header"><p class="all-pages-eyebrow">SAFALOOM COLLECTION</p><h1>Order Confirmed</h1><p>Thank you for shopping with SAFALOOM.</p></section>
+<section class="section order-success">
+  <div class="order-success-card">
+    <h2>Thank you! Order placed.</h2>
+    <p>Order number: <strong>{{ order.order_number }}</strong></p>
+    <p>Keep this number and your mobile number <strong>{{ order.customer_phone }}</strong> to track your order.</p>
+    <p>Total: ৳{{ order.grand_total }} · {{ order.get_payment_method_display }}</p>
+    <div class="order-actions">
+      <a class="btn btn-dark" href="{% url 'orders:track' %}">Track your order</a>
+      <a class="btn btn-outline" href="{% url 'catalog:list' %}">Continue shopping</a>
+    </div>
+  </div>
+</section>
 {% endblock %}

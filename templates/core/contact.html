@@ -1,6 +1,118 @@
 {% extends "base.html" %}{% block title %}Contact — SAFALOOM{% endblock %}{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a> / <span>Contact</span></nav>
 <section class="all-pages-header"><p class="all-pages-eyebrow">CONTACT</p><h1>Contact Us</h1><p>Get in touch with the SAFALOOM team.</p></section>
-{% if site.support_email %}<p>Email: <a href="mailto:{{ site.support_email }}">{{ site.support_email }}</a></p>{% endif %}
-{% if site.support_phone %}<p>Phone: {{ site.support_phone }}</p>{% endif %}
-{% if site.store_address %}<p>{{ site.store_address }}</p>{% endif %}
-<form method="post" class="form-card">{% csrf_token %}{{ form.as_p }}<button class="btn btn-dark" type="submit">Send Message</button></form></section>{% endblock %}
+
+<main class="nafi-contact-page">
+  <section class="contact-main-section" id="contact-main">
+    <div class="contact-main-content">
+      <div class="contact-main-form">
+        <div class="contact-main-heading">
+          <span class="contact-eyebrow">GET IN TOUCH</span>
+          <h1 class="contact-main-title">Contact Us</h1>
+          <p class="contact-main-description">Have a question about your order or our products? We're here to help.</p>
+        </div>
+        <form method="POST" action="" class="contact-customer-form">
+          {% csrf_token %}
+          <div class="contact-input-group">
+            <label for="contact_name">Name</label>
+            <input type="text" id="contact_name" name="name" placeholder="Your name" autocomplete="name" required>
+          </div>
+          <div class="contact-input-group">
+            <label for="contact_email">Email</label>
+            <input type="email" id="contact_email" name="email" placeholder="Your email address" autocomplete="email" required>
+          </div>
+          <div class="contact-input-row">
+            <div class="contact-input-group">
+              <label for="contact_phone">Phone</label>
+              <input type="tel" id="contact_phone" name="phone" placeholder="Your phone number" autocomplete="tel">
+            </div>
+            <div class="contact-input-group">
+              <label for="contact_subject">Subject</label>
+              <input type="text" id="contact_subject" name="subject" placeholder="How can we help?">
+            </div>
+          </div>
+          <div class="contact-input-group">
+            <label for="contact_message">Message</label>
+            <textarea id="contact_message" name="message" placeholder="Write your message..." rows="5" required></textarea>
+          </div>
+          <button type="submit" class="contact-submit-btn">
+            <span>SEND MESSAGE</span>
+            <span class="contact-submit-arrow">→</span>
+          </button>
+        </form>
+      </div>
+      {% if site.support_email or site.support_phone or site.store_address %}
+      <div class="contact-main-image">
+        <div class="contact-info-section">
+          <div class="contact-section-heading">
+            <span class="contact-eyebrow">SAFALOOM CONTACT</span>
+            <h2 class="contact-section-title">Contact Information</h2>
+          </div>
+          <div class="contact-info-grid">
+            {% if site.support_email %}
+            <a href="mailto:{{ site.support_email }}" class="contact-info-item">
+              <span class="contact-info-label">EMAIL</span>
+              <span class="contact-info-value">{{ site.support_email }}</span>
+            </a>
+            {% endif %}
+            {% if site.support_phone %}
+            <a href="tel:{{ site.support_phone }}" class="contact-info-item">
+              <span class="contact-info-label">PHONE</span>
+              <span class="contact-info-value">{{ site.support_phone }}</span>
+            </a>
+            {% endif %}
+            {% if site.store_address %}
+            <div class="contact-info-item">
+              <span class="contact-info-label">ADDRESS</span>
+              <span class="contact-info-value">{{ site.store_address }}</span>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="contact-help-section" id="how-can-we-help">
+    <div class="contact-section-container">
+      <div class="contact-section-heading">
+        <span class="contact-eyebrow">SUPPORT</span>
+        <h2 class="contact-section-title">How Can We Help</h2>
+      </div>
+      <div class="contact-service-grid">
+        <div class="contact-service-item">
+          <div class="contact-service-icon">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M22 12.05A9 9 0 0112 3c-4.97 0-9 4.03-9 9 0 4.98 3.68 9.09 8.51 9.36A10 10 0 0012 21c4.97 0 9-4.03 9-9s-3.95-8.95-8.95-8.95z"/></svg>
+          </div>
+          <div class="contact-service-content">
+            <h3>Order Tracking</h3>
+            <p>Track your order with your order number and mobile number.</p>
+          </div>
+          <span class="contact-service-arrow">→</span>
+        </div>
+        <div class="contact-service-item">
+          <div class="contact-service-icon">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <div class="contact-service-content">
+            <h3>Shipping & Delivery</h3>
+            <p>Delivery across Bangladesh with charges calculated by district.</p>
+          </div>
+          <span class="contact-service-arrow">→</span>
+        </div>
+        <div class="contact-service-item">
+          <div class="contact-service-icon">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 7h12m0 0l-4 4m4-4-4-4m4 4H8"/></svg>
+          </div>
+          <div class="contact-service-content">
+            <h3>Returns & Exchange</h3>
+            <p>Returns may be requested within the return window from your order page.</p>
+          </div>
+          <span class="contact-service-arrow">→</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}

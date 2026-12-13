@@ -217,36 +217,83 @@
     });
   });
   // Size + quantity stock validation (server re-validates always)
-  var qtyInput = document.getElementById("qtyInput");
-  var stockMsg = document.getElementById("sizeStockMsg");
-  function selectedSize() {
-    return document.querySelector('input[name="size_id"]:checked');
-  }
-  function checkQty() {
-    var size = selectedSize();
-    if (!size || !qtyInput) return;
-    var stock = parseInt(size.getAttribute("data-stock"), 10);
-    var qty = parseInt(qtyInput.value, 10) || 1;
-    if (stockMsg) {
-      stockMsg.textContent = qty > stock ? ("Only " + stock + " available for this size.") : (stock + " in stock");
-      stockMsg.style.color = qty > stock ? "#9b2226" : "";
-    }
-    qtyInput.max = stock;
-  }
-  document.querySelectorAll('input[name="size_id"]').forEach(function (r) {
-    r.addEventListener("change", checkQty);
+  // Product gallery thumbnails (legacy pattern)
+  document.querySelectorAll(".product-image-thumbnail").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var main = document.getElementById("productMainImage");
+      if (main) main.src = btn.getAttribute("data-src");
+      document.querySelectorAll(".product-image-thumbnail").forEach(function (t) { t.classList.remove("active"); });
+      btn.classList.add("active");
+    });
   });
-  if (qtyInput) qtyInput.addEventListener("change", checkQty);
-  var addForm = document.getElementById("addToCartForm");
-  if (addForm) {
-    addForm.addEventListener("submit", function (e) {
-      var size = selectedSize();
-      if (!size) { e.preventDefault(); toast("Please select a size."); return; }
-      var stock = parseInt(size.getAttribute("data-stock"), 10);
-      var qty = parseInt(qtyInput.value, 10) || 1;
-      if (qty > stock) { e.preventDefault(); toast("Quantity exceeds available stock."); }
+
+  // Product detail: size selection, quantity, add to cart / buy now (legacy pattern)
+  var sizeError = document.getElementById("sizeError");
+  var quantityValue = document.getElementById("quantityValue");
+  var addToCartBtn = document.getElementById("addToCartBtn");
+  var buyNowBtn = document.getElementById("buyNowBtn");
+  var addToCartForm = document.getElementById("addToCartForm");
+  var buyNowForm = document.getElementById("buyNowForm");
+
+  var selectedSizeId = null;
+  var quantity = 1;
+
+  // Size button selection
+  document.querySelectorAll(".size-btn:not([disabled])").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".size-btn").forEach(function (b) { b.classList.remove("selected"); });
+      btn.classList.add("selected");
+      selectedSizeId = btn.getAttribute("data-size-id");
+      if (sizeError) sizeError.style.display = "none";
+    });
+  });
+
+  // Quantity controls
+  var minusBtn = document.getElementById("quantityMinus");
+  var plusBtn = document.getElementById("quantityPlus");
+  if (minusBtn && quantityValue) {
+    minusBtn.addEventListener("click", function () {
+      if (quantity > 1) {
+        quantity--;
+        quantityValue.textContent = quantity;
+      }
     });
   }
+  if (plusBtn && quantityValue) {
+    plusBtn.addEventListener("click", function () {
+      var maxStock = 99;
+      var selectedBtn = document.querySelector(".size-btn.selected");
+      if (selectedBtn) {
+        var stock = parseInt(selectedBtn.getAttribute("data-stock"), 10);
+        if (!isNaN(stock) && stock > 0) maxStock = stock;
+      }
+      if (quantity < maxStock) {
+        quantity++;
+        quantityValue.textContent = quantity;
+      }
+    });
+  }
+
+  function submitPurchase(formId) {
+    if (!selectedSizeId) {
+      if (sizeError) sizeError.style.display = "block";
+      return;
+    }
+    var sizeInput = document.getElementById(formId === "addToCartForm" ? "selectedSizeId" : "buyNowSizeId");
+    var qtyInput = document.getElementById(formId === "addToCartForm" ? "selectedQuantity" : "buyNowQuantity");
+    if (sizeInput) sizeInput.value = selectedSizeId;
+    if (qtyInput) qtyInput.value = quantity;
+    var form = document.getElementById(formId);
+    if (form) form.submit();
+  }
+
+  if (addToCartBtn) {
+    addToCartBtn.addEventListener("click", function () { submitPurchase("addToCartForm"); });
+  }
+  if (buyNowBtn) {
+    buyNowBtn.addEventListener("click", function () { submitPurchase("buyNowForm"); });
+  }
+
   // Size guide toggle
   var guideBtn = document.getElementById("sizeGuideBtn");
   var guide = document.getElementById("sizeGuide");

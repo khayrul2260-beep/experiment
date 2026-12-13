@@ -1,10 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Track Order — SAFALOOM{% endblock %}
 {% block content %}
-<section class="narrow"><h1>Track Your Order</h1><p>Enter the order number from your confirmation and the mobile number used at checkout.</p>
-<form method="post" class="form-card">{% csrf_token %}
-<label>Order number <input name="order_number" required placeholder="SL-20261212-XXXXXXXX" autocomplete="off"></label>
-<label>Mobile number <input name="phone" required type="tel" autocomplete="tel"></label>
-<button class="btn btn-dark" type="submit">Track Order</button></form>
-<p class="muted">For your security we only show the order matching both values.</p></section>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a> / <span>Track Order</span></nav>
+<section class="all-pages-header"><p class="all-pages-eyebrow">SAFALOOM COLLECTION</p><h1>Track Your Order</h1><p>Enter the order number from your confirmation and the mobile number used at checkout.</p></section>
+<section class="section order-track">
+  <form method="post" class="form-card">{% csrf_token %}
+    <label>Order number <input name="order_number" required placeholder="SL-20261212-XXXXXXXX" autocomplete="off"></label>
+    <label>Mobile number <input name="phone" required type="tel" autocomplete="tel"></label>
+    <button class="btn btn-dark" type="submit">Track Order</button>
+  </form>
+  <p class="muted">For your security we only show the order matching both values.</p>
+</section>
 {% endblock %}

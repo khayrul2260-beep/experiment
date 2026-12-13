@@ -1,46 +1,52 @@
 {% extends "base.html" %}
 {% block title %}Order {{ order.order_number }} — SAFALOOM{% endblock %}
 {% block content %}
-<section class="narrow-wide"><h1>Order {{ order.order_number }}</h1>
-<p>Placed {{ order.created_at|date:"d M Y, h:i A" }} · Status: <strong>{{ order.get_status_display }}</strong> · Payment: <strong>{{ order.get_payment_status_display }}</strong> ({{ order.get_payment_method_display }})</p>
-<div class="progress" role="progressbar" aria-valuenow="{{ order.progress_percent }}" aria-valuemin="0" aria-valuemax="100"><div style="width:{{ order.progress_percent }}%"></div></div>
-<ol class="timeline">
-{% for h in order.status_history.all %}<li><strong>{{ h.get_status_display }}</strong> — {{ h.created_at|date:"d M Y h:i A" }}{% if h.note %}<br>{{ h.note }}{% endif %}</li>{% empty %}<li>{{ order.get_status_display }}</li>{% endfor %}
-</ol>
-<h2>Items</h2>
-{% for i in order.items.all %}<p>{{ i.product_name }} ({{ i.size_label }}) × {{ i.quantity }} — ৳{{ i.line_total }}</p>{% endfor %}
-<hr><p>Subtotal ৳{{ order.subtotal }} · Discount −৳{{ order.discount }} · Delivery ৳{{ order.delivery_charge }}{% if order.delivery_rule_snapshot %} <span class="muted">({{ order.delivery_rule_snapshot }})</span>{% endif %}</p><p class="big-total">Total ৳{{ order.grand_total }}</p>
-<h2>Delivery</h2><p>{{ order.customer_name }} · {{ order.customer_phone }}<br>{{ order.delivery_area }} {{ order.delivery_address }}<br>{% if order.division %}{{ order.division.name }} · {% endif %}{{ order.district }}{% if order.upazila %} · {{ order.upazila.name }}{% endif %}{% if order.dhaka_locality %} · {{ order.dhaka_locality.name }}{% endif %}{% if order.delivery_zone %} · {{ order.delivery_zone.estimated_days }}{% endif %}<br><span class="muted">Bangladesh</span></p>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="{% url 'core:home' %}">Home</a> / <a href="{% url 'orders:track' %}">Track Order</a> / <span>Order {{ order.order_number }}</span></nav>
+<section class="all-pages-header"><p class="all-pages-eyebrow">SAFALOOM COLLECTION</p><h1>Order {{ order.order_number }}</h1><p>Placed {{ order.created_at|date:"d M Y, h:i A" }} · Status: <strong>{{ order.get_status_display }}</strong> · Payment: <strong>{{ order.get_payment_status_display }}</strong> ({{ order.get_payment_method_display }})</p></section>
+<section class="section order-tracked">
+  <div class="progress" role="progressbar" aria-valuenow="{{ order.progress_percent }}" aria-valuemin="0" aria-valuemax="100"><div style="width:{{ order.progress_percent }}%"></div></div>
+  <ol class="timeline">
+  {% for h in order.status_history.all %}<li><strong>{{ h.get_status_display }}</strong> — {{ h.created_at|date:"d M Y h:i A" }}{% if h.note %}<br>{{ h.note }}{% endif %}</li>{% empty %}<li>{{ order.get_status_display }}</li>{% endfor %}
+  </ol>
+  <h2>Items</h2>
+  <div class="order-items">
+  {% for i in order.items.all %}<p>{{ i.product_name }} ({{ i.size_label }}) × {{ i.quantity }} — ৳{{ i.line_total }}</p>{% endfor %}
+  </div>
+  <hr>
+  <p>Subtotal ৳{{ order.subtotal }} · Discount −৳{{ order.discount }} · Delivery ৳{{ order.delivery_charge }}{% if order.delivery_rule_snapshot %} <span class="muted">({{ order.delivery_rule_snapshot }})</span>{% endif %}</p>
+  <p class="big-total">Total ৳{{ order.grand_total }}</p>
+  <h2>Delivery</h2>
+  <p>{{ order.customer_name }} · {{ order.customer_phone }}<br>{{ order.delivery_area }} {{ order.delivery_address }}<br>{% if order.division %}{{ order.division.name }} · {% endif %}{{ order.district }}{% if order.upazila %} · {{ order.upazila.name }}{% endif %}{% if order.dhaka_locality %} · {{ order.dhaka_locality.name }}{% endif %}{% if order.delivery_zone %} · {{ order.delivery_zone.estimated_days }}{% endif %}<br><span class="muted">Bangladesh</span></p>
 
-{% if order.return_requests.all %}
-<h2>Return / exchange requests</h2>
-{% for r in order.return_requests.all %}
-<article class="form-card">
-<p><strong>{{ r.get_request_type_display }}</strong> — {{ r.get_reason_display }} · <strong>{{ r.get_status_display }}</strong> · {{ r.product_name }} ×{{ r.quantity }}</p>
-{% if r.message %}<p>{{ r.message }}</p>{% endif %}
-{% if r.customer_note %}<p>Update from SAFALOOM: {{ r.customer_note }}</p>{% endif %}
-{% if r.refund_amount %}<p>Refund: ৳{{ r.refund_amount }}{% if r.refund_method %} ({{ r.refund_method }}){% endif %}</p>{% endif %}
-{% if r.exchange_product_name %}<p>Exchange item: {{ r.exchange_product_name }}</p>{% endif %}
-{% if r.supporting_image %}<p><img src="{{ r.supporting_image.url }}" alt="Supporting image for your request" style="max-width:220px"></p>{% endif %}
-{% for e in r.events.all %}<p class="muted">{{ e.created_at|date:"d M Y, h:i A" }} — {{ e.get_status_display }}{% if e.note %} · {{ e.note }}{% endif %}</p>{% endfor %}
-</article>
-{% endfor %}
-{% endif %}
+  {% if order.return_requests.all %}
+  <h2>Return / exchange requests</h2>
+  {% for r in order.return_requests.all %}
+  <article class="form-card">
+  <p><strong>{{ r.get_request_type_display }}</strong> — {{ r.get_reason_display }} · <strong>{{ r.get_status_display }}</strong> · {{ r.product_name }} ×{{ r.quantity }}</p>
+  {% if r.message %}<p>{{ r.message }}</p>{% endif %}
+  {% if r.customer_note %}<p>Update from SAFALOOM: {{ r.customer_note }}</p>{% endif %}
+  {% if r.refund_amount %}<p>Refund: ৳{{ r.refund_amount }}{% if r.refund_method %} ({{ r.refund_method }}){% endif %}</p>{% endif %}
+  {% if r.exchange_product_name %}<p>Exchange item: {{ r.exchange_product_name }}</p>{% endif %}
+  {% if r.supporting_image %}<p><img src="{{ r.supporting_image.url }}" alt="Supporting image for your request" style="max-width:220px"></p>{% endif %}
+  {% for e in r.events.all %}<p class="muted">{{ e.created_at|date:"d M Y, h:i A" }} — {{ e.get_status_display }}{% if e.note %} · {{ e.note }}{% endif %}</p>{% endfor %}
+  </article>
+  {% endfor %}
+  {% endif %}
 
-{% if can_request_return and user.is_authenticated %}
-<h2>Request return / exchange</h2>
-<p class="muted">Eligible within the return window shown on this page. Please keep items unused where possible; supporting photos help us review faster.</p>
-<form method="post" enctype="multipart/form-data" action="{% url 'orders:request_return' order.order_number %}" class="form-card">{% csrf_token %}
-<label>Type <select name="request_type"><option value="return">Return</option><option value="exchange">Exchange</option></select></label>
-<label>Reason <select name="reason"><option value="damaged">Damaged / defective</option><option value="wrong_size">Wrong size</option><option value="wrong_item">Wrong item</option><option value="quality">Quality issue</option><option value="other">Other</option></select></label>
-<label>Product
-<select name="product_name">
-{% for i in order.items.all %}<option value="{{ i.product_name }}">{{ i.product_name }} ({{ i.size_label }})</option>{% endfor %}
-</select></label>
-<label>Quantity <input type="number" name="quantity" value="1" min="1" step="1" required></label>
-<label>Supporting image (JPG, PNG or WebP) <input type="file" name="supporting_image" accept=".jpg,.jpeg,.png,.webp"></label>
-<label>Message <textarea name="message"></textarea></label>
-<button class="btn btn-outline" type="submit">Submit request</button></form>
-{% endif %}
+  {% if can_request_return and user.is_authenticated %}
+  <h2>Request return / exchange</h2>
+  <p class="muted">Eligible within the return window shown on this page. Please keep items unused where possible; supporting photos help us review faster.</p>
+  <form method="post" enctype="multipart/form-data" action="{% url 'orders:request_return' order.order_number %}" class="form-card">{% csrf_token %}
+  <label>Type <select name="request_type"><option value="return">Return</option><option value="exchange">Exchange</option></select></label>
+  <label>Reason <select name="reason"><option value="damaged">Damaged / defective</option><option value="wrong_size">Wrong size</option><option value="wrong_item">Wrong item</option><option value="quality">Quality issue</option><option value="other">Other</option></select></label>
+  <label>Product
+  <select name="product_name">
+  {% for i in order.items.all %}<option value="{{ i.product_name }}">{{ i.product_name }} ({{ i.size_label }})</option>{% endfor %}
+  </select></label>
+  <label>Quantity <input type="number" name="quantity" value="1" min="1" step="1" required></label>
+  <label>Supporting image (JPG, PNG or WebP) <input type="file" name="supporting_image" accept=".jpg,.jpeg,.png,.webp"></label>
+  <label>Message <textarea name="message"></textarea></label>
+  <button class="btn btn-outline" type="submit">Submit request</button></form>
+  {% endif %}
 </section>
 {% endblock %}
