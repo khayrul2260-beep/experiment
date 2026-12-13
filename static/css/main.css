@@ -68,13 +68,6 @@ main{min-height:60vh;width:100%;max-width:var(--max-width);margin:0 auto}
 .account-avatar,.account-avatar-placeholder{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#1e9bff;color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .search-bar{display:flex;gap:.5rem;padding:.8rem 3%;background:#050608;border-bottom:1px solid var(--nafi-border)}
 .search-bar[hidden]{display:none}.search-bar input{flex:1}
-.mobile-nav{display:flex;flex-direction:column;padding:1rem 1.25rem;gap:.35rem;background:#050608;border-bottom:1px solid var(--nafi-border)}
-.mobile-nav[hidden]{display:none}
-.mobile-nav ul{margin:0;padding:0;list-style:none}
-.mobile-nav a,.mobile-nav button.link-btn{color:#eee;text-decoration:none;font-weight:600;padding:.55rem 0;display:block;text-align:left;background:none}
-.mobile-nav .mobile-cat{display:flex;justify-content:space-between;align-items:center;width:100%}
-.mobile-subnav{display:flex;flex-direction:column;padding-left:1rem}
-.mobile-subnav[hidden]{display:none}
 .site-header,.main-nav,.header-actions,.icon-btn,.menu-btn,.brand span{display:none} /* superseded by legacy navbar; hooks kept harmless */
 /* buttons — legacy-aligned */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:.72rem 1.5rem;border-radius:var(--radius);text-decoration:none;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.82rem;border:1px solid transparent;background:#fff;color:#000;text-align:center;transition:all .25s ease;cursor:pointer}
@@ -114,27 +107,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--nafi-blue);outline:2p
 .section h2{color:#fff}
 /* hero slider (legacy hero.css + mobile_home slider behaviour) */
 .hero-slider{position:relative;overflow:hidden;background:radial-gradient(circle at 75% 50%,rgba(20,70,130,.22),transparent 35%),linear-gradient(135deg,#01001a 0%,#02031f 50%,#000 100%);color:#fff}
-.hero-slide{display:none}.hero-slide.active{display:block}
-.hero-slide-inner{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:50px;width:92%;max-width:var(--max-width);margin:0 auto;padding:80px 0;min-height:calc(100vh - 116px)}
-.hero-subtitle{display:inline-flex;align-items:center;margin-bottom:22px;font-size:13px;font-weight:600;letter-spacing:4px;color:#7db7ff;text-transform:uppercase}
-.hero-subtitle::before{content:"";width:35px;height:1px;margin-right:12px;background:#7db7ff}
-.hero-title{font-family:"Black Ops One",system-ui,sans-serif;font-size:clamp(2.4rem,6vw,80px);letter-spacing:5px;text-transform:uppercase;line-height:1.05;margin:0}
-.hero-title span{display:block;margin-top:8px;background:linear-gradient(90deg,#c42b2b,#75b5ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
-.hero-desc{max-width:540px;margin:30px 0 35px;font-size:16px;line-height:1.8;font-weight:300;color:rgba(255,255,255,.68)}
-.hero-buttons{display:flex;gap:16px;flex-wrap:wrap}
-.hero-btn{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 27px;text-decoration:none;font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;transition:.3s ease}
-.hero-btn-primary{background:#fff;color:#01001a;border:1px solid #fff}
-.hero-btn-primary:hover{background:#75b5ff;border-color:#75b5ff;transform:translateY(-3px)}
-.hero-btn-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45)}
-.hero-btn-ghost:hover{border-color:#fff;transform:translateY(-3px)}
-.hero-visual{overflow:hidden;border:1px solid rgba(125,183,255,.35)}
-.hero-visual img{width:100%;height:100%;max-height:620px;object-fit:cover;transition:transform .6s ease}
-.hero-visual:hover img{transform:scale(1.04)}
-.hero-dots{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;z-index:5}
-.hero-dot{width:28px;height:3px;border:0;background:rgba(255,255,255,.35);padding:0}
-.hero-dot.active{background:var(--nafi-cyan)}
-.hero-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.45);color:#fff;font-size:20px}
-.hero-arrow.prev{left:14px}.hero-arrow.next{right:14px}
 /* second hero + features + categories */
 .second-hero{width:92%;max-width:var(--max-width);margin:0 auto;padding:64px 0 8px;display:flex;flex-direction:column;gap:24px;align-items:flex-start}
 .second-hero h2{font-family:"Black Ops One",system-ui;font-size:clamp(1.7rem,3.5vw,2.8rem);letter-spacing:3px;text-transform:uppercase;color:#fff;margin:.3rem 0 1rem}
@@ -639,7 +611,7 @@ body.nafi-menu-open{overflow:hidden}
 .nafi-hero-btn-secondary{border:1px solid rgba(255,255,255,0.25);color:#ffffff;background:rgba(255,255,255,0.03)}
 .nafi-hero-btn-secondary:hover{transform:translateY(-3px);border-color:#75b5ff;color:#75b5ff;background:rgba(117,181,255,0.06)}
 .nafi-hero-visual{position:relative;min-height:560px;display:flex;align-items:center;justify-content:center}
-.nafi-hero-image-wrapper{position:relative;width:min(100%,560px);height:620px;overflow:hidden;z-index:2;border-radius:4px;background:linear-gradient(145deg,rgba(255,255,255,0.06),rgba(255,255,255,0.01));box-shadow:0 30px 80px rgba(0,0,0,0.45)}
+.nafi-hero-image-wrapper{position:relative;width:min(100%,520px);height:520px;overflow:hidden;z-index:2;border-radius:4px;background:linear-gradient(145deg,rgba(255,255,255,0.06),rgba(255,255,255,0.01));box-shadow:0 30px 80px rgba(0,0,0,0.45)}
 .nafi-hero-image{width:100%;height:100%;display:block;object-fit:cover;object-position:center;transition:transform .8s ease}
 .nafi-hero-image-wrapper:hover .nafi-hero-image{transform:scale(1.04)}
 .nafi-hero-decoration{position:absolute;border:1px solid rgba(117,181,255,0.2);pointer-events:none}

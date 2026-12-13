@@ -131,7 +131,6 @@
 
   // -------------------- Mobile menu (legacy pattern with overlay) --------------------
   var menuBtn = document.getElementById("menuBtn");
-  var mobileNav = document.getElementById("mobileNav");
   var mobileMenu = document.getElementById("nafiMobileMenu");
   var mobileOverlay = document.getElementById("nafiMobileOverlay");
   var mobileClose = document.getElementById("nafiMobileClose");
@@ -417,15 +416,6 @@ if (deliveryDataEl && districtSelect && window.__SAFALOOM_DELIVERY__) {
       dropWrap.addEventListener("mouseleave", function () { setDrop(false); });
     }
   });
-  // Mobile SHOP sub-navigation (simple mobile-nav)
-  var mBtn = document.getElementById("mobileShopBtn");
-  var mSub = document.getElementById("mobileShopSub");
-  if (mBtn && mSub) {
-    mBtn.addEventListener("click", function () {
-      mSub.hidden = !mSub.hidden;
-      mBtn.setAttribute("aria-expanded", String(!mSub.hidden));
-    });
-  }
   // Mobile side-menu dropdown (legacy pattern)
   document.querySelectorAll(".mobile-nav-dropdown").forEach(function (dropWrap) {
     var dropBtn = dropWrap.querySelector(".mobile-dropdown-trigger");
@@ -449,7 +439,7 @@ if (deliveryDataEl && districtSelect && window.__SAFALOOM_DELIVERY__) {
     });
   });
   // Hero slider (auto + arrows + dots; paused on hover/focus/reduced-motion)
-  var slider = document.getElementById("heroSlider");
+  var slider = document.querySelector(".nafi-hero");
   if (slider) {
     var slides = Array.prototype.slice.call(slider.querySelectorAll("[data-hero-slide]"));
     var dots = Array.prototype.slice.call(slider.querySelectorAll("[data-hero-dot]"));
@@ -485,16 +475,6 @@ if (deliveryDataEl && districtSelect && window.__SAFALOOM_DELIVERY__) {
       var now = document.body.classList.toggle("collapsed");
       collapseBtn.setAttribute("aria-expanded", now ? "false" : "true");
       try { localStorage.setItem("safaloom-dash-collapsed", now ? "1" : "0"); } catch (e) {}
-    });
-  }
-  // Close mobile drawer after navigating via a link (single-page feel on same tab)
-  var mobileNav = document.getElementById("mobileNav");
-  var menuBtn = document.getElementById("menuBtn");
-  if (mobileNav && menuBtn) {
-    mobileNav.querySelectorAll("a").forEach(function (a) {
-      a.addEventListener("click", function () {
-        mobileNav.hidden = true; menuBtn.setAttribute("aria-expanded", "false");
-      });
     });
   }
 })();

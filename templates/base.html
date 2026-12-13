@@ -38,7 +38,7 @@
     <div class="nafi-logo">
       <a href="{% url 'core:home' %}" class="logo_" aria-label="SAFALOOM home">
         <img src="{% static 'images/logo_brand.png' %}" alt="SAFALOOM" class="brand_logo_">
-        <img src="{% static 'images/nafi_title.png' %}" alt="SAFALOOM" class="brand_title_">
+        <img src="{% static 'images/logo_title.png' %}" alt="SAFALOOM" class="brand_title_">
       </a>
     </div>
     <div class="nafi-navigation">
@@ -100,7 +100,7 @@
 <aside class="nafi-mobile-menu" id="nafiMobileMenu" aria-hidden="true">
   <div class="mobile-menu-header">
     <a href="{% url 'core:home' %}" class="mobile-logo">
-      <img src="{% static 'images/nafi.png' %}" alt="SAFALOOM" class="mobile-logo-brand">
+      <img src="{% static 'images/logo_brand.png' %}" alt="SAFALOOM" class="mobile-logo-brand">
       <img src="{% static 'images/logo_title.png' %}" alt="SAFALOOM" class="mobile-logo-title">
     </a>
     <button type="button" class="mobile-menu-close" id="nafiMobileClose" aria-label="Close menu">
@@ -142,23 +142,6 @@
     </div>
   </div>
 </aside>
-<nav class="mobile-nav" id="mobileNav" aria-label="Mobile" hidden>
-  <a href="{% url 'core:home' %}">Home</a>
-  <button type="button" class="link-btn mobile-cat" id="mobileShopBtn" aria-expanded="false" aria-controls="mobileShopSub">Shop <span aria-hidden="true">▾</span></button>
-  <div class="mobile-subnav" id="mobileShopSub" hidden>
-    <a href="{% url 'catalog:list' %}">All Products</a>
-    {% for category in nav_categories %}<a href="{% url 'catalog:list' %}?category={{ category.slug }}">{{ category.name }}</a>{% endfor %}
-  </div>
-  <a href="{% url 'catalog:list' %}?sort=newest">New Arrivals</a>
-  <a href="{% url 'accounts:wishlist' %}">Wishlist</a>
-  <a href="{% url 'core:about' %}">About</a>
-  <a href="{% url 'core:contact' %}">Contact</a>
-  <a href="{% url 'orders:track' %}">Track Order</a>
-  {% if user.is_authenticated %}
-    <a href="{% url 'accounts:dashboard' %}">My Account</a><a href="{% url 'accounts:my_orders' %}">My Orders</a>
-    <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="link-btn" type="submit">Logout</button></form>
-  {% else %}<a href="{% url 'accounts:login' %}">Login</a><a href="{% url 'accounts:register' %}">Register</a>{% endif %}
-</nav>
 <main>
 {% if messages %}
 <script id="djangoMessagesData" type="application/json">
@@ -174,7 +157,7 @@
   <div class="footer-grid footer-container">
     <div class="footer-brand">
       <a href="{% url 'core:home' %}" class="logo" aria-label="SAFALOOM home">
-        <img src="{% static 'images/nafi.png' %}" alt="SAFALOOM" class="brand_logo">
+        <img src="{% static 'images/logo_brand.png' %}" alt="SAFALOOM" class="brand_logo">
         <img src="{% static 'images/logo_title.png' %}" alt="SAFALOOM" class="brand_title">
       </a>
       {% if site.support_email %}<p><a href="mailto:{{ site.support_email }}">{{ site.support_email }}</a></p>{% endif %}
