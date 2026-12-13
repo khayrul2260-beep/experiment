@@ -160,13 +160,14 @@ class NotificationModelTests(TestCase):
             title="Order", message="Placed", dedupe_key="order:placed:SL-0001",
         )
         # Same dedupe_key for same user should violate the constraint
+        # full_clean() in save() catches this as ValidationError before the DB level
         try:
             with transaction.atomic():
                 Notification.objects.create(
                     recipient=self.user, notification_type=Notification.Type.ORDER,
                     title="Order", message="Placed", dedupe_key="order:placed:SL-0001",
                 )
-        except IntegrityError:
+        except (ValidationError, IntegrityError):
             pass
         # Same dedupe_key for a different user is allowed
         Notification.objects.create(
@@ -186,6 +187,59 @@ class NotificationModelTests(TestCase):
         qs = Notification.objects.filter(recipient=self.user)
         self.assertEqual(qs.first(), n2)
         self.assertEqual(qs.last(), n1)
+
+    def test_create_rejects_unsafe_target_url(self):
+        """Notification.objects.create() must reject unsafe target_url values."""
+        for unsafe_url in ["javascript:alert(1)", "data:text/html,<script>", "vbscript:msgbox(1)",
+                           "http://evil.com/", "https://evil.com/path", "//evil.com/path",
+                           "ftp://evil.com/", "file:///etc/passwd", "orders/my/SL-0001/"]:
+            with self.assertRaises(ValidationError):
+                Notification.objects.create(
+                    recipient=self.user, notification_type=Notification.Type.INFO,
+                    title="Unsafe", message="M", target_url=unsafe_url,
+                )
+        # No unsafe notifications should have been saved
+        self.assertEqual(Notification.objects.filter(title="Unsafe").count(), 0)
+
+    def test_save_rejects_unsafe_target_url(self):
+        """Calling save() with an unsafe target_url must be rejected."""
+        n = Notification(
+            recipient=self.user, notification_type=Notification.Type.INFO,
+            title="Unsafe", message="M", target_url="javascript:alert(1)",
+        )
+        with self.assertRaises(ValidationError):
+            n.save()
+        # The object should not exist in the database
+        self.assertEqual(Notification.objects.filter(title="Unsafe").count(), 0)
+
+    def test_save_accepts_valid_internal_url(self):
+        """Valid internal paths with query strings and fragments can be saved."""
+        n = Notification.objects.create(
+            recipient=self.user, notification_type=Notification.Type.ORDER,
+            title="Order", message="Placed", target_url="/orders/my/SL-0001/?tab=items#section",
+        )
+        self.assertEqual(n.target_url, "/orders/my/SL-0001/?tab=items#section")
+        self.assertEqual(Notification.objects.filter(title="Order").count(), 1)
+
+    def test_existing_unsafe_url_produces_no_clickable_link(self):
+        """safe_target_url returns None for unsafe URLs (second security layer)."""
+        # Simulate a pre-existing record with an unsafe URL that somehow exists in DB
+        n = Notification(
+            recipient=self.user, notification_type=Notification.Type.INFO,
+            title="Legacy", message="M", target_url="javascript:alert(1)",
+        )
+        # Can't save via ORN (save() validates), so use raw SQL to insert
+        from django.db import connection
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "INSERT INTO accounts_notification (recipient_id, notification_type, title, message, target_url, is_read, is_important, created_at) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                [self.user.pk, "info", "Legacy", "M", "javascript:alert(1)", 0, 0, timezone.now()],
+            )
+        n = Notification.objects.get(title="Legacy")
+        self.assertIsNone(n.safe_target_url)
+        # Clean up
+        n.delete()
 
     def test_safe_target_url_accepts_internal_path(self):
         n = Notification.objects.create(

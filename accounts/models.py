@@ -158,6 +158,17 @@ class Notification(models.Model):
             ),
         ]
 
+    def save(self, *args, **kwargs):
+        """Run full model validation before every save.
+
+        Django does not call full_clean() in save() or create() by default,
+        so field validators alone would not block unsafe target_url values.
+        Overriding save() ensures the validate_internal_url validator runs
+        on every creation and update path.
+        """
+        self.full_clean()
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return f"{self.title} — {self.recipient.email}"
 
