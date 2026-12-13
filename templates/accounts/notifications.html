@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Notifications — SAFALOOM{% endblock %}
+{% block content %}
+<section class="page-head notice-header">
+  <h2>Notifications</h2>
+  {% if unread_count %}
+    <span class="notice-badge">{{ unread_count }}</span>
+  {% endif %}
+</section>
+
+<div class="notice-center">
+  <div class="notice-filters">
+    <a href="{% url 'accounts:notifications' %}?filter=all{% if request.GET.page %}&page={{ request.GET.page }}{% endif %}" class="{% if filter == 'all' %}active{% endif %}">All</a>
+    <a href="{% url 'accounts:notifications' %}?filter=unread{% if request.GET.page %}&page={{ request.GET.page }}{% endif %}" class="{% if filter == 'unread' %}active{% endif %}">Unread</a>
+    <a href="{% url 'accounts:notifications' %}?filter=read{% if request.GET.page %}&page={{ request.GET.page }}{% endif %}" class="{% if filter == 'read' %}active{% endif %}">Read</a>
+    {% for type_value, type_label in types %}
+      <a href="{% url 'accounts:notifications' %}?filter={{ type_value }}{% if request.GET.page %}&page={{ request.GET.page }}{% endif %}" class="{% if filter == type_value %}active{% endif %}">{{ type_label }}</a>
+    {% endfor %}
+    {% if unread_count %}
+      <form method="post" action="{% url 'accounts:notification_read_all' %}" style="display:inline;margin-left:auto">{% csrf_token %}
+        <button type="submit" class="btn-outline" onclick="return confirm('Mark all notifications as read?')">Mark all as read</button>
+      </form>
+    {% endif %}
+  </div>
+
+  {% if page_obj %}
+  <div class="notice-list">
+    {% for n in page_obj %}
+    <div class="notice-item{% if not n.is_read %} unread{% endif %}">
+      <div class="notice-flex" style="flex:1">
+        <span class="notice-type {{ n.notification_type }}">{{ n.get_notification_type_display }}</span>
+        <h3>{{ n.title }}</h3>
+        <p>{{ n.message }}</p>
+        <div class="notice-meta">
+          {% if n.is_read %}Read {% if n.read_at %}{{ n.read_at|date:"M d, Y h:i A" }}{% endif %}{% else %}Unread{% endif %}
+          • {{ n.created_at|date:"M d, Y h:i A" }}
+          {% if n.target_url %} • <a href="{{ n.target_url }}">{{ n.target_url|truncatechars:40 }}</a>{% endif %}
+        </div>
+      </div>
+      <div class="notice-actions">
+        {% if not n.is_read %}
+        <form method="post" action="{% url 'accounts:notification_read' n.pk %}" style="margin:0">{% csrf_token %}
+          <button type="submit" class="btn-outline">Mark read</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% empty %}
+    <div class="notice-empty">
+      <p>No notifications found.</p>
+      <p><a href="{% url 'accounts:notifications' %}?filter=all">View all notifications</a></p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="pagination">
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}{% if filter != 'all' %}&filter={{ filter }}{% endif %}">‹ Prev</a>
+    {% endif %}
+    <span class="current">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}{% if filter != 'all' %}&filter={{ filter }}{% endif %}">Next ›</a>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="notice-empty">
+    <p>You have no notifications yet.</p>
+    <p>Notifications appear here when you place an order or when your order status changes.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

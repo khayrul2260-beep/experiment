@@ -4,7 +4,11 @@ from django.contrib.auth import get_user_model, login, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.core import signing
+from django.core.paginator import Paginator
+from django.db.models import Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from cart.services import merge_guest_cart
@@ -12,7 +16,7 @@ from core.ratelimit import is_rate_limited, record_failure, reset_rate_limit
 from core.safe_redirect import safe_referer
 
 from .forms import AddressForm, LoginForm, ProfileForm, RegisterForm
-from .models import Address, Profile
+from .models import Address, Notification, Profile, WishlistItem
 
 User = get_user_model()
 
@@ -212,3 +216,68 @@ def wishlist_toggle(request):
         from django.http import JsonResponse
         return JsonResponse({"action": action, "wishlist_count": (WishlistItem.objects.filter(user=request.user).count() if request.user.is_authenticated else len(request.session.get("wishlist", [])))})
     return redirect(safe_referer(request, "accounts:wishlist"))
+
+
+# -------------------- Notification Center --------------------
+
+@login_required
+def notification_list(request):
+    """Notification history page with filters and pagination."""
+    qs = (
+        Notification.objects.filter(recipient=request.user)
+        .select_related("recipient")
+        .order_by("-created_at")
+    )
+
+    # Filters
+    filter_type = request.GET.get("filter", "all")
+    if filter_type == "unread":
+        qs = qs.filter(is_read=False)
+    elif filter_type == "read":
+        qs = qs.filter(is_read=True)
+    elif filter_type in dict(Notification.Type.choices):
+        qs = qs.filter(notification_type=filter_type)
+
+    paginator = Paginator(qs, 20)
+    page_number = request.GET.get("page")
+    page_obj = paginator.get_page(page_number)
+
+    unread_count = Notification.objects.filter(recipient=request.user, is_read=False).count()
+
+    context = {
+        "page_obj": page_obj,
+        "filter": filter_type,
+        "unread_count": unread_count,
+        "types": Notification.Type.choices,
+    }
+    return render(request, "accounts/notifications.html", context)
+
+
+@login_required
+@require_POST
+def notification_read(request, pk):
+    """Mark a single notification as read. Ownership enforced."""
+    notification = get_object_or_404(Notification, pk=pk, recipient=request.user)
+    notification.mark_read()
+    if request.headers.get("X-Requested-With") == "fetch":
+        return JsonResponse({"ok": True, "read": True, "unread_count": Notification.objects.filter(recipient=request.user, is_read=False).count()})
+    messages.success(request, "Notification marked as read.")
+    return redirect("accounts:notifications")
+
+
+@login_required
+@require_POST
+def notification_read_all(request):
+    """Mark all of the user's unread notifications as read."""
+    Notification.objects.filter(recipient=request.user, is_read=False).update(is_read=True, read_at=timezone.now())
+    if request.headers.get("X-Requested-With") == "fetch":
+        return JsonResponse({"ok": True, "read_all": True, "unread_count": 0})
+    messages.success(request, "All notifications marked as read.")
+    return redirect("accounts:notifications")
+
+
+@login_required
+def notification_count(request):
+    """JSON endpoint: unread notification count for the current user."""
+    count = Notification.objects.filter(recipient=request.user, is_read=False).count()
+    return JsonResponse({"unread_count": count})

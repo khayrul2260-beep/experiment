@@ -1,5 +1,6 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 
@@ -84,3 +85,59 @@ class WishlistItem(models.Model):
     class Meta:
         constraints = [models.UniqueConstraint(fields=["user", "product"], name="uniq_wishlist_user_product")]
         ordering = ["-created_at"]
+
+
+class Notification(models.Model):
+    """Database-backed persistent notification for an authenticated user."""
+
+    class Type(models.TextChoices):
+        SUCCESS = "success", "Success"
+        INFO = "info", "Info"
+        WARNING = "warning", "Warning"
+        ERROR = "error", "Error"
+        ORDER = "order", "Order"
+        PAYMENT = "payment", "Payment"
+        ACCOUNT = "account", "Account"
+
+    recipient = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="notifications",
+    )
+    notification_type = models.CharField(
+        max_length=12, choices=Type.choices, default=Type.INFO,
+    )
+    title = models.CharField(max_length=160)
+    message = models.TextField()
+    target_url = models.CharField(max_length=500, blank=True)
+    is_read = models.BooleanField(default=False)
+    read_at = models.DateTimeField(null=True, blank=True)
+    is_important = models.BooleanField(default=False)
+    dedupe_key = models.CharField(max_length=200, blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["recipient", "is_read", "-created_at"]),
+            models.Index(fields=["-created_at"]),
+        ]
+        constraints = [
+            # Dedupe: at most one notification per recipient per dedupe_key.
+            models.UniqueConstraint(
+                fields=["recipient", "dedupe_key"],
+                condition=models.Q(dedupe_key__isnull=False),
+                name="uniq_notification_dedupe_per_recipient",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.title} — {self.recipient.email}"
+
+    def mark_read(self, commit=True):
+        """Mark this notification as read. Returns True if state changed."""
+        if not self.is_read:
+            self.is_read = True
+            self.read_at = timezone.now()
+            if commit:
+                self.save(update_fields=["is_read", "read_at"])
+            return True
+        return False

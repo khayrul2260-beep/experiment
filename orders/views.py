@@ -5,6 +5,7 @@ from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core import signing
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -18,7 +19,7 @@ from store_settings.models import DeliveryZone, DhakaLocality, Division, Distric
 from .forms import CheckoutForm
 from .models import Order
 from .services import OrderError, create_order
-from accounts.models import Address
+from accounts.models import Address, Notification
 
 
 def _checkout_items(request):
@@ -216,6 +217,22 @@ def checkout(request):
                     messages.warning(request,
                         "Your order was placed, but we couldn't update your saved address. "
                         "You can save it from your account page.")
+
+            # --- Persistent notification for successful order placement ---
+            # Runs after commit so the notification is never created for a rolled-back order.
+            if user:
+                def _notify_order_placed():
+                    from django.utils import timezone as _tz
+                    Notification.objects.create(
+                        recipient=user,
+                        notification_type=Notification.Type.ORDER,
+                        title="Order Placed — %s" % order.order_number,
+                        message="Your order %s has been placed successfully." % order.order_number,
+                        target_url="/orders/my/{}/".format(order.order_number),
+                        is_important=True,
+                        dedupe_key="order:placed:%s" % order.order_number,
+                    )
+                transaction.on_commit(_notify_order_placed)
 
             if source == "cart" and cart:
                 cart.items.all().delete()

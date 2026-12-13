@@ -9,7 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from accounts.models import User as AppUser
+from accounts.models import User as AppUser, Notification
 from catalog.models import Category, Product, ProductImage, ProductSize
 from core.models import ContactMessage, FAQ, HeroSlide, PromoBanner
 from inventory.models import StockMovement
@@ -164,6 +164,7 @@ def order_update(request, order_number):
             allowed = True
         if allowed:
             was_status = order.status
+            was_status_display = order.get_status_display()
             order.status = new_status
             if new_status == Order.Status.CANCELLED and was_status != Order.Status.CANCELLED:
                 # Restore stock exactly once (status guard above) inside a
@@ -184,6 +185,20 @@ def order_update(request, order_number):
                             note="Restored on cancellation.", created_by=request.user)
             else:
                 order.save(update_fields=["status"])
+
+            # Notify the customer of the order status change (after commit).
+            def _notify_order_status_changed(order_=order, was_status_display_=was_status_display, new_status_=new_status):
+                from accounts.models import Notification as _Notification
+                _Notification.objects.create(
+                    recipient=order_.user,
+                    notification_type=_Notification.Type.ORDER,
+                    title="Order Status Updated",
+                    message=f"Your order {order_.order_number} status changed from {was_status_display_} to {order_.get_status_display()}.",
+                    target_url="/orders/my/{}/".format(order_.order_number),
+                    is_important=new_status_ in (Order.Status.DELIVERED, Order.Status.CANCELLED),
+                    dedupe_key="order:status:%s:%s" % (order_.order_number, new_status_),
+                )
+            transaction.on_commit(_notify_order_status_changed)
         else:
             ignored.append(f"status->{new_status}")
     if new_payment in dict(Order.PaymentStatus.choices) and new_payment != order.payment_status:

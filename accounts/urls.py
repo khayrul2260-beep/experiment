@@ -19,6 +19,10 @@ urlpatterns = [
     path("password-change/", views.password_change, name="password_change"),
     path("wishlist/", views.wishlist, name="wishlist"),
     path("wishlist/toggle/", views.wishlist_toggle, name="wishlist_toggle"),
+    path("notifications/", views.notification_list, name="notifications"),
+    path("notifications/<int:pk>/read/", views.notification_read, name="notification_read"),
+    path("notifications/read-all/", views.notification_read_all, name="notification_read_all"),
+    path("notifications/count/", views.notification_count, name="notification_count"),
     path("password-reset/", auth_views.PasswordResetView.as_view(
         template_name="accounts/password_reset.html",
         success_url=reverse_lazy("accounts:password_reset_done")), name="password_reset"),

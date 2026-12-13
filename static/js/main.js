@@ -1,11 +1,120 @@
 (function () {
   "use strict";
-  function toast(msg) {
-    var t = document.getElementById("toast");
-    if (!t) return;
-    t.textContent = msg; t.hidden = false;
-    setTimeout(function () { t.hidden = true; }, 2600);
+  // -------------------- Global Toast System --------------------
+  // Types: success, error, warning, info.
+  // Auto-dismiss after ~2s (important toasts stay until dismissed).
+  // Dedupe by message text. Stacked, close button, screen-reader friendly.
+  var TOAST_TTL_MS = 2000;
+  var toastQueue = [];
+  var shownMessages = new Set(); // dedupe
+
+  var TYPE_STYLE = {
+    success: { bg: "#065f46", fg: "#ecfdf5", border: "#10b981" },
+    error:   { bg: "#7f1d1d", fg: "#fef2f2", border: "#ef4444" },
+    warning: { bg: "#713f12", fg: "#fffbeb", border: "#f59e0b" },
+    info:    { bg: "#0f172a", fg: "#f8fafc", border: "#38bdf8" },
+  };
+
+  function createToast(msg, type, important) {
+    var style = TYPE_STYLE[type] || TYPE_STYLE.info;
+    var wrapper = document.createElement("div");
+    wrapper.className = "toast toast-" + type;
+    wrapper.setAttribute("role", "alert");
+    wrapper.setAttribute("aria-live", "polite");
+    wrapper.style.background = style.bg;
+    wrapper.style.color = style.fg;
+    wrapper.style.border = "1px solid " + style.border;
+
+    var text = document.createElement("span");
+    text.textContent = msg;
+    wrapper.appendChild(text);
+
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "toast-close";
+    close.setAttribute("aria-label", "Dismiss");
+    close.innerHTML = "&times;";
+    close.style.background = "none";
+    close.style.border = "none";
+    close.style.color = style.fg;
+    close.style.fontSize = "1.25rem";
+    close.style.lineHeight = "1";
+    close.style.padding = "0 0.4rem";
+    close.style.marginLeft = "0.75rem";
+    close.style.cursor = "pointer";
+    close.onclick = function () { dismissToast(wrapper); };
+    wrapper.appendChild(close);
+
+    var timer = null;
+    if (!important) {
+      timer = setTimeout(function () { dismissToast(wrapper); }, TOAST_TTL_MS);
+    }
+
+    wrapper._timer = timer;
+    return wrapper;
   }
+
+  function dismissToast(el) {
+    if (el._timer) { clearTimeout(el._timer); el._timer = null; }
+    var msg = el.querySelector("span");
+    if (msg) shownMessages.delete(msg.textContent);
+    el.style.opacity = "0";
+    el.style.transition = "opacity 0.25s ease";
+    setTimeout(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+      updateContainerVisibility();
+    }, 250);
+  }
+
+  function updateContainerVisibility() {
+    var container = document.getElementById("toastContainer");
+    if (!container) return;
+    container.hidden = toastQueue.length === 0;
+  }
+
+  function toast(msg, type, important) {
+    if (!msg) return;
+    if (shownMessages.has(msg)) return; // dedupe
+    shownMessages.add(msg);
+
+    var container = document.getElementById("toastContainer");
+    if (!container) return;
+
+    var el = createToast(msg, type, important);
+    toastQueue.push(el);
+    container.appendChild(el);
+    container.hidden = false;
+
+    // Animate in
+    el.style.opacity = "0";
+    el.style.transform = "translateY(10px)";
+    el.style.transition = "opacity 0.25s ease, transform 0.25s ease";
+    requestAnimationFrame(function () {
+      el.style.opacity = "1";
+      el.style.transform = "translateY(0)";
+    });
+  }
+
+  // -------------------- Django Messages → Toasts --------------------
+  function initDjangoMessages() {
+    var dataEl = document.getElementById("djangoMessagesData");
+    if (!dataEl) return;
+    var messages = [];
+    try { messages = JSON.parse(dataEl.textContent || "[]"); } catch (e) { return; }
+    messages.forEach(function (item) {
+      var level = (item.level || "info").toLowerCase();
+      var type = "info";
+      if (level === "success") type = "success";
+      else if (level === "error") type = "error";
+      else if (level === "warning") type = "warning";
+      toast(item.message, type);
+    });
+    // Remove the script tag so it isn't re-processed
+    dataEl.parentNode.removeChild(dataEl);
+  }
+
+  initDjangoMessages();
+
   // Mobile menu (storefront + dashboard sidebar)
   var menuBtn = document.getElementById("menuBtn");
   var mobileNav = document.getElementById("mobileNav");
@@ -119,36 +228,36 @@
   });
 })();
 
-  // Checkout: live delivery-charge estimate by district (display only —
-  // the server always recomputes the authoritative charge on submit).
-  var deliveryDataEl = document.getElementById("deliveryZonesData");
-  var districtSelect = document.querySelector('#checkoutForm [name="district"]');
-  if (deliveryDataEl && districtSelect && window.__SAFALOOM_DELIVERY__) {
-    var zones = {};
-    try { zones = JSON.parse(deliveryDataEl.textContent || "{}"); } catch (e) { zones = {}; }
-    var cfg = window.__SAFALOOM_DELIVERY__;
-    function updateDeliveryDisplay() {
-      var district = (districtSelect.value || "").toLowerCase();
-      var charge = zones[district] !== undefined ? zones[district] : cfg.defaultCharge;
-      var subtotal = parseFloat(cfg.subtotal) || 0;
-      var discount = parseFloat(cfg.discount) || 0;
-      var afterDiscount = subtotal - discount;
-      var threshold = parseFloat(cfg.freeThreshold);
-      var delivery = (!isNaN(threshold) && threshold > 0 && afterDiscount >= threshold) ? 0 : (parseFloat(charge) || 0);
-      var total = afterDiscount + delivery;
-      var deliveryText = delivery === 0 ? "Free" : "৳" + delivery.toFixed(2).replace(/\.00$/, "");
-      var dc = document.getElementById("deliveryChargeText");
-      var sd = document.getElementById("summaryDelivery");
-      var st = document.getElementById("summaryTotal");
-      var btn = document.getElementById("placeOrderBtn");
-      if (dc) dc.textContent = deliveryText;
-      if (sd) sd.textContent = deliveryText;
-      if (st) st.textContent = total.toFixed(2).replace(/\.00$/, "");
-      if (btn) btn.textContent = "Place Order — ৳" + total.toFixed(2).replace(/\.00$/, "");
-    }
-    districtSelect.addEventListener("change", updateDeliveryDisplay);
-    updateDeliveryDisplay();
+// Checkout: live delivery-charge estimate by district (display only —
+// the server always recomputes the authoritative charge on submit).
+var deliveryDataEl = document.getElementById("deliveryZonesData");
+var districtSelect = document.querySelector('#checkoutForm [name="district"]');
+if (deliveryDataEl && districtSelect && window.__SAFALOOM_DELIVERY__) {
+  var zones = {};
+  try { zones = JSON.parse(deliveryDataEl.textContent || "{}"); } catch (e) { zones = {}; }
+  var cfg = window.__SAFALOOM_DELIVERY__;
+  function updateDeliveryDisplay() {
+    var district = (districtSelect.value || "").toLowerCase();
+    var charge = zones[district] !== undefined ? zones[district] : cfg.defaultCharge;
+    var subtotal = parseFloat(cfg.subtotal) || 0;
+    var discount = parseFloat(cfg.discount) || 0;
+    var afterDiscount = subtotal - discount;
+    var threshold = parseFloat(cfg.freeThreshold);
+    var delivery = (!isNaN(threshold) && threshold > 0 && afterDiscount >= threshold) ? 0 : (parseFloat(charge) || 0);
+    var total = afterDiscount + delivery;
+    var deliveryText = delivery === 0 ? "Free" : "৳" + delivery.toFixed(2).replace(/\.00$/, "");
+    var dc = document.getElementById("deliveryChargeText");
+    var sd = document.getElementById("summaryDelivery");
+    var st = document.getElementById("summaryTotal");
+    var btn = document.getElementById("placeOrderBtn");
+    if (dc) dc.textContent = deliveryText;
+    if (sd) sd.textContent = deliveryText;
+    if (st) st.textContent = total.toFixed(2).replace(/\.00$/, "");
+    if (btn) btn.textContent = "Place Order — ৳" + total.toFixed(2).replace(/\.00$/, "");
   }
+  districtSelect.addEventListener("change", updateDeliveryDisplay);
+  updateDeliveryDisplay();
+}
 
 (function () {
   "use strict";
