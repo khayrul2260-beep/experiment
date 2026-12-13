@@ -203,7 +203,19 @@ def checkout(request):
             # --- Save/update customer's default address only after successful order ---
             user = request.user if request.user.is_authenticated else None
             if user:
-                _persist_address_after_order(user, order, form.cleaned_data)
+                try:
+                    _persist_address_after_order(user, order, form.cleaned_data)
+                except Exception as exc:
+                    # Address persistence failed AFTER the order was already committed.
+                    # Do not fail the checkout — the order succeeded. Log and warn
+                    # the customer without claiming the address was saved.
+                    import logging
+                    logger = logging.getLogger(__name__)
+                    logger.exception("Failed to persist saved address after successful order %s: %s",
+                                     order.order_number, exc)
+                    messages.warning(request,
+                        "Your order was placed, but we couldn't update your saved address. "
+                        "You can save it from your account page.")
 
             if source == "cart" and cart:
                 cart.items.all().delete()
@@ -243,6 +255,7 @@ def _persist_address_after_order(user, order, cleaned):
 
     existing_default = (
         Address.objects.filter(user=user, is_default=True)
+        .select_for_update()
         .order_by("-created_at")
         .first()
     )

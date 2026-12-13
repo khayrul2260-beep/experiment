@@ -315,11 +315,19 @@
   var areaSel = form.querySelector('[name="local_area"]');
   if (!divisionSel || !districtSel || !areaSel) return;
 
+  // Abort restoration if the customer manually interacts with any dropdown.
+  var userInteracted = false;
+  [divisionSel, districtSel, areaSel].forEach(function (sel) {
+    sel.addEventListener("change", function () { userInteracted = true; });
+    sel.addEventListener("click", function () { userInteracted = true; });
+  });
+
   // Wait up to `timeoutMs` for a select to have options beyond its placeholder.
   function optionsReady(sel, timeoutMs) {
     return new Promise(function (resolve) {
       var start = Date.now();
       function check() {
+        if (userInteracted) { resolve("user"); return; }
         if (sel.options.length > 1) { resolve(true); return; }
         if (Date.now() - start > timeoutMs) { resolve(false); return; }
         setTimeout(check, 40);
@@ -328,14 +336,36 @@
     });
   }
 
+  function showRestorationNotice(msg) {
+    var el = document.getElementById("autofillNotice");
+    if (!el) {
+      el = document.createElement("p");
+      el.id = "autofillNotice";
+      el.style.marginTop = "10px";
+      el.style.padding = "8px";
+      el.style.background = "#fdecea";
+      el.style.color = "#9b2226";
+      el.style.border = "1px solid #fecaca";
+      el.style.borderRadius = "4px";
+      el.style.fontSize = "0.9rem";
+      var firstLabel = form.querySelector("label");
+      if (firstLabel && firstLabel.parentNode) {
+        firstLabel.parentNode.insertBefore(el, firstLabel.parentNode.firstChild);
+      }
+    }
+    el.textContent = msg;
+    el.hidden = false;
+  }
+
   function restoreChain() {
+    if (userInteracted) return;
     if (autofill.division_id) {
       divisionSel.value = autofill.division_id;
     }
     // Step 1: division → load districts
     divisionSel.dispatchEvent(new Event("change"));
     optionsReady(districtSel, 3000).then(function (ready) {
-      if (!ready) return; // network error or no districts
+      if (ready === "user" || !ready) return;
       if (autofill.district_id) {
         districtSel.value = autofill.district_id;
       }
@@ -343,16 +373,22 @@
       districtSel.dispatchEvent(new Event("change"));
       return optionsReady(areaSel, 3000);
     }).then(function (ready) {
-      if (!ready) return;
+      if (ready === "user" || !ready) {
+        if (!ready) {
+          showRestorationNotice("Saved address partially loaded — please check your district and local area selections.");
+        }
+        return;
+      }
       if (autofill.local_area) {
         var found = Array.from(areaSel.options).some(function (o) { return o.value === autofill.local_area; });
         if (found) {
           areaSel.value = autofill.local_area;
+        } else {
+          showRestorationNotice("Saved local area is no longer available — please select a valid one.");
         }
-        // If the saved local area is inactive/invalid, leave blank for manual selection.
       }
     }).catch(function () {
-      // Silently ignore: customer can still select manually.
+      showRestorationNotice("Could not restore saved address — please select your delivery details manually.");
     });
   }
 

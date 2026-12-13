@@ -54,6 +54,14 @@ class Address(models.Model):
 
     class Meta:
         ordering = ["-is_default", "-created_at"]
+        constraints = [
+            # Ensure a customer can have at most one default shipping address.
+            models.UniqueConstraint(
+                fields=["user"],
+                condition=models.Q(is_default=True),
+                name="uniq_default_address_per_user",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.label} — {self.district}"

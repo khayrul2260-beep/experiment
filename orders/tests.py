@@ -425,3 +425,82 @@ class ReturningCustomerAutoFillTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(Order.objects.filter(user=self.user).count(), 0)
         self.assertEqual(Address.objects.filter(user=self.user).count(), 0)
+
+    # --- Transaction safety: address persistence failure must not fail checkout ---
+    def test_address_persistence_failure_does_not_fail_checkout(self):
+        from unittest import mock
+        self._add_item()
+        # Mock _persist_address_after_order to raise an exception
+        with mock.patch("orders.views._persist_address_after_order",
+                        side_effect=Exception("DB connection lost")):
+            r = self._checkout_post(local_area="l:%d" % self.locality_gulshan.pk)
+        # Order succeeded: redirect to success page (not a 500)
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(Order.objects.filter(user=self.user).count(), 1)
+        # Address was NOT persisted (exception was raised before save)
+        self.assertEqual(Address.objects.filter(user=self.user).count(), 0)
+        # Customer received a warning message on the success page
+        order = Order.objects.latest("created_at")
+        r2 = self.client.get(reverse("orders:success", args=[order.order_number]))
+        self.assertContains(r2, "saved address")
+
+    # --- Default address integrity: DB constraint prevents multiple defaults ---
+    def test_db_constraint_prevents_multiple_default_addresses(self):
+        from django.db import IntegrityError, transaction
+        # Create first default address
+        Address.objects.create(
+            user=self.user, label="Home", full_name="First", phone="01811111111",
+            district="Dhaka", area="Gulshan", address="First address",
+            is_default=True, division=self.div_dhaka, district_ref=self.district_dhaka,
+            dhaka_locality=self.locality_gulshan)
+        # Creating a second default should violate the DB constraint
+        try:
+            with transaction.atomic():
+                Address.objects.create(
+                    user=self.user, label="Work", full_name="Second", phone="01822222222",
+                    district="Dhaka", area="Banani", address="Second address",
+                    is_default=True, division=self.div_dhaka, district_ref=self.district_dhaka,
+                    dhaka_locality=self.locality_gulshan)
+        except IntegrityError:
+            pass
+        # Only one default exists
+        self.assertEqual(Address.objects.filter(user=self.user, is_default=True).count(), 1)
+
+    # --- Default address integrity: repeated checkout updates single default ---
+    def test_repeated_checkout_updates_single_default_address(self):
+        self._add_item()
+        r1 = self._checkout_post(local_area="l:%d" % self.locality_gulshan.pk)
+        self.assertEqual(r1.status_code, 302)
+        self.assertEqual(Address.objects.filter(user=self.user, is_default=True).count(), 1)
+        addr1 = Address.objects.filter(user=self.user).first()
+        self.assertEqual(addr1.full_name, "Buyer")
+
+        # Second order with different details
+        self.size.stock = 5
+        self.size.save(update_fields=["stock"])
+        self._add_item()
+        r2 = self._checkout_post(local_area="l:%d" % self.locality_gulshan.pk,
+                                 full_name="New Name", phone="01899999999", address="New Address")
+        self.assertEqual(r2.status_code, 302)
+        # Still exactly one default address (updated, not duplicated)
+        self.assertEqual(Address.objects.filter(user=self.user).count(), 1)
+        self.assertEqual(Address.objects.filter(user=self.user, is_default=True).count(), 1)
+        addr2 = Address.objects.filter(user=self.user).first()
+        self.assertEqual(addr2.full_name, "New Name")
+        self.assertEqual(addr2.phone, "01899999999")
+        self.assertEqual(addr2.address, "New Address")
+
+    # --- Default address integrity: non-default address creation is allowed ---
+    def test_non_default_address_can_coexist_with_default(self):
+        Address.objects.create(
+            user=self.user, label="Home", full_name="Default", phone="01811111111",
+            district="Dhaka", area="Gulshan", address="Default addr",
+            is_default=True, division=self.div_dhaka, district_ref=self.district_dhaka,
+            dhaka_locality=self.locality_gulshan)
+        # A non-default address for the same user is fine
+        addr2 = Address.objects.create(
+            user=self.user, label="Work", full_name="Work", phone="01822222222",
+            district="Chattogram", area="Agrabad", address="Work addr",
+            is_default=False, division=self.div_chittogram, district_ref=self.district_chittogram)
+        self.assertEqual(Address.objects.filter(user=self.user).count(), 2)
+        self.assertEqual(Address.objects.filter(user=self.user, is_default=True).count(), 1)
