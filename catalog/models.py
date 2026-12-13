@@ -38,8 +38,18 @@ class Category(models.Model):
     def save(self, *a, **kw):
         # Preserve existing slug on unrelated updates; generate only when blank,
         # slugify manual edits, and de-duplicate against the DB.
-        self.slug = unique_slug(Category, self.name, pk=self.pk, provided_slug=self.slug or "", max_length=120)
-        super().save(*a, **kw)
+        # Bounded retry on IntegrityError protects against concurrent duplicate
+        # slug creation (two requests picking the same slug before either saves).
+        from django.db import IntegrityError, transaction
+        max_retries = 5
+        for attempt in range(max_retries):
+            self.slug = unique_slug(Category, self.name, pk=self.pk, provided_slug=self.slug or "", max_length=120)
+            try:
+                with transaction.atomic():
+                    return super().save(*a, **kw)
+            except IntegrityError:
+                if attempt == max_retries - 1:
+                    raise
 
     def descendant_ids(self):
         ids = []
@@ -123,8 +133,20 @@ class Product(models.Model):
         return self.name
 
     def save(self, *a, **kw):
-        self.slug = unique_slug(Product, self.name, pk=self.pk, provided_slug=self.slug or "", max_length=220)
-        super().save(*a, **kw)
+        # Preserve existing slug on unrelated updates; generate only when blank,
+        # slugify manual edits, and de-duplicate against the DB.
+        # Bounded retry on IntegrityError protects against concurrent duplicate
+        # slug creation (two requests picking the same slug before either saves).
+        from django.db import IntegrityError, transaction
+        max_retries = 5
+        for attempt in range(max_retries):
+            self.slug = unique_slug(Product, self.name, pk=self.pk, provided_slug=self.slug or "", max_length=220)
+            try:
+                with transaction.atomic():
+                    return super().save(*a, **kw)
+            except IntegrityError:
+                if attempt == max_retries - 1:
+                    raise
 
     @property
     def effective_low_stock_threshold(self):
