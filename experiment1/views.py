@@ -3621,7 +3621,7 @@ def checkout_page(request):
         # =========================================================
 
         if not request.user.is_authenticated:
-
+        
             request.session["guest_checkout_data"] = {
                 "full_name": full_name,
                 "phone": phone,
@@ -3631,7 +3631,12 @@ def checkout_page(request):
                 "area": area,
                 "delivery_note": delivery_note,
             }
-
+        
+            # Allow guest to view only this newly created order
+            request.session[
+                f"track_order_verified_{order.order_number}"
+            ] = True
+        
             request.session.modified = True
 
             checkout_customer_data = request.session[
@@ -3921,6 +3926,143 @@ def my_orders_page(request):
         context
     )
 
+# =========================================================
+# TRACK ORDER — VERIFY ORDER NUMBER + PHONE
+# =========================================================
+
+def track_order_page(request):
+
+    error = None
+
+    if request.method == "POST":
+
+        order_number = request.POST.get(
+            "order_number", ""
+        ).strip()
+
+        phone = request.POST.get(
+            "phone", ""
+        ).strip()
+
+        if not order_number or not phone:
+
+            error = "Please enter both order number and phone number."
+
+        else:
+
+            order = (
+                Order.objects
+                .filter(
+                    order_number=order_number,
+                    phone=phone,
+                )
+                .first()
+            )
+
+            if order:
+
+                # Store verification in the user's server-side session.
+                session_key = (
+                    f"track_order_verified_{order.order_number}"
+                )
+
+                request.session[session_key] = True
+
+                return redirect(
+                    "guest_order_details",
+                    order_number=order.order_number,
+                )
+
+            error = (
+                "We could not verify your order. "
+                "Please check both details and try again."
+            )
+
+    return render(
+        request,
+        "customer/track_order.html",
+        {
+            "error": error,
+        }
+    )
+
+# =========================================================
+# TRACKED ORDER DETAILS — READ ONLY
+# =========================================================
+
+def guest_order_details_page(request, order_number):
+
+    session_key = (
+        f"track_order_verified_{order_number}"
+    )
+
+    if not request.session.get(session_key):
+
+        return redirect("track_order")
+
+    order = get_object_or_404(
+        Order.objects.prefetch_related("items"),
+        order_number=order_number,
+    )
+
+    tracking_steps = [
+        {
+            "key": "Pending",
+            "title": "Order Placed",
+            "description": "Your order has been received successfully.",
+        },
+        {
+            "key": "Confirmed",
+            "title": "Order Confirmed",
+            "description": "Your order has been confirmed by SAFALOOM.",
+        },
+        {
+            "key": "Processing",
+            "title": "Processing",
+            "description": "Your order is being prepared for shipment.",
+        },
+        {
+            "key": "Shipped",
+            "title": "Shipped",
+            "description": "Your order has been handed over for delivery.",
+        },
+        {
+            "key": "Delivered",
+            "title": "Delivered",
+            "description": "Your order has been delivered successfully.",
+        },
+    ]
+
+    if order.status != "Cancelled":
+
+        current_index = next(
+            (
+                index
+                for index, step in enumerate(tracking_steps)
+                if step["key"] == order.status
+            ),
+            0,
+        )
+
+        for index, step in enumerate(tracking_steps):
+
+            if index < current_index:
+                step["state"] = "completed"
+
+            elif index == current_index:
+                step["state"] = "current"
+
+            else:
+                step["state"] = "upcoming"
+
+    return render(
+        request,
+        "customer/guest_order_details.html",
+        {
+            "order": order,
+            "tracking_steps": tracking_steps,
+        }
+    )
 
 # =========================================================
 # ORDER DETAILS

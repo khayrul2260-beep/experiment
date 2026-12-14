@@ -1160,38 +1160,6 @@
 
 
 
-                        {% comment %} <!-- Online Payment -->
-
-                        <label class="payment-option">
-
-                            <input
-                                type="radio"
-                                name="payment_method"
-                                value="Online"
-
-                                {% if request.POST.payment_method == "Online" %}
-                                    checked
-                                {% endif %}
-                            >
-
-                            <span class="payment-option-radio"></span>
-
-
-                            <span class="payment-option-content">
-
-                                <strong>
-                                    Online Payment
-                                </strong>
-
-                                <small>
-                                    Pay securely online.
-                                </small>
-
-                            </span>
-
-                        </label>
- {% endcomment %}
-
                     </div>
 
                 </section>
@@ -1952,8 +1920,11 @@ document.addEventListener(
          */
 
         const orderDetailsUrl =
-            "{% url 'order_details' order.order_number %}";
-
+            "{% if is_guest_checkout %}"
+            + "{% url 'guest_order_details' order.order_number %}"
+            + "{% else %}"
+            + "{% url 'order_details' order.order_number %}"
+            + "{% endif %}";
 
         /*
          * -----------------------------------------------------

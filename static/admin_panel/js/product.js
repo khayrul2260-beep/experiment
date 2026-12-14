@@ -5,8 +5,7 @@ function openDeleteModal(id,name){
 
     document.getElementById("productName").innerHTML=name;
 
-    document.getElementById("deleteLink").href="/admin_dashboard/delete/"+id+"/";
-
+    document.getElementById("deleteForm").action="/admin_dashboard/delete/" + id + "/";
 }
 
 function closeDeleteModal(){

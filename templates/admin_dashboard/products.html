@@ -229,12 +229,16 @@ Dashboard
                     Cancel
                 </button>
 
-                <a
-                    id="deleteLink"
-                    class="modal-delete-btn"
-                >
-                    Delete Product
-                </a>
+                <form id="deleteForm" method="POST">
+                    {% csrf_token %}
+                    <button
+                        type="submit"
+                        id="deleteLink"
+                        class="modal-delete-btn"
+                    >
+                        Delete Product
+                    </button>
+                </form>
 
             </div>
 

@@ -499,7 +499,7 @@ class Order(models.Model):
                 )
     
                 order_number = (
-                    f"NAFI-{date_part}-{random_part}"
+                    f"SAFALOOM-{date_part}-{random_part}"
                 )
     
                 if not Order.objects.filter(

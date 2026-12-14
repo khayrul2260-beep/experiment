@@ -1,0 +1,142 @@
+
+{% extends 'customer/master/base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmed | SAFALOOM{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'customer/css/order_confirmation.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="nafi-order-success-overlay">
+
+    <div class="nafi-order-success-modal">
+
+        <!-- SUCCESS ANIMATION -->
+
+        <div class="nafi-success-icon" aria-hidden="true">
+
+            <svg
+                class="nafi-success-svg"
+                viewBox="0 0 200 200"
+                xmlns="http://www.w3.org/2000/svg"
+            >
+
+                <g class="success-ambient">
+                    <circle cx="100" cy="100" r="65"/>
+                    <circle cx="100" cy="100" r="48"/>
+                </g>
+
+                <circle
+                    class="success-ring-base"
+                    cx="100"
+                    cy="100"
+                    r="64"
+                />
+
+                <circle
+                    class="success-ring-soft"
+                    cx="100"
+                    cy="100"
+                    r="64"
+                />
+
+                <circle
+                    class="success-ring"
+                    cx="100"
+                    cy="100"
+                    r="64"
+                />
+
+                <path
+                    class="success-check-glow"
+                    d="M68 102.5 L90 124 L133 76"
+                />
+
+                <path
+                    class="success-check"
+                    d="M68 102.5 L90 124 L133 76"
+                />
+
+                <circle
+                    class="success-pulse"
+                    cx="100"
+                    cy="100"
+                    r="64"
+                />
+
+                <circle
+                    class="success-pulse-outer"
+                    cx="100"
+                    cy="100"
+                    r="64"
+                />
+
+                <circle class="success-spark" cx="47" cy="76" r="1.4"/>
+                <circle class="success-spark" cx="151" cy="78" r="1.2"/>
+                <circle class="success-spark" cx="142" cy="132" r="1"/>
+
+                <circle
+                    class="success-spark success-spark-light"
+                    cx="58"
+                    cy="128"
+                    r="1"
+                />
+
+            </svg>
+
+        </div>
+
+
+        <!-- SUCCESS CONTENT -->
+
+        <div class="nafi-success-content">
+
+            <span class="nafi-success-brand">
+                SAFALOOM
+            </span>
+
+            <h1>
+                Order Confirmed
+            </h1>
+
+            <p class="nafi-success-message">
+                Thank you for shopping with SAFALOOM.
+                Your order has been successfully placed.
+            </p>
+
+
+            <!-- ORDER NUMBER -->
+
+            <div class="nafi-success-order">
+
+                <span>
+                    ORDER NUMBER
+                </span>
+
+                <strong>
+                    #{{ order.order_number }}
+                </strong>
+
+            </div>
+
+            <p class="nafi-success-redirect">
+                Redirecting to your order details...
+            </p>
+
+            <a
+                href="{{ order_details_url }}"
+                class="nafi-success-continue"
+            >
+                View Order Details
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

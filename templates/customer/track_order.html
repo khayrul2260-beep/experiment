@@ -1,0 +1,192 @@
+
+{% extends "customer/master/base.html" %}
+
+{% block title %}
+Track Your Order | SAFALOOM
+{% endblock %}
+
+{% block content %}
+
+<style>
+.track-order-page {
+    min-height: 75vh;
+    padding: 70px 20px 90px;
+    background: #050505;
+    color: #fff;
+}
+
+.track-order-container {
+    width: min(620px, 100%);
+    margin: 0 auto;
+}
+
+.track-order-heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.track-order-heading span {
+    color: #777;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+}
+
+.track-order-heading h1 {
+    margin: 12px 0;
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: clamp(42px, 8vw, 64px);
+    font-weight: 600;
+    color: #fff;
+}
+
+.track-order-heading p {
+    color: #888;
+    font-size: 15px;
+}
+
+.track-order-card {
+    padding: 35px;
+    background: #0c0c0c;
+    border: 1px solid #242424;
+}
+
+.track-order-field {
+    margin-bottom: 22px;
+}
+
+.track-order-field label {
+    display: block;
+    margin-bottom: 9px;
+    color: #aaa;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+}
+
+.track-order-field input {
+    width: 100%;
+    padding: 15px 16px;
+    background: #080808;
+    color: #fff;
+    border: 1px solid #303030;
+    border-radius: 0;
+    outline: none;
+}
+
+.track-order-field input:focus {
+    border-color: #888;
+    box-shadow: none;
+}
+
+.track-order-submit {
+    width: 100%;
+    padding: 16px;
+    margin-top: 5px;
+    background: #fff;
+    color: #050505;
+    border: 1px solid #fff;
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    transition: .3s ease;
+}
+
+.track-order-submit:hover {
+    background: #4d8dff;
+    border-color: #4d8dff;
+    color: #fff;
+}
+
+.track-order-error {
+    margin-bottom: 22px;
+    padding: 13px 15px;
+    background: #241010;
+    border: 1px solid #542222;
+    color: #ffb6b6;
+    font-size: 13px;
+}
+
+.track-order-note {
+    margin-top: 22px;
+    color: #777;
+    font-size: 12px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .track-order-page {
+        padding: 55px 15px 65px;
+    }
+
+    .track-order-card {
+        padding: 25px 20px;
+    }
+}
+</style>
+
+<section class="track-order-page">
+    <div class="track-order-container">
+
+        <div class="track-order-heading">
+            <span>SAFALOOM ORDER SUPPORT</span>
+            <h1>TRACK YOUR ORDER</h1>
+            <p>Enter your order details to check your delivery progress.</p>
+        </div>
+
+        <div class="track-order-card">
+
+            {% if error %}
+                <div class="track-order-error" role="alert">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="track-order-field">
+                    <label for="order_number">ORDER NUMBER</label>
+                    <input
+                        type="text"
+                        id="order_number"
+                        name="order_number"
+                        placeholder="Enter your order number"
+                        value="{{ request.POST.order_number|default:'' }}"
+                        maxlength="30"
+                        autocomplete="off"
+                        required
+                    >
+                </div>
+
+                <div class="track-order-field">
+                    <label for="phone">PHONE NUMBER</label>
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        placeholder="Enter the phone number used at checkout"
+                        value="{{ request.POST.phone|default:'' }}"
+                        maxlength="30"
+                        autocomplete="tel"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="track-order-submit">
+                    TRACK ORDER
+                </button>
+            </form>
+
+            <p class="track-order-note">
+                For your privacy, both your order number and checkout phone
+                number must match before order information can be displayed.
+            </p>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

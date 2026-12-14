@@ -23,7 +23,7 @@ def generate_product_code():
             )
         )
 
-        code = f"NAFI-KK-{year}-{random_code}"
+        code = f"SAFALOOM-KK-{year}-{random_code}"
 
         if not ProductsModel.objects.filter(product_code=code).exists():
             return code

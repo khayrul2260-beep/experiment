@@ -352,13 +352,17 @@
                         Cancel
                     </button>
                 
-                    <a
-                        id="categoryDeleteLink"
-                        class="modal-delete-btn"
-                    >
-                        Delete Category
-                    </a>
-                
+                    <form id="categoryDeleteForm" method="POST">
+                        {% csrf_token %}
+                        <button
+                            type="submit"
+                            id="categoryDeleteLink"
+                            class="modal-delete-btn"
+                        >
+                            Delete Category
+                        </button>
+                    </form>
+
                 </div>
             
             </div>

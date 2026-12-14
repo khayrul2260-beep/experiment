@@ -26,10 +26,12 @@ urlpatterns = [
 
 
     path("my-orders/", my_orders_page, name="my_orders"),
+    path("track-order/", track_order_page, name="track_order"),
+    path("track-order/<str:order_number>/",guest_order_details_page,name="guest_order_details",),
     path("order-details/<str:order_number>/", order_details_page, name="order_details"),
     path("order-details/<str:order_number>/return-exchange/", request_return_exchange, name="request_return_exchange"),
     path("order-details/<str:order_number>/cancel/", cancel_order, name="cancel_order"),
-    
+
     path("wishlist/", wishlist_page, name="wishlist_page"),
     path("wishlist/toggle/<int:product_id>/", add_to_wishlist, name="add_to_wishlist"),
     path("new-arrivals/", new_arrivals_page, name="new_arrivals_page"),

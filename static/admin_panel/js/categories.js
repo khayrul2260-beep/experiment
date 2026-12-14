@@ -4,9 +4,8 @@ function openCategoryDeleteModal(id, name) {
 
     document.getElementById("categoryName").innerHTML = name;
 
-    document.getElementById("categoryDeleteLink").href = "/admin_dashboard/categories/delete/" + id + "/";
+    document.getElementById("categoryDeleteForm").action="/admin_dashboard/categories/delete/" + id + "/";
 }
-
 
 function closeCategoryDeleteModal() {
 
