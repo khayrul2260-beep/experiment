@@ -423,6 +423,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =========================================================
+       GET CURRENT DELIVERY LOCATION
+    ========================================================= */
+
+    function getDeliveryLocation() {
+
+        const citySelect =
+            document.getElementById("city");
+
+        const areaSelect =
+            document.getElementById("area");
+
+        return {
+            city: citySelect ? citySelect.value : "",
+            area: areaSelect ? areaSelect.value : ""
+        };
+
+    }
+
+    /* =========================================================
        SERVER POST REQUEST
     ========================================================= */
 
@@ -548,7 +567,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         await sendPostRequest(
                             couponForm.action,
                             {
-                                code: code
+                                code: code,
+                                ...getDeliveryLocation()
                             }
                         );
 
@@ -698,9 +718,9 @@ document.addEventListener("DOMContentLoaded", () => {
                         data
                     } =
                         await sendPostRequest(
-                            removeUrl
+                            removeUrl,
+                            getDeliveryLocation()
                         );
-
 
                     /* -------------------------------------
                        REMOVE FAILED
@@ -1341,3 +1361,115 @@ document.addEventListener(
 
     }
 );
+
+
+/* =========================================================
+   SAFALOOM — LIVE DELIVERY CHARGE CALCULATION
+========================================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const citySelect = document.getElementById("city");
+    const areaSelect = document.getElementById("area");
+
+    const deliveryElement =
+        document.getElementById("checkout-delivery");
+
+    const totalElement =
+        document.getElementById("checkout-total");
+
+    const subtotalElement =
+        document.getElementById("checkout-subtotal");
+
+    const discountElement =
+        document.getElementById("checkout-discount");
+
+    const dhakaAreasElement =
+        document.getElementById("dhaka-city-areas-data");
+
+    if (
+        !citySelect ||
+        !areaSelect ||
+        !deliveryElement ||
+        !totalElement ||
+        !subtotalElement ||
+        !dhakaAreasElement
+    ) {
+        return;
+    }
+
+    let dhakaCityAreas = [];
+
+    try {
+        dhakaCityAreas = JSON.parse(
+            dhakaAreasElement.textContent
+        );
+    } catch (error) {
+        console.error(
+            "SAFALOOM: Unable to load Dhaka City areas.",
+            error
+        );
+        return;
+    }
+
+    const insideCharge = Number(
+        deliveryElement.dataset.insideDhakaCharge || 0
+    );
+
+    const outsideCharge = Number(
+        deliveryElement.dataset.outsideDhakaCharge || 0
+    );
+
+    function updateDeliveryCharge() {
+
+        const city = citySelect.value;
+        const area = areaSelect.value;
+
+        let deliveryCharge = 0;
+
+        if (city && area) {
+
+            if (
+                city === "Dhaka" &&
+                dhakaCityAreas.includes(area)
+            ) {
+                deliveryCharge = insideCharge;
+            } else {
+                deliveryCharge = outsideCharge;
+            }
+
+        }
+
+        const subtotal = Number(
+            subtotalElement.textContent || 0
+        );
+
+        const discount = discountElement
+            ? Number(discountElement.textContent || 0)
+            : 0;
+
+        const total = Math.max(
+            0,
+            subtotal + deliveryCharge - discount
+        );
+
+        deliveryElement.textContent =
+            deliveryCharge.toFixed(2);
+
+        totalElement.textContent =
+            total.toFixed(2);
+    }
+
+    citySelect.addEventListener(
+        "change",
+        updateDeliveryCharge
+    );
+
+    areaSelect.addEventListener(
+        "change",
+        updateDeliveryCharge
+    );
+
+    updateDeliveryCharge();
+
+});

@@ -521,7 +521,23 @@ class OrderSettings(models.Model):
         default=24,
         help_text="Return / Exchange request window in hours."
     )
+    inside_dhaka_charge = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0
+    )
 
+    outside_dhaka_charge = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0
+    )
+
+    return_exchange_policy = models.TextField(
+        blank=True,
+        default="",
+        help_text="Return and Exchange policy displayed to customers."
+    )
     updated_at = models.DateTimeField(
         auto_now=True
     )
@@ -550,7 +566,10 @@ class OrderSettings(models.Model):
             defaults={
                 "return_exchange_window_hours": 24,
                 "delivery_min_days": 3,
-                "delivery_max_days": 5
+                "delivery_max_days": 5,
+                "inside_dhaka_charge": 0,
+                "outside_dhaka_charge": 0,
+                "return_exchange_policy": ""
             }
         )
 

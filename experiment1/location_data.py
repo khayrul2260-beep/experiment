@@ -927,28 +927,8 @@ DHAKA_CITY_AREAS = [
     "Sarulia",
 
     # -------------------------
-    # Savar / Ashulia
-    # -------------------------
-    "Savar",
-    "Ashulia",
-    "Dhamsona",
-    "Baipail",
-    "Nabinagar",
-    "Hemayetpur",
-    "Amin Bazar",
-
-    # -------------------------
-    # Keraniganj
-    # -------------------------
-    "Keraniganj",
-    "Zinzira",
-    "Hasnabad",
-    "Kalatia",
-
-    # -------------------------
     # Other important areas
     # -------------------------
-    "Kawran Bazar",
     "Shahbagh",
     "Ramna",
     "Segunbagicha",

@@ -21,6 +21,7 @@ from django.core.paginator import Paginator
 import secrets
 import hashlib
 from django.contrib.auth.models import Group
+from decimal import Decimal, InvalidOperation
 
 def dashboard_page(request):
 
@@ -4452,71 +4453,72 @@ def delete_home_slide(request, slide_id):
 
     return redirect("home_management")
 
+
 def delivery_settings_page(request):
 
     settings = OrderSettings.get_settings()
 
     if request.method == "POST":
 
-        delivery_min_days = request.POST.get(
-            "delivery_min_days",
-            ""
-        ).strip()
-
-        delivery_max_days = request.POST.get(
-            "delivery_max_days",
-            ""
-        ).strip()
-
+        # Delivery days
         try:
             delivery_min_days = int(
-                delivery_min_days
+                request.POST.get("delivery_min_days", "").strip()
             )
-
             delivery_max_days = int(
-                delivery_max_days
+                request.POST.get("delivery_max_days", "").strip()
             )
 
         except (TypeError, ValueError):
-
-            messages.error(
-                request,
-                "Please enter valid delivery days."
-            )
-
-            return redirect(
-                "delivery_settings_page"
-            )
+            messages.error(request, "Please enter valid delivery days.")
+            return redirect("delivery_settings_page")
 
         if delivery_min_days < 1:
-
-            messages.error(
-                request,
-                "Minimum delivery days must be at least 1."
-            )
-
-            return redirect(
-                "delivery_settings_page"
-            )
+            messages.error(request, "Minimum delivery days must be at least 1.")
+            return redirect("delivery_settings_page")
 
         if delivery_max_days < delivery_min_days:
-
             messages.error(
                 request,
                 "Maximum delivery days cannot be less than minimum delivery days."
             )
+            return redirect("delivery_settings_page")
 
-            return redirect(
-                "delivery_settings_page"
+        # Delivery charges
+        try:
+            inside_dhaka_charge = Decimal(
+                request.POST.get("inside_dhaka_charge", "").strip()
+            )
+            outside_dhaka_charge = Decimal(
+                request.POST.get("outside_dhaka_charge", "").strip()
             )
 
-        settings.delivery_min_days = (
-            delivery_min_days
-        )
+            if (
+                not inside_dhaka_charge.is_finite()
+                or not outside_dhaka_charge.is_finite()
+                or inside_dhaka_charge < 0
+                or outside_dhaka_charge < 0
+            ):
+                raise InvalidOperation
 
-        settings.delivery_max_days = (
-            delivery_max_days
-        )
+        except (InvalidOperation, TypeError, ValueError):
+            messages.error(
+                request,
+                "Please enter valid non-negative delivery charges."
+            )
+            return redirect("delivery_settings_page")
+
+        # Return & Exchange policy
+        return_exchange_policy = request.POST.get(
+            "return_exchange_policy", ""
+        ).strip()
+
+        # Save all settings
+        settings.delivery_min_days = delivery_min_days
+        settings.delivery_max_days = delivery_max_days
+        settings.inside_dhaka_charge = inside_dhaka_charge
+        settings.outside_dhaka_charge = outside_dhaka_charge
+        settings.return_exchange_policy = return_exchange_policy
 
         settings.save()
 
@@ -4525,9 +4527,7 @@ def delivery_settings_page(request):
             "Delivery settings updated successfully."
         )
 
-        return redirect(
-            "delivery_settings_page"
-        )
+        return redirect("delivery_settings_page")
 
     context = {
         "settings": settings,
@@ -4539,6 +4539,7 @@ def delivery_settings_page(request):
         "admin_dashboard/delivery_settings.html",
         context
     )
+
 
 @require_POST
 def promote_customer_to_staff(request, user_id):

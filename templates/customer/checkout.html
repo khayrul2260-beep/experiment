@@ -1480,9 +1480,14 @@
                         </span>
 
                         <strong>
-                            ৳<span id="checkout-delivery">
+                            ৳ <span
+                                id="checkout-delivery"
+                                data-inside-dhaka-charge="{{ inside_dhaka_charge }}"
+                                data-outside-dhaka-charge="{{ outside_dhaka_charge }}"
+                            >
                                 {{ delivery_charge|floatformat:2 }}
                             </span>
+
                         </strong>
 
                     </div>
@@ -1879,6 +1884,7 @@
      EXISTING CHECKOUT JAVASCRIPT
 ========================================================== -->
 {{ district_areas|json_script:"district-areas-data" }}
+{{ dhaka_city_areas|json_script:"dhaka-city-areas-data" }}
 <script src="{% static 'customer/js/checkout.js' %}"></script>
 
 

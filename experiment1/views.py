@@ -10,8 +10,11 @@ from decimal import Decimal
 from datetime import timedelta
 from django.utils import timezone
 from .coupon_utils import validate_coupon
-from .location_data import DISTRICT_AREAS, DISTRICTS
-
+from .location_data import (
+    DISTRICT_AREAS,
+    DISTRICTS,
+    DHAKA_CITY_AREAS,
+)
 
 
 def add_business_days(start_date, business_days):
@@ -252,6 +255,32 @@ def _get_buy_now_cart_items(request):
             total_price=total_price,
         )
     ]
+
+# =========================================================
+# DELIVERY CHARGE CALCULATION
+# =========================================================
+
+def _get_delivery_charge(city="", area=""):
+
+    # No delivery location selected
+    if not city or not area:
+        return Decimal("0.00")
+
+    settings = OrderSettings.get_settings()
+
+    # Inside Dhaka City
+    if (
+        city == "Dhaka"
+        and area in DHAKA_CITY_AREAS
+    ):
+        return Decimal(
+            str(settings.inside_dhaka_charge)
+        )
+
+    # Outside Dhaka City
+    return Decimal(
+        str(settings.outside_dhaka_charge)
+    )
 # =========================================================
 # CART PRICING + COUPON SUMMARY
 # =========================================================
@@ -260,7 +289,9 @@ def _get_cart_pricing(
     request,
     cart_items,
     is_guest=False,
-    is_buy_now=False
+    is_buy_now=False,
+    city="",
+    area=""
 ):
 
     subtotal = Decimal("0.00")
@@ -279,13 +310,15 @@ def _get_cart_pricing(
     # DEFAULT VALUES
     # -----------------------------------------------------
 
-    delivery_charge = Decimal("0.00")
+    delivery_charge = _get_delivery_charge(
+        city,
+        area
+    )
 
     discount = Decimal("0.00")
 
     coupon = None
 
-    # Separate coupon session for Buy Now and Normal Cart
     coupon_session_key = (
         "buy_now_coupon_code"
         if is_buy_now
@@ -320,10 +353,6 @@ def _get_cart_pricing(
             request.session.modified = True
 
             coupon = None
-
-        # -------------------------------------------------
-        # RE-VALIDATE COUPON
-        # -------------------------------------------------
 
         if coupon:
 
@@ -362,9 +391,7 @@ def _get_cart_pricing(
 
     if total_amount < Decimal("0.00"):
 
-        total_amount = Decimal(
-            "0.00"
-        )
+        total_amount = Decimal("0.00")
 
     # -----------------------------------------------------
     # RETURN PRICING DATA
@@ -372,25 +399,17 @@ def _get_cart_pricing(
 
     return {
         "subtotal": subtotal,
-
         "coupon": coupon,
-
         "coupon_code": (
             coupon.code
             if coupon
             else ""
         ),
-
         "discount": discount,
-
         "delivery_charge": delivery_charge,
-
         "total_amount": total_amount,
-
         "coupon_error": coupon_error,
     }
-
-
 
 # =========================================================
 # HOME MAIN
@@ -2007,13 +2026,12 @@ def all_products_page(request):
 # APPLY COUPON
 # =========================================================
 
-@require_POST
+
 def apply_coupon(request):
     code = request.POST.get("code", "").strip()
 
-    # =====================================================
-    # DETECT CHECKOUT TYPE
-    # =====================================================
+    city = request.POST.get("city", "").strip()
+    area = request.POST.get("area", "").strip()
 
     is_buy_now = bool(
         request.session.get("buy_now_checkout")
@@ -2025,16 +2043,10 @@ def apply_coupon(request):
         else "coupon_code"
     )
 
-    # =====================================================
-    # GET CURRENT ITEMS
-    # =====================================================
-
     if is_buy_now:
-
         cart_items = _get_buy_now_cart_items(request)
 
     elif request.user.is_authenticated:
-
         cart = Cart.objects.filter(
             user=request.user
         ).first()
@@ -2050,28 +2062,23 @@ def apply_coupon(request):
         )
 
     else:
-
         cart_items = _get_guest_cart_items(request)
 
     if not cart_items:
-
         return JsonResponse({
             "success": False,
             "message": "Your cart is empty.",
         }, status=400)
-
-    # =====================================================
-    # CALCULATE SUBTOTAL
-    # =====================================================
 
     subtotal = Decimal("0.00")
 
     for item in cart_items:
         subtotal += Decimal(str(item.total_price))
 
-    # =====================================================
-    # VALIDATE COUPON
-    # =====================================================
+    delivery_charge = _get_delivery_charge(
+        city,
+        area
+    )
 
     result = validate_coupon(
         code,
@@ -2079,39 +2086,29 @@ def apply_coupon(request):
     )
 
     if not result["valid"]:
-
         request.session.pop(
             coupon_session_key,
             None
         )
-
         request.session.modified = True
+
+        total_amount = subtotal + delivery_charge
 
         return JsonResponse({
             "success": False,
             "message": result["message"],
             "subtotal": str(subtotal),
             "discount": "0.00",
-            "delivery_charge": "0.00",
-            "total_amount": str(subtotal),
+            "delivery_charge": str(delivery_charge),
+            "total_amount": str(total_amount),
         }, status=400)
-
-    # =====================================================
-    # STORE COUPON IN CORRECT SESSION
-    # =====================================================
 
     coupon = result["coupon"]
 
     request.session[coupon_session_key] = coupon.code
     request.session.modified = True
 
-    # =====================================================
-    # CALCULATE FINAL TOTAL
-    # =====================================================
-
     discount = result["discount"]
-
-    delivery_charge = Decimal("0.00")
 
     total_amount = (
         subtotal
@@ -2122,33 +2119,18 @@ def apply_coupon(request):
     if total_amount < Decimal("0.00"):
         total_amount = Decimal("0.00")
 
-    # =====================================================
-    # RESPONSE
-    # =====================================================
-
     return JsonResponse({
-
         "success": True,
-
         "message": result["message"],
-
         "coupon_code": coupon.code,
-
         "discount_type": coupon.discount_type,
-
-        "discount_value": str(
-            coupon.discount_value
-        ),
-
+        "discount_value": str(coupon.discount_value),
         "subtotal": str(subtotal),
-
         "discount": str(discount),
-
         "delivery_charge": str(delivery_charge),
-
         "total_amount": str(total_amount),
-
     })
+
 
 # =========================================================
 # CLEAR COUPON
@@ -2156,10 +2138,8 @@ def apply_coupon(request):
 
 @require_POST
 def clear_coupon(request):
-
-    # =====================================================
-    # DETECT CHECKOUT TYPE
-    # =====================================================
+    city = request.POST.get("city", "").strip()
+    area = request.POST.get("area", "").strip()
 
     is_buy_now = bool(
         request.session.get("buy_now_checkout")
@@ -2171,16 +2151,10 @@ def clear_coupon(request):
         else "coupon_code"
     )
 
-    # =====================================================
-    # GET CURRENT CART ITEMS
-    # =====================================================
-
     if is_buy_now:
-
         cart_items = _get_buy_now_cart_items(request)
 
     elif request.user.is_authenticated:
-
         cart = Cart.objects.filter(
             user=request.user
         ).first()
@@ -2196,63 +2170,35 @@ def clear_coupon(request):
         )
 
     else:
-
         cart_items = _get_guest_cart_items(request)
-
-    # =====================================================
-    # CALCULATE SUBTOTAL
-    # =====================================================
 
     subtotal = Decimal("0.00")
 
     for item in cart_items:
-
-        subtotal += Decimal(
-            str(item.total_price)
-        )
-
-    # =====================================================
-    # REMOVE CORRECT COUPON SESSION
-    # =====================================================
+        subtotal += Decimal(str(item.total_price))
 
     request.session.pop(
         coupon_session_key,
         None
     )
-
     request.session.modified = True
 
-    # =====================================================
-    # FINAL PRICING
-    # =====================================================
-
-    delivery_charge = Decimal("0.00")
+    delivery_charge = _get_delivery_charge(
+        city,
+        area
+    )
 
     discount = Decimal("0.00")
 
-    total_amount = (
-        subtotal
-        + delivery_charge
-    )
-
-    # =====================================================
-    # RESPONSE
-    # =====================================================
+    total_amount = subtotal + delivery_charge
 
     return JsonResponse({
-
         "success": True,
-
         "message": "Coupon removed successfully.",
-
         "subtotal": str(subtotal),
-
         "discount": str(discount),
-
         "delivery_charge": str(delivery_charge),
-
         "total_amount": str(total_amount),
-
     })
 
 # =========================================================
@@ -2300,6 +2246,9 @@ def checkout_page(request):
 
     delivery_min_days = order_settings.delivery_min_days
     delivery_max_days = order_settings.delivery_max_days
+    inside_dhaka_charge = order_settings.inside_dhaka_charge
+    outside_dhaka_charge = order_settings.outside_dhaka_charge
+    dhaka_city_areas = list(DHAKA_CITY_AREAS)
     # =====================================================
     # CHECKOUT CUSTOMER DATA
     # =====================================================
@@ -2403,7 +2352,9 @@ def checkout_page(request):
             is_guest=(
                 is_buy_now or not request.user.is_authenticated
             ),
-            is_buy_now=is_buy_now
+            is_buy_now=is_buy_now,
+            city=checkout_customer_data["city"],
+            area=checkout_customer_data["area"]
         )
 
         context = {
@@ -2414,6 +2365,9 @@ def checkout_page(request):
             "checkout_customer_data": checkout_customer_data,
             "districts": DISTRICTS,
             "district_areas": DISTRICT_AREAS,
+            "dhaka_city_areas": dhaka_city_areas,
+            "inside_dhaka_charge": inside_dhaka_charge,
+            "outside_dhaka_charge": outside_dhaka_charge,
             "delivery_min_days": delivery_min_days,
             "delivery_max_days": delivery_max_days,
             "subtotal": pricing["subtotal"],
@@ -2572,9 +2526,10 @@ def checkout_page(request):
                     request,
                     cart_items,
                     is_guest=True,
-                    is_buy_now=True
+                    is_buy_now=True,
+                    city=city,
+                    area=area
                 )
-
                 context = {
                     "cart": cart,
                     "cart_items": cart_items,
@@ -2584,6 +2539,9 @@ def checkout_page(request):
                     "checkout_customer_data": checkout_customer_data,
                     "districts": DISTRICTS,
                     "district_areas": DISTRICT_AREAS,
+                    "dhaka_city_areas": dhaka_city_areas,
+                    "inside_dhaka_charge": inside_dhaka_charge,
+                    "outside_dhaka_charge": outside_dhaka_charge,
                     "delivery_min_days": delivery_min_days,
                     "delivery_max_days": delivery_max_days,
                     "subtotal": pricing["subtotal"],
@@ -2641,7 +2599,9 @@ def checkout_page(request):
 
                 pricing = _get_cart_pricing(
                     request,
-                    cart_items
+                    cart_items,
+                    city=city,
+                    area=area
                 )
 
                 checkout_customer_data = (
@@ -2665,7 +2625,9 @@ def checkout_page(request):
                     "districts": DISTRICTS,
                     
                     "district_areas": DISTRICT_AREAS,
-
+                    "dhaka_city_areas": dhaka_city_areas,
+                    "inside_dhaka_charge": inside_dhaka_charge,
+                    "outside_dhaka_charge": outside_dhaka_charge,
                     "delivery_min_days": delivery_min_days,
 
                     "delivery_max_days": delivery_max_days,
@@ -2737,9 +2699,10 @@ def checkout_page(request):
             pricing = _get_cart_pricing(
                 request,
                 cart_items,
-                is_guest=True
+                is_guest=True,
+                city=city,
+                area=area
             )
-
 
             # ---------------------------------------------
             # CONTEXT
@@ -2760,7 +2723,9 @@ def checkout_page(request):
                 "districts": DISTRICTS,
                 
                 "district_areas": DISTRICT_AREAS,
-
+                "dhaka_city_areas": dhaka_city_areas,
+                "inside_dhaka_charge": inside_dhaka_charge,
+                "outside_dhaka_charge": outside_dhaka_charge,
                 "delivery_min_days": delivery_min_days,
 
                 "delivery_max_days": delivery_max_days,
@@ -3016,8 +2981,13 @@ def checkout_page(request):
 
                 # Delivery charge will be implemented later.
 
-                delivery_charge = Decimal(
-                    "0.00"
+                # =================================================
+                # DELIVERY CHARGE
+                # =================================================
+
+                delivery_charge = _get_delivery_charge(
+                    city,
+                    area
                 )
 
 
@@ -3631,12 +3601,12 @@ def checkout_page(request):
                 "area": area,
                 "delivery_note": delivery_note,
             }
-        
+
             # Allow guest to view only this newly created order
             request.session[
                 f"track_order_verified_{order.order_number}"
             ] = True
-        
+
             request.session.modified = True
 
             checkout_customer_data = request.session[
@@ -3902,7 +3872,6 @@ def checkout_page(request):
         "customer/checkout.html",
         context
     )
-
 
 
 def my_orders_page(request):
