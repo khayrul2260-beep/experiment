@@ -1,3 +1,4 @@
+
 {% extends "customer/master/base.html" %}
 
 {% load static %}
@@ -11,7 +12,8 @@
 {% block extra_css %}
     <link rel="stylesheet" href="{% static 'customer/css/contact.css' %}">
 {% endblock %}
-    
+
+
 {% block content %}
 
 <main class="nafi-contact-page">
@@ -26,6 +28,7 @@
 
         <!-- =================================================
              01 — GET IN TOUCH
+             KEEP EXISTING DESIGN
         ================================================== -->
 
         {% if section.name == "main" %}
@@ -33,7 +36,7 @@
             <section
                 class="contact-main-section"
                 id="contact-main"
-             >
+            >
 
                 <div class="contact-main-content">
 
@@ -240,6 +243,7 @@
 
         <!-- =================================================
              02 — CONTACT INFORMATION
+             KEEP EXISTING DESIGN
         ================================================== -->
 
         {% if section.name == "info" %}
@@ -375,6 +379,7 @@
 
         <!-- =================================================
              03 — HOW CAN WE HELP
+             NEW EDITORIAL DESIGN
         ================================================== -->
 
         {% if section.name == "help" %}
@@ -390,7 +395,7 @@
                     <div class="contact-section-heading">
 
                         <span class="contact-eyebrow">
-                            SUPPORT
+                            CUSTOMER ASSISTANCE
                         </span>
 
                         <h2 class="contact-section-title">
@@ -415,18 +420,24 @@
 
                             {% for service in services %}
 
-                                <div class="contact-service-item">
+                                <article class="contact-service-item">
 
 
-                                    {% if service.icon %}
+                                    <div class="contact-service-top">
 
-                                        <div class="contact-service-icon">
+                                        {% if service.icon %}
 
-                                            <i class="{{ service.icon }}"></i>
+                                            <span class="contact-service-icon">
+                                                <i class="{{ service.icon }}"></i>
+                                            </span>
 
-                                        </div>
+                                        {% endif %}
 
-                                    {% endif %}
+                                        <span class="contact-service-number">
+                                            {{ forloop.counter|stringformat:"02d" }}
+                                        </span>
+
+                                    </div>
 
 
                                     <div class="contact-service-content">
@@ -437,11 +448,18 @@
 
 
                                         {% if service.description %}
-
-                                            <p>
-                                                {{ service.description }}
-                                            </p>
-
+                                            <div class="contact-service-description-wrapper">
+                                                <p class="contact-service-description">
+                                                    {{ service.description }}
+                                                </p>
+                                                <button
+                                                    type="button"
+                                                    class="contact-service-read-more"
+                                                    aria-expanded="false"
+                                                >
+                                                    Read More
+                                                </button>
+                                            </div>
                                         {% endif %}
 
                                     </div>
@@ -451,7 +469,7 @@
                                         →
                                     </span>
 
-                                </div>
+                                </article>
 
                             {% endfor %}
 
@@ -467,68 +485,172 @@
 
 
 
+
+
         <!-- =================================================
-             04 — FAQ
+             05 — SUPPORT QUICK LINKS
+             REPLACES OLD FINAL CTA
         ================================================== -->
 
-        {% if section.name == "faq" %}
+        {% if section.name == "final" %}
 
             <section
-                class="contact-faq-section"
-                id="faq"
+                class="contact-support-section"
+                id="contact-support-links"
             >
 
                 <div class="contact-section-container">
 
 
-                    <div class="contact-section-heading">
+                    <div class="contact-support-heading">
 
                         <span class="contact-eyebrow">
-                            SUPPORT
+                            SAFALOOM SUPPORT
                         </span>
 
-                        <h2 class="contact-section-title">
-                            {{ contact_page.faq_title }}
+                        <h2 class="contact-support-title">
+                            HOW CAN WE HELP YOU?
                         </h2>
+
+                        <p class="contact-support-description">
+                            Find the information and assistance
+                            you need through our Support Center.
+                        </p>
 
                     </div>
 
-                    {% if faqs %}
 
-                        <div class="contact-faq-list">
-
-                            {% for faq in faqs %}
-
-                                <details class="contact-faq-item">
-
-                                    <summary>
-
-                                        <span class="contact-faq-question">
-                                            {{ faq.question }}
-                                        </span>
-
-                                        <span class="contact-faq-plus">
-                                            +
-                                        </span>
-
-                                    </summary>
+                    <div class="contact-support-links">
 
 
-                                    <div class="contact-faq-answer">
+                        <!-- FAQ -->
 
-                                        <p>
-                                            {{ faq.answer|linebreaksbr }}
-                                        </p>
+                        <a
+                            href="{% url 'support_center' %}#support-faq"
+                            class="contact-support-link"
+                        >
 
-                                    </div>
+                            <span class="contact-support-link-left">
 
-                                </details>
+                                <span class="contact-support-link-number">
+                                    01
+                                </span>
 
-                            {% endfor %}
+                                <span class="contact-support-link-content">
 
-                        </div>
+                                    <span class="contact-support-link-title">
+                                        Frequently Asked Questions
+                                    </span>
 
-                    {% endif %}
+                                    <span class="contact-support-link-description">
+                                        Find answers to common questions.
+                                    </span>
+
+                                </span>
+
+                            </span>
+
+                            <span class="contact-support-link-arrow">
+                                ↗
+                            </span>
+
+                        </a>
+
+
+
+                        <!-- RULES & GUIDELINES -->
+
+                        <a
+                            href="{% url 'support_center' %}#support-rules"
+                            class="contact-support-link"
+                        >
+
+                            <span class="contact-support-link-left">
+
+                                <span class="contact-support-link-number">
+                                    02
+                                </span>
+
+                                <span class="contact-support-link-content">
+
+                                    <span class="contact-support-link-title">
+                                        Rules &amp; Guidelines
+                                    </span>
+
+                                    <span class="contact-support-link-description">
+                                        Explore our policies and service guidelines.
+                                    </span>
+
+                                </span>
+
+                            </span>
+
+                            <span class="contact-support-link-arrow">
+                                ↗
+                            </span>
+
+                        </a>
+
+
+
+                        <!-- CONTACT BY MESSAGE -->
+
+                        <a
+                            href="{% url 'support_center' %}#support-contact"
+                            class="contact-support-link"
+                        >
+
+                            <span class="contact-support-link-left">
+
+                                <span class="contact-support-link-number">
+                                    03
+                                </span>
+
+                                <span class="contact-support-link-content">
+
+                                    <span class="contact-support-link-title">
+                                        Contact by Message
+                                    </span>
+
+                                    <span class="contact-support-link-description">
+                                        Get in touch with our support team.
+                                    </span>
+
+                                </span>
+
+                            </span>
+
+                            <span class="contact-support-link-arrow">
+                                ↗
+                            </span>
+
+                        </a>
+
+                    </div>
+
+
+
+                    <!-- MAIN SUPPORT CENTER BUTTON -->
+
+                    <div class="contact-support-footer">
+
+                        <a
+                            href="{% url 'support_center' %}"
+                            class="contact-support-main-btn"
+                        >
+
+                            <span>
+                                SUPPORT
+                            </span>
+
+                            <span>
+                                →
+                            </span>
+
+                        </a>
+
+                    </div>
+
 
                 </div>
 
@@ -536,10 +658,9 @@
 
         {% endif %}
 
-
-
         <!-- =================================================
-             05 — STAY CONNECTED
+             04 — STAY CONNECTED
+             NEW EDITORIAL DESIGN
         ================================================== -->
 
         {% if section.name == "social" %}
@@ -552,132 +673,77 @@
                 <div class="contact-section-container">
 
 
-                    <div class="contact-section-heading">
-
-                        <span class="contact-eyebrow">
-                            SAFALOOM COMMUNITY
-                        </span>
-
-                        <h2 class="contact-section-title">
-                            {{ contact_page.social_title }}
-                        </h2>
+                    <div class="contact-social-layout">
 
 
-                        {% if contact_page.social_description %}
+                        <div class="contact-social-heading">
 
-                            <p class="contact-section-description">
-                                {{ contact_page.social_description }}
-                            </p>
+                            <span class="contact-eyebrow">
+                                SAFALOOM COMMUNITY
+                            </span>
 
-                        {% endif %}
+                            <h2 class="contact-section-title">
+                                {{ contact_page.social_title }}
+                            </h2>
 
-                    </div>
+
+                            {% if contact_page.social_description %}
+
+                                <p class="contact-section-description">
+                                    {{ contact_page.social_description }}
+                                </p>
+
+                            {% endif %}
+
+                        </div>
 
 
-                    {% if social_links %}
+                        {% if social_links %}
 
-                        <div class="contact-social-list">
+                            <div class="contact-social-list">
 
-                            {% for social in social_links %}
+                                {% for social in social_links %}
 
-                                <a
-                                    href="{{ social.url }}"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="contact-social-item"
-                                >
+                                    <a
+                                        href="{{ social.url }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="contact-social-item"
+                                    >
 
-                                    <span class="contact-social-left">
+                                        <span class="contact-social-left">
+
+
+                                            <span class="contact-social-platform">
+                                                {{ social.platform }}
+                                            </span>
+
+                                        </span>
 
 
                                         {% if social.icon %}
 
                                             <span class="contact-social-icon">
-
                                                 <i class="{{ social.icon }}"></i>
+                                            </span>
 
+                                        {% else %}
+
+                                            <span class="contact-social-arrow">
+                                                ↗
                                             </span>
 
                                         {% endif %}
 
+                                    </a>
 
-                                        <span class="contact-social-platform">
-                                            {{ social.platform }}
-                                        </span>
+                                {% endfor %}
 
-                                    </span>
+                            </div>
 
+                        {% endif %}
 
-                                    <span class="contact-social-arrow">
-                                        ↗
-                                    </span>
-
-                                </a>
-
-                            {% endfor %}
-
-                        </div>
-
-                    {% endif %}
-
-                </div>
-
-            </section>
-
-        {% endif %}
-
-
-
-        <!-- =================================================
-             06 — FINAL CTA
-        ================================================== -->
-
-        {% if section.name == "final" %}
-
-            <section
-                class="contact-final-section"
-                id="contact-final"
-            >
-
-                <div class="contact-final-content">
-
-
-                    {% if contact_page.final_title %}
-
-                        <h2 class="contact-final-title">
-                            {{ contact_page.final_title }}
-                        </h2>
-
-                    {% endif %}
-
-
-                    {% if contact_page.final_description %}
-
-                        <p class="contact-final-description">
-                            {{ contact_page.final_description }}
-                        </p>
-
-                    {% endif %}
-
-
-                    {% if contact_page.final_button_text %}
-
-                        <a
-                            href="{{ contact_page.final_button_link|default:'#contact-main' }}"
-                            class="contact-final-btn"
-                        >
-
-                            <span>
-                                {{ contact_page.final_button_text }}
-                            </span>
-
-                            <span>
-                                →
-                            </span>
-
-                        </a>
-
-                    {% endif %}
+                    </div>
 
                 </div>
 
@@ -690,5 +756,49 @@
 
 
 </main>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
 
+    const descriptions = document.querySelectorAll(
+        ".contact-service-description-wrapper"
+    );
+
+    descriptions.forEach(function (wrapper) {
+
+        const description = wrapper.querySelector(
+            ".contact-service-description"
+        );
+
+        const button = wrapper.querySelector(
+            ".contact-service-read-more"
+        );
+
+        if (!description || !button) return;
+
+        // Check whether description exceeds 5 lines
+        if (description.scrollHeight > description.clientHeight + 1) {
+            button.classList.add("is-visible");
+        }
+
+        button.addEventListener("click", function () {
+
+            const isExpanded = description.classList.toggle(
+                "is-expanded"
+            );
+
+            button.textContent = isExpanded
+                ? "Read Less"
+                : "Read More";
+
+            button.setAttribute(
+                "aria-expanded",
+                isExpanded ? "true" : "false"
+            );
+
+        });
+
+    });
+
+});
+</script>
 {% endblock %}

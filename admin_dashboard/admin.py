@@ -235,3 +235,136 @@ class AboutPageAdmin(admin.ModelAdmin):
             },
         ),
     )
+
+
+# =========================================================
+# SAFALOOM SUPPORT CENTER ADMIN
+# =========================================================
+
+@admin.register(HelpCenterSettings)
+class HelpCenterSettingsAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "id",
+        "is_published",
+        "whatsapp_is_active",
+        "messenger_is_active",
+        "updated_at",
+    )
+
+    fieldsets = (
+        ("Hero Section", {
+            "fields": (
+                "hero_eyebrow",
+                "hero_title",
+                "hero_description",
+                "search_placeholder",
+            )
+        }),
+
+        ("WhatsApp Support", {
+            "fields": (
+                "whatsapp_is_active",
+                "whatsapp_number",
+            )
+        }),
+
+        ("Messenger Support", {
+            "fields": (
+                "messenger_is_active",
+                "messenger_url",
+            )
+        }),
+
+        ("Other Contact Options", {
+            "fields": (
+                "phone_is_active",
+                "support_phone",
+                "email_is_active",
+                "support_email",
+            )
+        }),
+
+        ("Support Information", {
+            "fields": (
+                "support_hours",
+                "response_time",
+            )
+        }),
+
+        ("Publishing", {
+            "fields": (
+                "is_published",
+                "updated_at",
+            )
+        }),
+    )
+
+    readonly_fields = ("updated_at",)
+
+
+@admin.register(HelpCategory)
+class HelpCategoryAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "title",
+        "slug",
+        "display_order",
+        "is_active",
+    )
+
+    list_editable = (
+        "display_order",
+        "is_active",
+    )
+
+    search_fields = ("title", "description")
+    prepopulated_fields = {"slug": ("title",)}
+
+
+@admin.register(HelpArticle)
+class HelpArticleAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "title",
+        "category",
+        "is_featured",
+        "is_published",
+        "display_order",
+    )
+
+    list_filter = (
+        "category",
+        "is_featured",
+        "is_published",
+    )
+
+    list_editable = (
+        "is_featured",
+        "is_published",
+        "display_order",
+    )
+
+    search_fields = ("title", "content")
+    prepopulated_fields = {"slug": ("title",)}
+
+
+@admin.register(HelpFAQ)
+class HelpFAQAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "question",
+        "category",
+        "display_order",
+        "is_active",
+    )
+
+    list_filter = ("category", "is_active")
+
+    list_editable = (
+        "display_order",
+        "is_active",
+    )
+
+    search_fields = ("question", "answer")
+

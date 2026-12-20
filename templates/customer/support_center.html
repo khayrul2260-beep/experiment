@@ -1,0 +1,475 @@
+
+{% extends "customer/master/base.html" %}
+{% load static %}
+
+{% block title %}Help & Support | SAFALOOM{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'customer/css/support_center.css' %}">
+{% endblock %}
+
+
+{% block content %}
+
+<div class="support-page">
+
+    <!-- =========================================
+         HERO SECTION
+         Existing Global Hero Design
+    ========================================== -->
+
+    <div class="all-pages-header">
+        <span class="all-pages-eyebrow">
+            SAFALOOM SUPPORT
+        </span>
+
+        <h1>
+            SERVICES
+        </h1>
+    </div>
+
+
+    <!-- =========================================
+         QUICK NAVIGATION
+    ========================================== -->
+
+    <nav class="support-navigation" aria-label="Support navigation">
+
+        <a href="{% url 'track_order' %}">
+            <span>TRACK ORDER</span>
+            <i class="bi bi-arrow-up-right"></i>
+        </a>
+
+        <a href="#support-guides">
+            <span>HELP & GUIDES</span>
+            <i class="bi bi-arrow-down-right"></i>
+        </a>
+
+        <a href="#support-faq">
+            <span>FAQ</span>
+            <i class="bi bi-arrow-down-right"></i>
+        </a>
+
+        <a href="#support-contact">
+            <span>CONTACT</span>
+            <i class="bi bi-arrow-down-right"></i>
+        </a>
+
+    </nav>
+
+
+
+    <!-- =========================================
+         01 — HELP & GUIDES
+    ========================================== -->
+
+    <section class="support-section" id="support-guides">
+
+        <div class="support-heading">
+
+            <div class="support-heading-main">
+
+                <span class="support-eyebrow">
+                    CUSTOMER INFORMATION
+                </span>
+
+                <h2>Help & Guides</h2>
+
+                <p>
+                    Explore our guides to find useful information
+                    about orders, payments, delivery and more.
+                </p>
+
+            </div>
+
+            <span class="support-section-number">01</span>
+
+        </div>
+
+
+        <div class="support-guide-list">
+
+            {% for category in categories %}
+
+                {% if category.articles.all %}
+
+                    <div class="support-guide-category">
+
+                        <div class="support-category-header">
+
+                            <h3>{{ category.title }}</h3>
+
+                            {% if category.description %}
+                                <p>{{ category.description }}</p>
+                            {% endif %}
+
+                        </div>
+
+
+                        <div class="support-items">
+
+                            {% for article in category.articles.all %}
+
+                                {% if article.is_published %}
+
+                                    <details class="support-item">
+
+                                        <summary>
+
+                                            <span class="support-item-title">
+                                                {{ article.title }}
+                                            </span>
+
+                                            <span class="support-item-toggle"
+                                                  aria-hidden="true">
+                                                <i class="bi bi-plus"></i>
+                                            </span>
+
+                                        </summary>
+
+
+                                        <div class="support-item-content">
+
+                                            <div class="support-content-inner">
+                                                {{ article.content|safe }}
+                                            </div>
+
+                                        </div>
+
+                                    </details>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+            {% empty %}
+
+                <div class="support-empty">
+                    <p>
+                        Help guides are currently unavailable.
+                    </p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =========================================
+         02 — FREQUENTLY ASKED QUESTIONS
+    ========================================== -->
+
+    {% if faqs %}
+
+    <section class="support-section" id="support-faq">
+
+        <div class="support-heading">
+
+            <div class="support-heading-main">
+
+                <span class="support-eyebrow">
+                    QUICK ANSWERS
+                </span>
+
+                <h2>Frequently Asked Questions</h2>
+
+                <p>
+                    Find answers to common questions from our customers.
+                </p>
+
+            </div>
+
+            <span class="support-section-number">02</span>
+
+        </div>
+
+
+        <div class="support-faq-list">
+
+            {% for faq in faqs %}
+
+                <details class="support-item">
+
+                    <summary>
+
+                        <span class="support-item-title">
+                            {{ faq.question }}
+                        </span>
+
+                        <span class="support-item-toggle"
+                              aria-hidden="true">
+                            <i class="bi bi-plus"></i>
+                        </span>
+
+                    </summary>
+
+
+                    <div class="support-item-content">
+
+                        <div class="support-content-inner">
+                            {{ faq.answer|safe }}
+                        </div>
+
+                    </div>
+
+                </details>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+
+
+    <!-- =========================================
+         03 — CONTACT SUPPORT
+    ========================================== -->
+
+    {% if support %}
+
+    <section class="support-section" id="support-contact">
+
+        <div class="support-heading">
+
+            <div class="support-heading-main">
+
+                <span class="support-eyebrow">
+                    PERSONAL ASSISTANCE
+                </span>
+
+                <h2>Contact Support</h2>
+
+                <p>
+                    Need further assistance? Our support team
+                    is here to help.
+                </p>
+
+            </div>
+
+            <span class="support-section-number">03</span>
+
+        </div>
+
+
+        <div class="support-contact-list">
+
+            {% if support.whatsapp_is_active and support.whatsapp_number %}
+
+                <a
+                    href="https://wa.me/{{ support.whatsapp_number|cut:' '|cut:'+'|cut:'-' }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="support-contact-link"
+                >
+
+                    <span class="support-contact-label">
+                        WHATSAPP
+                    </span>
+
+
+                    <span class="support-contact-value">
+                        Contact by WhatsApp
+                    </span>
+                    <span class="support-contact-label">
+                        {{support.whatsapp_number}}
+                    </span>
+                    <i class="bi bi-arrow-up-right"></i>
+
+                </a>
+
+            {% endif %}
+
+
+            {% if support.messenger_is_active and support.messenger_url %}
+
+                <a
+                    href="{{ support.messenger_url }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="support-contact-link"
+                >
+
+                    <span class="support-contact-label">
+                        MESSENGER
+                    </span>
+
+                    <span class="support-contact-value">
+                        Contact by Messenger
+                    </span>
+
+                    <i class="bi bi-arrow-up-right"></i>
+
+                </a>
+
+            {% endif %}
+
+
+            {% if support.phone_is_active and support.support_phone %}
+
+                <a
+                    href="tel:{{ support.support_phone }}"
+                    class="support-contact-link"
+                >
+
+                    <span class="support-contact-label">
+                        HOTLINE
+                    </span>
+
+                    <span class="support-contact-value">
+                        {{ support.support_phone }}
+                    </span>
+
+                    <i class="bi bi-arrow-up-right"></i>
+
+                </a>
+
+            {% endif %}
+
+
+            {% if support.email_is_active and support.support_email %}
+
+                <a
+                    href="mailto:{{ support.support_email }}"
+                    class="support-contact-link"
+                >
+
+                    <span class="support-contact-label">
+                        EMAIL
+                    </span>
+
+                    <span class="support-contact-value">
+                        {{ support.support_email }}
+                    </span>
+
+                    <i class="bi bi-arrow-up-right"></i>
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+
+        {% if support.support_hours or support.response_time %}
+
+            <div class="support-information">
+
+                {% if support.support_hours %}
+
+                    <div class="support-information-item">
+
+                        <span>SUPPORT HOURS</span>
+
+                        <p>{{ support.support_hours }}</p>
+
+                    </div>
+
+                {% endif %}
+
+
+                {% if support.response_time %}
+
+                    <div class="support-information-item">
+
+                        <span>RESPONSE TIME</span>
+
+                        <p>{{ support.response_time }}</p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    {% endif %}
+
+
+
+    <!-- =========================================
+         FINAL SUPPORT MESSAGE
+    ========================================== -->
+
+    <section class="support-final">
+
+        <span class="support-eyebrow">
+            SAFALOOM CUSTOMER CARE
+        </span>
+
+        <h2>We're Here to Help.</h2>
+
+        <p>
+            Your satisfaction matters to us.
+            Reach out whenever you need assistance.
+        </p>
+
+        <a href="{% url 'contact_page' %}">
+            CONTACT US
+            <i class="bi bi-arrow-up-right"></i>
+        </a>
+
+    </section>
+
+
+</div>
+
+{% endblock %}
+
+
+
+{% block extra_js %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const supportLists = document.querySelectorAll(
+        ".support-items, .support-faq-list"
+    );
+
+    supportLists.forEach(function (list) {
+
+        const items = list.querySelectorAll(
+            ".support-item"
+        );
+
+        items.forEach(function (item) {
+
+            item.addEventListener("toggle", function () {
+
+                if (!item.open) {
+                    return;
+                }
+
+                items.forEach(function (otherItem) {
+
+                    if (otherItem !== item) {
+                        otherItem.open = false;
+                    }
+
+                });
+
+            });
+
+        });
+
+    });
+
+});
+</script>
+
+{% endblock %}

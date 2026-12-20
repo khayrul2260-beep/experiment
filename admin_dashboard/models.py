@@ -1161,3 +1161,180 @@ class AdminInvitation(models.Model):
 
     def __str__(self):
         return f"{self.email} - {self.role}"
+
+
+# =========================================================
+# SAFALOOM SUPPORT CENTER
+# =========================================================
+
+class HelpCenterSettings(models.Model):
+
+    hero_eyebrow = models.CharField(
+        max_length=80,
+        default="SAFALOOM SUPPORT"
+    )
+
+    hero_title = models.CharField(
+        max_length=160,
+        default="HOW CAN WE HELP YOU?"
+    )
+
+    hero_description = models.TextField(
+        blank=True,
+        default="Find answers and get the support you need."
+    )
+
+    search_placeholder = models.CharField(
+        max_length=160,
+        default="Search for help..."
+    )
+
+    # WhatsApp Support
+    whatsapp_is_active = models.BooleanField(default=True)
+    whatsapp_number = models.CharField(
+        max_length=30,
+        blank=True,
+        help_text="Include country code. Example: 8801XXXXXXXXX"
+    )
+
+    # Messenger Support
+    messenger_is_active = models.BooleanField(default=True)
+    messenger_url = models.URLField(blank=True)
+
+    # Other Contact Options
+    phone_is_active = models.BooleanField(default=True)
+    support_phone = models.CharField(max_length=30, blank=True)
+
+    email_is_active = models.BooleanField(default=True)
+    support_email = models.EmailField(blank=True)
+
+    support_hours = models.CharField(
+        max_length=160,
+        blank=True
+    )
+
+    response_time = models.CharField(
+        max_length=160,
+        blank=True,
+        help_text="Example: We usually respond within 24 hours."
+    )
+
+    is_published = models.BooleanField(default=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Support Center Settings"
+        verbose_name_plural = "Support Center Settings"
+
+    def __str__(self):
+        return "SAFALOOM Support Center Settings"
+
+    @classmethod
+    def get_settings(cls):
+        settings, created = cls.objects.get_or_create(pk=1)
+        return settings
+
+
+class HelpCategory(models.Model):
+
+    title = models.CharField(max_length=120)
+
+    slug = models.SlugField(
+        max_length=140,
+        unique=True,
+        blank=True
+    )
+
+    description = models.TextField(blank=True)
+
+    display_order = models.PositiveIntegerField(default=0)
+
+    is_active = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["display_order", "id"]
+        verbose_name = "Help Category"
+        verbose_name_plural = "Help Categories"
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.title)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.title
+
+
+class HelpArticle(models.Model):
+
+    category = models.ForeignKey(
+        HelpCategory,
+        on_delete=models.CASCADE,
+        related_name="articles"
+    )
+
+    title = models.CharField(max_length=180)
+
+    slug = models.SlugField(
+        max_length=200,
+        unique=True,
+        blank=True
+    )
+
+    content = models.TextField()
+
+    display_order = models.PositiveIntegerField(default=0)
+
+    is_featured = models.BooleanField(default=False)
+
+    is_published = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["display_order", "id"]
+        verbose_name = "Help Article"
+        verbose_name_plural = "Help Articles"
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.title)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.title
+
+
+class HelpFAQ(models.Model):
+
+    category = models.ForeignKey(
+        HelpCategory,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="faqs"
+    )
+
+    question = models.CharField(max_length=255)
+
+    answer = models.TextField()
+
+    display_order = models.PositiveIntegerField(default=0)
+
+    is_active = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["display_order", "id"]
+        verbose_name = "Support FAQ"
+        verbose_name_plural = "Support FAQs"
+
+    def __str__(self):
+        return self.question

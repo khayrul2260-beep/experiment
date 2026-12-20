@@ -713,9 +713,11 @@ def contact_page(request):
 
 
     sections.sort(
-        key=lambda section: section["order"]
+        key=lambda section: (
+            section["name"] == "social",
+            section["order"]
+        )
     )
-
 
     # -----------------------------------------
     # SERVICES
@@ -781,7 +783,53 @@ def contact_page(request):
         context
     )
 
+# =========================================================
+# SAFALOOM SUPPORT CENTER
+# =========================================================
 
+def support_center_page(request):
+
+    support = HelpCenterSettings.get_settings()
+
+    if not support.is_published:
+        return render(
+            request,
+            "customer/support_center.html",
+            {
+                "support": None,
+                "categories": [],
+                "faqs": [],
+            }
+        )
+
+    categories = HelpCategory.objects.filter(
+        is_active=True
+    ).prefetch_related(
+        "articles",
+        "faqs"
+    ).order_by(
+        "display_order",
+        "id"
+    )
+
+    faqs = HelpFAQ.objects.filter(
+        is_active=True
+    ).select_related(
+        "category"
+    ).order_by(
+        "display_order",
+        "id"
+    )
+
+    return render(
+        request,
+        "customer/support_center.html",
+        {
+            "support": support,
+            "categories": categories,
+            "faqs": faqs,
+        }
+    )
 
 # =========================================================
 # GUEST UPDATE CART
@@ -2026,7 +2074,7 @@ def all_products_page(request):
 # APPLY COUPON
 # =========================================================
 
-
+@require_POST
 def apply_coupon(request):
     code = request.POST.get("code", "").strip()
 

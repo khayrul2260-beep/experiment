@@ -1,0 +1,527 @@
+
+/* =========================================
+   SAFALOOM SUPPORT CENTER
+   Minimal Black & White Design
+========================================= */
+
+.support-page {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 0 3% 70px;
+    color: #fff;
+    font-family: inherit;
+}
+
+.support-page * {
+    box-sizing: border-box;
+}
+
+/* =========================================
+   SUPPORT NAVIGATION
+========================================= */
+
+.support-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    border-top: 1px solid #292929;
+    border-bottom: 1px solid #292929;
+    margin: 10px 0 75px;
+}
+
+.support-navigation a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    padding: 20px 18px;
+    color: #bdbdbd;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    transition: color 0.25s ease;
+}
+
+.support-navigation a:hover {
+    color: #fff;
+}
+
+.support-navigation a i {
+    font-size: 14px;
+    color: #777;
+    transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.support-navigation a:hover i {
+    color: #fff;
+    transform: translate(3px, -3px);
+}
+
+/* =========================================
+   SECTION LAYOUT
+========================================= */
+
+.support-section {
+    margin-bottom: 95px;
+    scroll-margin-top: 100px;
+}
+
+.support-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 25px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid #303030;
+    margin-bottom: 35px;
+}
+
+.support-heading-main {
+    max-width: 650px;
+}
+
+.support-eyebrow {
+    display: inline-block;
+    margin-bottom: 13px;
+    color: #888;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.support-heading h2 {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(27px, 4vw, 42px);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -1px;
+}
+
+.support-heading p {
+    margin: 13px 0 0;
+    color: #929292;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.support-section-number {
+    color: #666;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 2px;
+}
+
+/* =========================================
+   HELP GUIDES
+========================================= */
+
+.support-guide-list {
+    display: flex;
+    flex-direction: column;
+    gap: 42px;
+}
+
+.support-guide-category {
+    display: grid;
+    grid-template-columns: minmax(180px, 0.7fr) minmax(0, 1.8fr);
+    gap: 45px;
+    padding-bottom: 35px;
+    border-bottom: 1px solid #252525;
+}
+
+.support-category-header h3 {
+    margin: 0;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+}
+
+.support-category-header p {
+    margin: 10px 0 0;
+    color: #858585;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* =========================================
+   ACCORDION - GUIDES & FAQ
+========================================= */
+
+.support-items,
+.support-faq-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.support-item {
+    border-bottom: 1px solid #292929;
+}
+
+.support-item:first-child {
+    border-top: 1px solid #292929;
+}
+
+.support-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 65px;
+    padding: 17px 5px;
+    color: #e8e8e8;
+    cursor: pointer;
+    list-style: none;
+    transition: color 0.2s ease;
+}
+
+.support-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.support-item summary::marker {
+    content: "";
+}
+
+.support-item summary:hover {
+    color: #fff;
+}
+
+.support-item-title {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.7;
+}
+
+.support-item-toggle {
+    display: flex;
+    flex: 0 0 27px;
+    width: 27px;
+    height: 27px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #414141;
+    border-radius: 50%;
+    color: #aaa;
+    font-size: 13px;
+    transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+
+.support-item[open] .support-item-toggle {
+    transform: rotate(45deg);
+    background: #fff;
+    color: #000;
+    border-color: #fff;
+}
+
+.support-item-content {
+    padding: 0 45px 23px 5px;
+    animation: supportReveal 0.25s ease;
+}
+
+.support-content-inner {
+    max-width: 850px;
+    color: #a5a5a5;
+    font-size: 13px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.support-content-inner p {
+    margin: 0 0 12px;
+}
+
+.support-content-inner p:last-child {
+    margin-bottom: 0;
+}
+
+.support-content-inner ul,
+.support-content-inner ol {
+    padding-left: 22px;
+    margin: 12px 0;
+}
+
+.support-content-inner li {
+    padding-left: 4px;
+    margin-bottom: 7px;
+}
+
+.support-content-inner strong {
+    color: #e8e8e8;
+    font-weight: 600;
+}
+
+.support-content-inner a {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+@keyframes supportReveal {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================
+   FAQ
+========================================= */
+
+.support-faq-list {
+    max-width: 1050px;
+    margin-left: auto;
+}
+
+/* =========================================
+   CONTACT SUPPORT
+========================================= */
+
+.support-contact-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid #303030;
+}
+
+.support-contact-link {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 145px;
+    padding: 25px;
+    border-right: 1px solid #303030;
+    border-bottom: 1px solid #303030;
+    color: #fff;
+    text-decoration: none;
+    transition: background 0.25s ease;
+}
+
+.support-contact-link:nth-child(even) {
+    border-right: 0;
+}
+
+.support-contact-link:hover {
+    background: #101010;
+    color: #fff;
+}
+
+.support-contact-label {
+    color: #888;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.support-contact-value {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 25px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.support-contact-value i {
+    color: #888;
+    font-size: 15px;
+    transition: transform 0.2s ease;
+}
+
+.support-contact-link:hover .support-contact-value i {
+    color: #fff;
+    transform: translate(3px, -3px);
+}
+
+/* =========================================
+   SUPPORT INFORMATION
+========================================= */
+
+.support-information {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 35px;
+    padding-top: 25px;
+}
+
+.support-information-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.support-information-item span:first-child {
+    color: #777;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.support-information-item span:last-child {
+    color: #ccc;
+    font-size: 12px;
+}
+
+/* =========================================
+   EMPTY STATE
+========================================= */
+
+.support-empty {
+    padding: 35px 0;
+    border-bottom: 1px solid #292929;
+    color: #888;
+    font-size: 13px;
+}
+
+/* =========================================
+   FINAL SUPPORT SECTION
+========================================= */
+
+.support-final {
+    padding: 65px 30px;
+    border-top: 1px solid #303030;
+    border-bottom: 1px solid #303030;
+    text-align: center;
+}
+
+.support-final h2 {
+    margin: 8px 0 12px;
+    color: #fff;
+    font-size: clamp(30px, 5vw, 48px);
+    font-weight: 500;
+    letter-spacing: -1.5px;
+}
+
+.support-final p {
+    max-width: 480px;
+    margin: 0 auto 25px;
+    color: #929292;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.support-final > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 15px;
+    padding: 13px 22px;
+    border: 1px solid #777;
+    color: #fff;
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    transition: background 0.25s ease, color 0.25s ease;
+}
+
+.support-final > a:hover {
+    background: #fff;
+    color: #000;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+    .support-page {
+        padding-right: 4%;
+        padding-left: 4%;
+        padding-bottom: 45px;
+    }
+
+    .support-navigation {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-bottom: 55px;
+    }
+
+    .support-navigation a {
+        padding: 17px 10px;
+        border-bottom: 1px solid #292929;
+        font-size: 10px;
+    }
+
+    .support-section {
+        margin-bottom: 70px;
+    }
+
+    .support-heading {
+        padding-bottom: 22px;
+        margin-bottom: 28px;
+    }
+
+    .support-guide-category {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        padding-bottom: 28px;
+    }
+
+    .support-guide-list {
+        gap: 30px;
+    }
+
+    .support-faq-list {
+        margin-left: 0;
+    }
+
+    .support-item summary {
+        min-height: 60px;
+        padding: 15px 3px;
+    }
+
+    .support-item-title {
+        font-size: 12px;
+    }
+
+    .support-item-content {
+        padding-right: 10px;
+        padding-left: 3px;
+    }
+
+    .support-contact-link {
+        min-height: 125px;
+        padding: 18px;
+    }
+
+    .support-contact-value {
+        font-size: 14px;
+    }
+
+    .support-final {
+        padding: 50px 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .support-contact-list {
+        grid-template-columns: 1fr;
+    }
+
+    .support-contact-link,
+    .support-contact-link:nth-child(even) {
+        min-height: 110px;
+        border-right: 0;
+    }
+
+    .support-information {
+        gap: 22px;
+    }
+
+    .support-section-number {
+        font-size: 11px;
+    }
+}

@@ -2022,3 +2022,598 @@ span:last-child {
             .01ms !important;
     }
 }
+
+/* =========================================================
+   SAFALOOM CONTACT PAGE
+   NEW EDITORIAL SECTIONS
+   HOW CAN WE HELP / STAY CONNECTED / SUPPORT LINKS
+
+   Existing Get in Touch and Contact Information
+   styles are intentionally left untouched.
+========================================================= */
+
+
+/* =========================================================
+   03 — HOW CAN WE HELP
+========================================================= */
+
+.contact-help-section {
+    padding: 110px 0;
+    background: #050505;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.contact-help-section .contact-section-heading {
+    max-width: 760px;
+    margin-bottom: 55px;
+}
+
+.contact-help-section .contact-eyebrow {
+    color: #a5a5a5;
+}
+
+.contact-help-section .contact-eyebrow::before {
+    background: #a5a5a5;
+}
+
+.contact-help-section .contact-section-title {
+    color: #fff;
+}
+
+.contact-help-section .contact-section-description {
+    color: #858585;
+}
+
+
+/* SERVICE GRID */
+
+.contact-service-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+
+/* SERVICE ITEM */
+
+.contact-service-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 270px;
+    padding: 30px;
+    background: transparent;
+    border: 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+    transition: background 0.3s ease;
+}
+
+.contact-service-item::before {
+    display: none;
+}
+
+.contact-service-item:hover {
+    background: #101010;
+    border-color: rgba(255, 255, 255, 0.14);
+    transform: none;
+}
+
+
+/* SERVICE TOP */
+
+.contact-service-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.contact-service-number {
+    color: #555;
+    font-family: "Manrope", sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+}
+
+.contact-service-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 15px;
+}
+
+
+/* SERVICE CONTENT */
+
+.contact-service-content {
+    margin-top: 45px;
+}
+
+.contact-service-content h3 {
+    margin: 0;
+    color: #f5f5f5;
+    font-family: "Manrope", sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    line-height: 1.4;
+}
+
+.contact-service-content p {
+    margin: 12px 0 0;
+    color: #858585;
+    font-family: "Manrope", sans-serif;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.contact-service-arrow {
+    align-self: flex-end;
+    color: #fff;
+    font-size: 20px;
+    transition: transform 0.3s ease;
+}
+
+.contact-service-item:hover .contact-service-arrow {
+    transform: translateX(5px);
+}
+
+
+/* =========================================================
+   04 — STAY CONNECTED
+========================================================= */
+
+.contact-social-section {
+    padding: 110px 0;
+    background: #080808;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.contact-social-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
+    gap: 80px;
+}
+
+.contact-social-heading {
+    max-width: 450px;
+}
+
+.contact-social-heading .contact-eyebrow {
+    color: #a5a5a5;
+}
+
+.contact-social-heading .contact-eyebrow::before {
+    background: #a5a5a5;
+}
+
+.contact-social-heading .contact-section-title {
+    color: #fff;
+}
+
+.contact-social-heading .contact-section-description {
+    color: #858585;
+}
+
+
+/* SOCIAL LIST */
+
+.contact-social-list {
+    width: 100%;
+    max-width: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.contact-social-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    min-height: 78px;
+    padding: 0 5px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.13);
+    color: #fff;
+    text-decoration: none;
+    transition: padding 0.3s ease, background 0.3s ease;
+}
+
+.contact-social-item:hover {
+    padding-left: 14px;
+    padding-right: 14px;
+    background: rgba(255, 255, 255, 0.025);
+    border-bottom-color: rgba(255, 255, 255, 0.25);
+}
+
+.contact-social-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.contact-social-platform {
+    color: #e5e5e5;
+    font-family: "Manrope", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+}
+
+.contact-social-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 13px;
+    transition: background 0.3s ease;
+}
+
+.contact-social-arrow {
+    color: #777;
+    font-size: 18px;
+    transition: transform 0.3s ease, color 0.3s ease;
+}
+
+.contact-social-item:hover .contact-social-icon {
+    background: #fff;
+    color: #000;
+}
+
+.contact-social-item:hover .contact-social-arrow {
+    color: #fff;
+    transform: translate(3px, -3px);
+}
+
+
+/* =========================================================
+   05 — SUPPORT QUICK LINKS
+========================================================= */
+
+.contact-support-section {
+    padding: 120px 0;
+    background: #050505;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.contact-support-heading {
+    max-width: 760px;
+    margin-bottom: 55px;
+}
+
+.contact-support-heading .contact-eyebrow {
+    color: #a5a5a5;
+}
+
+.contact-support-heading .contact-eyebrow::before {
+    background: #a5a5a5;
+}
+
+.contact-support-title {
+    margin: 0;
+    max-width: 700px;
+    color: #fff;
+    font-family: "Manrope", sans-serif;
+    font-size: clamp(38px, 5vw, 68px);
+    font-weight: 600;
+    letter-spacing: -3px;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.contact-support-description {
+    max-width: 550px;
+    margin: 22px 0 0;
+    color: #858585;
+    font-family: "Manrope", sans-serif;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+
+/* QUICK LINK LIST */
+
+.contact-support-links {
+    width: 100%;
+    border-top: 1px solid rgba(255, 255, 255, 0.17);
+}
+
+.contact-support-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    min-height: 112px;
+    padding: 20px 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    color: #fff;
+    text-decoration: none;
+    transition: padding 0.3s ease, background 0.3s ease;
+}
+
+.contact-support-link:hover {
+    padding-left: 20px;
+    padding-right: 20px;
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.contact-support-link-left {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    min-width: 0;
+}
+
+.contact-support-link-number {
+    flex: 0 0 auto;
+    color: #666;
+    font-family: "Manrope", sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+}
+
+.contact-support-link-content {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.contact-support-link-title {
+    color: #f5f5f5;
+    font-family: "Manrope", sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.contact-support-link-description {
+    color: #858585;
+    font-family: "Manrope", sans-serif;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.contact-support-link-arrow {
+    flex: 0 0 auto;
+    color: #fff;
+    font-size: 20px;
+    transition: transform 0.3s ease;
+}
+
+.contact-support-link:hover .contact-support-link-arrow {
+    transform: translate(4px, -4px);
+}
+
+
+/* MAIN SUPPORT BUTTON */
+
+.contact-support-footer {
+    display: flex;
+    justify-content: flex-start;
+    margin-top: 35px;
+}
+
+.contact-support-main-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 45px;
+    min-width: 245px;
+    min-height: 54px;
+    padding: 0 22px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: #fff;
+    color: #000;
+    font-family: "Manrope", sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.7px;
+    text-decoration: none;
+    transition: background 0.3s ease, color 0.3s ease;
+}
+
+.contact-support-main-btn span:last-child {
+    font-size: 18px;
+    transition: transform 0.3s ease;
+}
+
+.contact-support-main-btn:hover {
+    background: transparent;
+    color: #fff;
+}
+
+.contact-support-main-btn:hover span:last-child {
+    transform: translateX(5px);
+}
+
+
+/* =========================================================
+   RESPONSIVE — TABLET
+========================================================= */
+
+@media (max-width: 1000px) {
+
+    .contact-help-section,
+    .contact-social-section,
+    .contact-support-section {
+        padding: 90px 0;
+    }
+
+    .contact-service-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .contact-social-layout {
+        grid-template-columns: 1fr 1.2fr;
+        gap: 45px;
+    }
+}
+
+
+/* =========================================================
+   RESPONSIVE — MOBILE
+========================================================= */
+
+@media (max-width: 767px) {
+
+    .contact-help-section,
+    .contact-social-section,
+    .contact-support-section {
+        padding: 75px 0;
+    }
+
+    .contact-help-section .contact-section-heading {
+        margin-bottom: 35px;
+    }
+
+    .contact-service-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .contact-service-item {
+        min-height: 220px;
+        padding: 24px;
+    }
+
+    .contact-service-content {
+        margin-top: 35px;
+    }
+
+    .contact-social-layout {
+        grid-template-columns: 1fr;
+        gap: 35px;
+    }
+
+    .contact-support-heading {
+        margin-bottom: 35px;
+    }
+
+    .contact-support-title {
+        font-size: clamp(34px, 10vw, 48px);
+        letter-spacing: -2px;
+    }
+
+    .contact-support-link {
+        min-height: 100px;
+        padding: 18px 4px;
+    }
+
+    .contact-support-link-left {
+        gap: 16px;
+    }
+
+    .contact-support-link-title {
+        font-size: 14px;
+    }
+
+    .contact-support-link-description {
+        font-size: 11px;
+    }
+
+    .contact-support-link:hover {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    .contact-support-footer {
+        width: 100%;
+    }
+
+    .contact-support-main-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+
+    .contact-help-section,
+    .contact-social-section,
+    .contact-support-section {
+        padding: 65px 0;
+    }
+
+    .contact-service-item {
+        min-height: 205px;
+    }
+
+    .contact-social-item {
+        min-height: 70px;
+    }
+
+    .contact-support-link-number {
+        font-size: 9px;
+    }
+
+    .contact-support-link-title {
+        font-size: 13px;
+    }
+
+    .contact-support-link-description {
+        font-size: 10px;
+    }
+
+    .contact-support-link-arrow {
+        font-size: 17px;
+    }
+}
+
+/* =========================================
+   SERVICE DESCRIPTION — 5 LINE LIMIT
+========================================= */
+
+.contact-service-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+    overflow: hidden;
+}
+
+.contact-service-description.is-expanded {
+    display: block;
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+    overflow: visible;
+}
+
+.contact-service-read-more {
+    display: none;
+    margin-top: 10px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #777;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.contact-service-read-more.is-visible {
+    display: inline-block;
+}
+
+.contact-service-read-more:hover {
+    color: #000;
+}

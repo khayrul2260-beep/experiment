@@ -7,6 +7,7 @@ urlpatterns = [
     path('product/<slug:slug>/', product_detail_page, name='product_detail_page'),
     path('category/<slug:slug>/', category_products_page, name='category_products'),
     path("contact/", contact_page, name="contact_page"),
+    path("support/", support_center_page, name="support_center"),
 
     path("buy-now/<int:product_id>/", buy_now_checkout, name="buy_now_checkout"),
     path("cart/", cart_page, name="cart_page"),

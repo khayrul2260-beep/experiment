@@ -20,7 +20,7 @@
                 <span>Track Order</span>
             </a>
 
-            <a href="#">
+            <a href="{% url 'support_center' %}">
                 <i class="bi bi-headset"></i>
                 <span>Help Center</span>
             </a>
@@ -184,7 +184,7 @@
 
                     <a
                         href="{% url 'contact_page' %}"
-                        class="nav-link_ {% if request.resolver_match.url_name == 'contact_page' %}active{% endif %}"
+                        class="nav-link_ {% if request.resolver_match.url_name == 'contact_page' %}active{% endif %} or {% if request.resolver_match.url_name == 'support_center' %}active{% endif %}"
                     >
                         CONTACT
                     </a>
