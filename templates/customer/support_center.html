@@ -15,7 +15,6 @@
 
     <!-- =========================================
          HERO SECTION
-         Existing Global Hero Design
     ========================================== -->
 
     <div class="all-pages-header">
@@ -41,7 +40,7 @@
         </a>
 
         <a href="#support-guides">
-            <span>HELP & GUIDES</span>
+            <span>OUR POLICIES</span>
             <i class="bi bi-arrow-down-right"></i>
         </a>
 
@@ -58,183 +57,8 @@
     </nav>
 
 
-
     <!-- =========================================
-         01 — HELP & GUIDES
-    ========================================== -->
-
-    <section class="support-section" id="support-guides">
-
-        <div class="support-heading">
-
-            <div class="support-heading-main">
-
-                <span class="support-eyebrow">
-                    CUSTOMER INFORMATION
-                </span>
-
-                <h2>Help & Guides</h2>
-
-                <p>
-                    Explore our guides to find useful information
-                    about orders, payments, delivery and more.
-                </p>
-
-            </div>
-
-            <span class="support-section-number">01</span>
-
-        </div>
-
-
-        <div class="support-guide-list">
-
-            {% for category in categories %}
-
-                {% if category.articles.all %}
-
-                    <div class="support-guide-category">
-
-                        <div class="support-category-header">
-
-                            <h3>{{ category.title }}</h3>
-
-                            {% if category.description %}
-                                <p>{{ category.description }}</p>
-                            {% endif %}
-
-                        </div>
-
-
-                        <div class="support-items">
-
-                            {% for article in category.articles.all %}
-
-                                {% if article.is_published %}
-
-                                    <details class="support-item">
-
-                                        <summary>
-
-                                            <span class="support-item-title">
-                                                {{ article.title }}
-                                            </span>
-
-                                            <span class="support-item-toggle"
-                                                  aria-hidden="true">
-                                                <i class="bi bi-plus"></i>
-                                            </span>
-
-                                        </summary>
-
-
-                                        <div class="support-item-content">
-
-                                            <div class="support-content-inner">
-                                                {{ article.content|safe }}
-                                            </div>
-
-                                        </div>
-
-                                    </details>
-
-                                {% endif %}
-
-                            {% endfor %}
-
-                        </div>
-
-                    </div>
-
-                {% endif %}
-
-            {% empty %}
-
-                <div class="support-empty">
-                    <p>
-                        Help guides are currently unavailable.
-                    </p>
-                </div>
-
-            {% endfor %}
-
-        </div>
-
-    </section>
-
-
-
-    <!-- =========================================
-         02 — FREQUENTLY ASKED QUESTIONS
-    ========================================== -->
-
-    {% if faqs %}
-
-    <section class="support-section" id="support-faq">
-
-        <div class="support-heading">
-
-            <div class="support-heading-main">
-
-                <span class="support-eyebrow">
-                    QUICK ANSWERS
-                </span>
-
-                <h2>Frequently Asked Questions</h2>
-
-                <p>
-                    Find answers to common questions from our customers.
-                </p>
-
-            </div>
-
-            <span class="support-section-number">02</span>
-
-        </div>
-
-
-        <div class="support-faq-list">
-
-            {% for faq in faqs %}
-
-                <details class="support-item">
-
-                    <summary>
-
-                        <span class="support-item-title">
-                            {{ faq.question }}
-                        </span>
-
-                        <span class="support-item-toggle"
-                              aria-hidden="true">
-                            <i class="bi bi-plus"></i>
-                        </span>
-
-                    </summary>
-
-
-                    <div class="support-item-content">
-
-                        <div class="support-content-inner">
-                            {{ faq.answer|safe }}
-                        </div>
-
-                    </div>
-
-                </details>
-
-            {% endfor %}
-
-        </div>
-
-    </section>
-
-    {% endif %}
-
-
-
-    <!-- =========================================
-         03 — CONTACT SUPPORT
+         01 — CONTACT SUPPORT
     ========================================== -->
 
     {% if support %}
@@ -249,7 +73,7 @@
                     PERSONAL ASSISTANCE
                 </span>
 
-                <h2>Contact Support</h2>
+                <h2>CONTACT OUR TEAM</h2>
 
                 <p>
                     Need further assistance? Our support team
@@ -268,7 +92,7 @@
             {% if support.whatsapp_is_active and support.whatsapp_number %}
 
                 <a
-                    href="https://wa.me/{{ support.whatsapp_number|cut:' '|cut:'+'|cut:'-' }}"
+                    href="https://api.whatsapp.com/send?phone=880{{ support.whatsapp_number|slice:'1:' }}"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="support-contact-link"
@@ -278,13 +102,14 @@
                         WHATSAPP
                     </span>
 
-
                     <span class="support-contact-value">
                         Contact by WhatsApp
                     </span>
+
                     <span class="support-contact-label">
-                        {{support.whatsapp_number}}
+                        {{ support.whatsapp_number }}
                     </span>
+
                     <i class="bi bi-arrow-up-right"></i>
 
                 </a>
@@ -400,6 +225,203 @@
     {% endif %}
 
 
+    <!-- =========================================
+         02 — HELP & GUIDES
+    ========================================== -->
+
+    <section class="support-section" id="support-guides">
+
+        <div class="support-heading">
+
+            <div class="support-heading-main">
+
+                <span class="support-eyebrow">
+                    CUSTOMER INFORMATION
+                </span>
+
+                <h2>OUR POLICIES</h2>
+
+                <p>
+                    Explore our guides to find useful information
+                    about orders, payments, delivery and more.
+                </p>
+
+            </div>
+
+            <span class="support-section-number">01</span>
+
+        </div>
+
+
+        <div class="support-guide-list">
+
+            {% for category in categories %}
+
+                {% if category.articles.all %}
+
+                    <div class="support-guide-category">
+
+                        <div class="support-category-header">
+
+                            <h3>{{ category.title }}</h3>
+
+                            {% if category.description %}
+                                <p>{{ category.description }}</p>
+                            {% endif %}
+
+                        </div>
+
+
+                        <div class="support-items">
+
+                            {% for article in category.articles.all %}
+
+                                {% if article.is_published %}
+
+                                    <details class="support-item">
+
+                                        <summary>
+
+                                            <span class="support-item-title">
+                                                {{ article.title }}
+                                            </span>
+
+                                            <span
+                                                class="support-item-toggle"
+                                                aria-hidden="true"
+                                            >
+                                                <i class="bi bi-plus"></i>
+                                            </span>
+
+                                        </summary>
+
+
+                                        <div class="support-item-content">
+
+                                            <div class="support-content-inner">
+                                                {{ article.content|safe }}
+                                            </div>
+
+                                        </div>
+
+                                    </details>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+            {% empty %}
+
+                <div class="support-empty">
+                    <p>
+                        Help guides are currently unavailable.
+                    </p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <button
+            type="button"
+            class="support-see-more"
+            id="guides-see-more"
+            hidden
+        >
+            SEE MORE
+            <i class="bi bi-arrow-down"></i>
+        </button>
+
+    </section>
+
+
+    <!-- =========================================
+         03 — FREQUENTLY ASKED QUESTIONS
+    ========================================== -->
+
+    {% if faqs %}
+
+    <section class="support-section" id="support-faq">
+
+        <div class="support-heading">
+
+            <div class="support-heading-main">
+
+                <span class="support-eyebrow">
+                    QUICK ANSWERS
+                </span>
+
+                <h2>FAQ</h2>
+
+                <p>
+                    Find answers to common questions from our customers.
+                </p>
+
+            </div>
+
+            <span class="support-section-number">02</span>
+
+        </div>
+
+
+        <div class="support-faq-list">
+
+            {% for faq in faqs %}
+
+                <details class="support-item">
+
+                    <summary>
+
+                        <span class="support-item-title">
+                            {{ faq.question }}
+                        </span>
+
+                        <span
+                            class="support-item-toggle"
+                            aria-hidden="true"
+                        >
+                            <i class="bi bi-plus"></i>
+                        </span>
+
+                    </summary>
+
+
+                    <div class="support-item-content">
+
+                        <div class="support-content-inner">
+                            {{ faq.answer|safe }}
+                        </div>
+
+                    </div>
+
+                </details>
+
+            {% endfor %}
+
+        </div>
+
+
+        <button
+            type="button"
+            class="support-see-more"
+            id="faq-see-more"
+            hidden
+        >
+            SEE MORE
+            <i class="bi bi-arrow-down"></i>
+        </button>
+
+    </section>
+
+    {% endif %}
+
 
     <!-- =========================================
          FINAL SUPPORT MESSAGE
@@ -431,11 +453,112 @@
 {% endblock %}
 
 
-
 {% block extra_js %}
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+
+    // =========================================
+    // GUIDES: MAXIMUM 3 CATEGORIES
+    // =========================================
+
+    const guideCategories = document.querySelectorAll(
+        ".support-guide-list .support-guide-category"
+    );
+
+    const guidesButton = document.getElementById(
+        "guides-see-more"
+    );
+
+    let guidesExpanded = false;
+
+    function updateGuides() {
+
+        guideCategories.forEach(function (category, index) {
+
+            category.hidden = !guidesExpanded && index >= 3;
+
+        });
+
+        if (guidesButton) {
+
+            guidesButton.hidden = guideCategories.length <= 3;
+
+            guidesButton.innerHTML = guidesExpanded
+                ? 'SEE LESS <i class="bi bi-arrow-up"></i>'
+                : 'SEE MORE <i class="bi bi-arrow-down"></i>';
+
+        }
+
+    }
+
+    if (guidesButton) {
+
+        guidesButton.addEventListener("click", function () {
+
+            guidesExpanded = !guidesExpanded;
+
+            updateGuides();
+
+        });
+
+    }
+
+    updateGuides();
+
+
+    // =========================================
+    // FAQ: MAXIMUM 5 QUESTIONS
+    // =========================================
+
+    const faqItems = document.querySelectorAll(
+        ".support-faq-list .support-item"
+    );
+
+    const faqButton = document.getElementById(
+        "faq-see-more"
+    );
+
+    let faqExpanded = false;
+
+    function updateFAQs() {
+
+        faqItems.forEach(function (faq, index) {
+
+            faq.hidden = !faqExpanded && index >= 5;
+
+        });
+
+        if (faqButton) {
+
+            faqButton.hidden = faqItems.length <= 5;
+
+            faqButton.innerHTML = faqExpanded
+                ? 'SEE LESS <i class="bi bi-arrow-up"></i>'
+                : 'SEE MORE <i class="bi bi-arrow-down"></i>';
+
+        }
+
+    }
+
+    if (faqButton) {
+
+        faqButton.addEventListener("click", function () {
+
+            faqExpanded = !faqExpanded;
+
+            updateFAQs();
+
+        });
+
+    }
+
+    updateFAQs();
+
+
+    // =========================================
+    // ACCORDION: ONLY ONE ITEM OPEN AT A TIME
+    // =========================================
 
     const supportLists = document.querySelectorAll(
         ".support-items, .support-faq-list"
@@ -443,9 +566,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     supportLists.forEach(function (list) {
 
-        const items = list.querySelectorAll(
-            ".support-item"
-        );
+        const items = list.querySelectorAll(".support-item");
 
         items.forEach(function (item) {
 

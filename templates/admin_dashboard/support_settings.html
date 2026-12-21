@@ -1,0 +1,760 @@
+
+{% extends "admin_dashboard/master/base.html" %}
+
+{% block title %}Support Settings | SAFALOOM{% endblock %}
+{% block page_title %}Support Settings{% endblock %}
+
+{% block css %}
+<style>
+/* =========================================
+   SUPPORT SETTINGS
+========================================= */
+
+.sc-page {
+    max-width: 2000px;
+    margin: 0 auto;
+    padding-bottom: 35px;
+    color: #171717;
+}
+
+.sc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.sc-header h2 {
+    font-size: 23px;
+    font-weight: 650;
+    letter-spacing: -0.6px;
+    margin: 0;
+}
+
+.sc-header p {
+    color: #777;
+    font-size: 13px;
+    margin: 7px 0 0;
+}
+
+.sc-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid #e8e8e8;
+    border-radius: 5px;
+    color: #555;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.sc-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #999;
+}
+
+.sc-status.is-published .sc-status-dot {
+    background: #222;
+}
+
+/* Messages */
+
+.sc-messages {
+    margin-bottom: 22px;
+}
+
+.sc-message {
+    padding: 13px 16px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 13px;
+    margin-bottom: 8px;
+    background: #fafafa;
+}
+
+/* Sections */
+
+.sc-section {
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 7px;
+    margin-bottom: 18px;
+}
+
+.sc-section-header {
+    padding: 21px 24px;
+    border-bottom: 1px solid #eee;
+}
+
+.sc-section-header h3 {
+    font-size: 15px;
+    font-weight: 650;
+    margin: 0;
+}
+
+.sc-section-header p {
+    font-size: 12px;
+    color: #888;
+    margin: 6px 0 0;
+}
+
+.sc-section-body {
+    padding: 8px 24px 22px;
+}
+
+/* Contact channel rows */
+
+.sc-channel-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 17px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.sc-channel-row:last-child {
+    border-bottom: 0;
+}
+
+.sc-channel-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.sc-channel-icon {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e9e9e9;
+    border-radius: 5px;
+    font-size: 16px;
+    color: #222;
+    flex-shrink: 0;
+}
+
+.sc-channel-info strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sc-channel-info small {
+    display: block;
+    color: #999;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+/* Switch */
+
+.sc-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.sc-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.sc-switch-track {
+    width: 39px;
+    height: 22px;
+    background: #d8d8d8;
+    border-radius: 20px;
+    position: relative;
+    transition: .2s ease;
+}
+
+.sc-switch-track::after {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    left: 3px;
+    top: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: .2s ease;
+}
+
+.sc-switch input:checked + .sc-switch-track {
+    background: #171717;
+}
+
+.sc-switch input:checked + .sc-switch-track::after {
+    transform: translateX(17px);
+}
+
+.sc-switch input:focus-visible + .sc-switch-track {
+    outline: 2px solid #777;
+    outline-offset: 3px;
+}
+
+/* Form fields */
+
+.sc-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 21px 24px;
+    padding-top: 17px;
+}
+
+.sc-field {
+    min-width: 0;
+}
+
+.sc-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+.sc-field input:not([type="checkbox"]),
+.sc-field select,
+.sc-field textarea {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #dedede;
+    border-radius: 4px;
+    background: #fff;
+    color: #171717;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color .2s ease;
+    box-sizing: border-box;
+}
+
+.sc-field input:focus,
+.sc-field select:focus,
+.sc-field textarea:focus {
+    border-color: #222;
+}
+
+.sc-field input::placeholder {
+    color: #aaa;
+}
+
+.sc-field .sc-help {
+    display: block;
+    font-size: 11px;
+    color: #999;
+    margin-top: 7px;
+}
+
+.sc-error {
+    color: #b42318;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.sc-error-summary {
+    padding: 12px 15px;
+    border: 1px solid #e5b8b8;
+    background: #fffafa;
+    color: #a32626;
+    font-size: 12px;
+    border-radius: 5px;
+    margin-bottom: 18px;
+}
+
+/* Publication */
+
+.sc-publication {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 17px 0 5px;
+}
+
+.sc-publication strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sc-publication p {
+    font-size: 11px;
+    color: #999;
+    margin: 5px 0 0;
+}
+
+/* Footer */
+
+.sc-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.sc-footer-note {
+    font-size: 11px;
+    color: #999;
+}
+
+.sc-save-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 43px;
+    padding: 0 22px;
+    border: 1px solid #171717;
+    border-radius: 4px;
+    background: #171717;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.sc-save-button:hover {
+    background: #fff;
+    color: #171717;
+}
+
+.sc-save-button i {
+    font-size: 13px;
+}
+
+/* Responsive */
+
+@media (max-width: 650px) {
+    .sc-header {
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .sc-section-header {
+        padding: 18px;
+    }
+
+    .sc-section-body {
+        padding: 5px 18px 18px;
+    }
+
+    .sc-fields {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .sc-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .sc-save-button {
+        width: 100%;
+    }
+}
+
+/* =========================================
+   SAFALOOM DARK ADMIN THEME OVERRIDE
+========================================= */
+
+.sc-header h2 {
+    color: #ffffff;
+}
+
+.sc-header p {
+    color: #999999;
+}
+
+.sc-status {
+    background: #080808;
+    border-color: #303030;
+    color: #cccccc;
+}
+
+.sc-status-dot {
+    background: #777777;
+}
+
+.sc-status.is-published .sc-status-dot {
+    background: #ffffff;
+}
+
+.sc-section {
+    background: #0b0b0b;
+    border-color: #292929;
+}
+
+.sc-section-header {
+    border-color: #252525;
+}
+
+.sc-section-header h3 {
+    color: #ffffff;
+}
+
+.sc-section-header p {
+    color: #888888;
+}
+
+.sc-channel-row {
+    border-color: #252525;
+}
+
+.sc-channel-icon {
+    background: #111111;
+    border-color: #303030;
+    color: #ffffff;
+}
+
+.sc-channel-info strong {
+    color: #f5f5f5;
+}
+
+.sc-channel-info small {
+    color: #888888;
+}
+
+.sc-switch-track {
+    background: #444444;
+}
+
+.sc-switch input:checked + .sc-switch-track {
+    background: #ffffff;
+}
+
+.sc-switch input:checked + .sc-switch-track::after {
+    background: #111111;
+}
+
+.sc-field label {
+    color: #dddddd;
+}
+
+.sc-field input:not([type="checkbox"]),
+.sc-field select,
+.sc-field textarea {
+    background: #101010;
+    border-color: #333333;
+    color: #ffffff;
+}
+
+.sc-field input:focus,
+.sc-field select:focus,
+.sc-field textarea:focus {
+    border-color: #aaaaaa;
+}
+
+.sc-field input::placeholder {
+    color: #777777;
+}
+
+.sc-field .sc-help {
+    color: #777777;
+}
+
+.sc-publication strong {
+    color: #eeeeee;
+}
+
+.sc-publication p {
+    color: #888888;
+}
+
+.sc-message {
+    background: #101010;
+    border-color: #333333;
+    color: #eeeeee;
+}
+
+.sc-footer-note {
+    color: #888888;
+}
+
+.sc-save-button {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: #111111;
+}
+
+.sc-save-button:hover {
+    background: #111111;
+    color: #ffffff;
+    border-color: #555555;
+}
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="sc-page">
+
+    <!-- Header -->
+    <div class="sc-header">
+        <div>
+            <h2>Support Settings</h2>
+            <p>Manage how customers connect with the SAFALOOM support team.</p>
+        </div>
+
+        <div class="sc-status {% if settings.is_published %}is-published{% endif %}">
+            <span class="sc-status-dot"></span>
+            {% if settings.is_published %}
+                SUPPORT CENTER PUBLISHED
+            {% else %}
+                SUPPORT CENTER HIDDEN
+            {% endif %}
+        </div>
+    </div>
+
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="sc-messages">
+        {% for message in messages %}
+            <div class="sc-message">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="sc-error-summary">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+
+        <!-- Contact Channels -->
+        <section class="sc-section">
+
+            <div class="sc-section-header">
+                <h3>Contact Channels</h3>
+                <p>Choose which communication channels are available to customers.</p>
+            </div>
+
+            <div class="sc-section-body">
+
+                <div class="sc-channel-row">
+                    <div class="sc-channel-info">
+                        <div class="sc-channel-icon">
+                            <i class="bi bi-whatsapp"></i>
+                        </div>
+                        <div>
+                            <strong>WhatsApp</strong>
+                            <small>Direct customer communication</small>
+                        </div>
+                    </div>
+
+                    <label class="sc-switch" aria-label="Enable WhatsApp Support">
+                        {{ form.whatsapp_is_active }}
+                        <span class="sc-switch-track"></span>
+                    </label>
+                </div>
+
+
+                <div class="sc-channel-row">
+                    <div class="sc-channel-info">
+                        <div class="sc-channel-icon">
+                            <i class="bi bi-messenger"></i>
+                        </div>
+                        <div>
+                            <strong>Messenger</strong>
+                            <small>Facebook Messenger support</small>
+                        </div>
+                    </div>
+
+                    <label class="sc-switch" aria-label="Enable Messenger Support">
+                        {{ form.messenger_is_active }}
+                        <span class="sc-switch-track"></span>
+                    </label>
+                </div>
+
+
+                <div class="sc-channel-row">
+                    <div class="sc-channel-info">
+                        <div class="sc-channel-icon">
+                            <i class="bi bi-telephone"></i>
+                        </div>
+                        <div>
+                            <strong>Phone</strong>
+                            <small>Direct telephone support</small>
+                        </div>
+                    </div>
+
+                    <label class="sc-switch" aria-label="Enable Phone Support">
+                        {{ form.phone_is_active }}
+                        <span class="sc-switch-track"></span>
+                    </label>
+                </div>
+
+
+                <div class="sc-channel-row">
+                    <div class="sc-channel-info">
+                        <div class="sc-channel-icon">
+                            <i class="bi bi-envelope"></i>
+                        </div>
+                        <div>
+                            <strong>Email</strong>
+                            <small>Email-based customer assistance</small>
+                        </div>
+                    </div>
+
+                    <label class="sc-switch" aria-label="Enable Email Support">
+                        {{ form.email_is_active }}
+                        <span class="sc-switch-track"></span>
+                    </label>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- Contact Information -->
+        <section class="sc-section">
+
+            <div class="sc-section-header">
+                <h3>Contact Information</h3>
+                <p>Set the contact details displayed on the customer Support Center.</p>
+            </div>
+
+            <div class="sc-section-body">
+
+                <div class="sc-fields">
+
+                    <div class="sc-field">
+                        <label for="{{ form.whatsapp_number.id_for_label }}">
+                            WhatsApp Number
+                        </label>
+                        {{ form.whatsapp_number }}
+                        <small class="sc-help">Include country code, e.g. 8801XXXXXXXXX</small>
+                        {% for error in form.whatsapp_number.errors %}
+                            <div class="sc-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+
+                    <div class="sc-field">
+                        <label for="{{ form.messenger_url.id_for_label }}">
+                            Messenger URL
+                        </label>
+                        {{ form.messenger_url }}
+                        <small class="sc-help">Enter your Facebook Messenger link.</small>
+                        {% for error in form.messenger_url.errors %}
+                            <div class="sc-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+
+                    <div class="sc-field">
+                        <label for="{{ form.support_phone.id_for_label }}">
+                            Support Phone
+                        </label>
+                        {{ form.support_phone }}
+                        {% for error in form.support_phone.errors %}
+                            <div class="sc-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+
+                    <div class="sc-field">
+                        <label for="{{ form.support_email.id_for_label }}">
+                            Support Email
+                        </label>
+                        {{ form.support_email }}
+                        {% for error in form.support_email.errors %}
+                            <div class="sc-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+
+                    <div class="sc-field">
+                        <label for="{{ form.support_hours.id_for_label }}">
+                            Support Hours
+                        </label>
+                        {{ form.support_hours }}
+                        <small class="sc-help">Example: Saturday – Thursday, 10 AM – 8 PM</small>
+                        {% for error in form.support_hours.errors %}
+                            <div class="sc-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+
+                    <div class="sc-field">
+                        <label for="{{ form.response_time.id_for_label }}">
+                            Expected Response Time
+                        </label>
+                        {{ form.response_time }}
+                        <small class="sc-help">Example: We usually respond within 24 hours.</small>
+                        {% for error in form.response_time.errors %}
+                            <div class="sc-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- Publication -->
+        <section class="sc-section">
+
+            <div class="sc-section-header">
+                <h3>Publication Status</h3>
+                <p>Control the visibility of the customer-facing Support Center.</p>
+            </div>
+
+            <div class="sc-section-body">
+
+                <div class="sc-publication">
+                    <div>
+                        <strong>Publish Support Center</strong>
+                        <p>Allow customers to access the Support Center page.</p>
+                    </div>
+
+                    <label class="sc-switch" aria-label="Publish Support Center">
+                        {{ form.is_published }}
+                        <span class="sc-switch-track"></span>
+                    </label>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- Save -->
+        <div class="sc-footer">
+            <span class="sc-footer-note">
+                Changes will be reflected on the customer Support Center.
+            </span>
+
+            <button type="submit" class="sc-save-button">
+                <i class="bi bi-check2"></i>
+                Save Settings
+            </button>
+        </div>
+
+    </form>
+
+</div>
+{% endblock %}

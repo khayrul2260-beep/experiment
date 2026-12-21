@@ -116,7 +116,11 @@ def can_manage_store_content(user):
     """
     return get_admin_role(user) in MANAGEMENT_ROLES
 
-
+def can_manage_support_center(user):
+    """
+    Only Owner and Manager can manage Support Center content.
+    """
+    return get_admin_role(user) in MANAGEMENT_ROLES
 def can_manage_general_settings(user):
     """
     Only Owner can access General Settings.

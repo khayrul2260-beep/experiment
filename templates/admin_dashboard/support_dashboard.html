@@ -1,0 +1,480 @@
+
+{% extends 'admin_dashboard/master/base.html' %}
+
+{% block title %}Support Center | SAFALOOM{% endblock %}
+
+{% block css %}
+<style>
+
+.support-dashboard {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 10px 5px 45px;
+    color: var(--text-color);
+}
+
+/* HEADER */
+
+.support-dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 25px;
+    padding-bottom: 25px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--border-color-special);
+}
+
+.support-eyebrow {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--text-light);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+}
+
+.support-dashboard-header h1 {
+    margin: 0;
+    font-size: clamp(26px, 3vw, 35px);
+    font-weight: 700;
+    letter-spacing: -0.8px;
+}
+
+.support-dashboard-header p {
+    max-width: 600px;
+    margin: 10px 0 0;
+    color: var(--text-light);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.support-header-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 15px;
+    border: 1px solid var(--border-color-special);
+    border-radius: 7px;
+    background: var(--card-color);
+    color: var(--text-color);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.support-header-status i {
+    font-size: 16px;
+}
+
+
+/* OVERVIEW */
+
+.support-overview {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 42px;
+}
+
+.support-stat-card {
+    min-width: 0;
+    padding: 21px;
+    border: 1px solid var(--border-color-special);
+    border-radius: 8px;
+    background: var(--card-color);
+}
+
+.support-stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.support-stat-top span {
+    color: var(--text-light);
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 1px;
+}
+
+.support-stat-top i {
+    color: var(--text-light);
+    font-size: 17px;
+}
+
+.support-stat-card > strong {
+    display: block;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.support-stat-card > small {
+    display: block;
+    margin-top: 7px;
+    color: var(--text-light);
+    font-size: 11px;
+}
+
+
+/* MANAGEMENT SECTION */
+
+.support-management-section {
+    margin-bottom: 30px;
+}
+
+.support-section-heading {
+    margin-bottom: 20px;
+}
+
+.support-section-heading h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 650;
+}
+
+.support-section-heading p {
+    margin: 7px 0 0;
+    color: var(--text-light);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.support-management-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+.support-settings-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.support-settings-link:hover {
+    color: inherit;
+    text-decoration: none;
+}
+
+.support-settings-link:focus-visible {
+    outline: 2px solid var(--text-light);
+    outline-offset: 4px;
+}
+
+.support-settings-link .support-card-count i {
+    margin-left: 5px;
+    transition: transform .2s ease;
+}
+
+.support-settings-link:hover .support-card-count i {
+    transform: translate(3px, -3px);
+}
+.support-management-card {
+    min-width: 0;
+    padding: 23px;
+    border: 1px solid var(--border-color-special);
+    border-radius: 8px;
+    background: var(--card-color);
+    transition: border-color .2s ease;
+}
+
+.support-management-card:hover {
+    border-color: var(--text-light);
+}
+
+.support-management-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    margin-bottom: 18px;
+    border: 1px solid var(--border-color-special);
+    border-radius: 7px;
+    color: var(--text-color);
+    font-size: 18px;
+}
+
+.support-management-card h3 {
+    margin: 0 0 9px;
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.support-management-card p {
+    max-width: 430px;
+    min-height: 40px;
+    margin: 0;
+    color: var(--text-light);
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.support-card-count {
+    display: inline-block;
+    margin-top: 17px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color-special);
+    color: var(--text-light);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+
+/* INFORMATION */
+
+.support-information {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 19px 21px;
+    border: 1px solid var(--border-color-special);
+    border-radius: 8px;
+    background: var(--card-color);
+}
+
+.support-information-icon {
+    color: var(--text-light);
+    font-size: 18px;
+}
+
+.support-information h3 {
+    margin: 0 0 7px;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.support-information p {
+    max-width: 850px;
+    margin: 0;
+    color: var(--text-light);
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+    .support-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .support-dashboard-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .support-management-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .support-management-card p {
+        min-height: auto;
+    }
+}
+
+@media (max-width: 420px) {
+    .support-overview {
+        gap: 10px;
+    }
+
+    .support-stat-card {
+        padding: 15px;
+    }
+
+    .support-stat-card > strong {
+        font-size: 25px;
+    }
+
+    .support-stat-top span {
+        font-size: 9px;
+    }
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="support-dashboard">
+
+    <!-- PAGE HEADER -->
+    <header class="support-dashboard-header">
+        <div>
+            <span class="support-eyebrow">CUSTOMER SERVICE</span>
+            <h1>Support Center</h1>
+            <p>
+                Manage customer help content, guides, FAQs
+                and support contact information.
+            </p>
+        </div>
+
+        <div class="support-header-status">
+            <i class="bi bi-headset"></i>
+            <span>Support Management</span>
+        </div>
+    </header>
+
+
+    <!-- OVERVIEW -->
+    <section class="support-overview">
+
+        <div class="support-stat-card">
+            <div class="support-stat-top">
+                <span>HELP CATEGORIES</span>
+                <i class="bi bi-grid"></i>
+            </div>
+            <strong>{{ total_categories }}</strong>
+            <small>Total categories</small>
+        </div>
+
+        <div class="support-stat-card">
+            <div class="support-stat-top">
+                <span>ALL GUIDES</span>
+                <i class="bi bi-journal-text"></i>
+            </div>
+            <strong>{{ total_articles }}</strong>
+            <small>Total help articles</small>
+        </div>
+
+        <div class="support-stat-card">
+            <div class="support-stat-top">
+                <span>PUBLISHED GUIDES</span>
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <strong>{{ published_articles }}</strong>
+            <small>Currently published</small>
+        </div>
+
+        <div class="support-stat-card">
+            <div class="support-stat-top">
+                <span>ALL FAQs</span>
+                <i class="bi bi-chat-square-text"></i>
+            </div>
+            <strong>{{ total_faqs }}</strong>
+            <small>{{ active_faqs }} active FAQs</small>
+        </div>
+
+    </section>
+
+
+    <!-- CONTENT MANAGEMENT -->
+    <section class="support-management-section">
+
+        <div class="support-section-heading">
+            <div>
+                <span class="support-eyebrow">CONTENT MANAGEMENT</span>
+                <h2>Manage Support Content</h2>
+                <p>
+                    Organize the information customers see
+                    on the SAFALOOM Support Center.
+                </p>
+            </div>
+        </div>
+
+        <div class="support-management-grid">
+
+            <a href="{% url 'support_settings_page' %}"
+               class="support-management-card support-settings-link">
+                <div class="support-management-icon">
+                    <i class="bi bi-gear"></i>
+                </div>
+                <h3>Support Settings</h3>
+                <p>
+                    Manage WhatsApp, Messenger, phone
+                    and email support contact information.
+                </p>
+                <span class="support-card-count">
+                    Contact configuration
+                    <i class="bi bi-arrow-up-right"></i>
+                </span>
+            </a>
+<a href="{% url 'support_categories_page' %}"
+   class="support-management-card support-settings-link">
+
+    <div class="support-management-icon">
+        <i class="bi bi-grid"></i>
+    </div>
+
+    <h3>Help Categories</h3>
+
+    <p>
+        Create, edit and organize customer
+        support categories and their display order.
+    </p>
+
+    <span class="support-card-count">
+        {{ total_categories }} categories
+        <i class="bi bi-arrow-up-right"></i>
+    </span>
+
+</a>
+
+            <a href="{% url 'support_articles_page' %}" class="support-management-card support-settings-link">
+                <div class="support-management-icon">
+                    <i class="bi bi-journal-text"></i>
+                </div>
+                <h3>Help Guides</h3>
+                <p>
+                    Create and manage helpful articles
+                    explaining store services and policies.
+                </p>
+                <span class="support-card-count">
+                    {{ published_articles }} published
+                    <i class="bi bi-arrow-up-right"></i>
+                </span>
+            </a>
+
+
+            <a href="{% url 'support_faqs_page' %}"
+               class="support-management-card support-settings-link">
+
+                <div class="support-management-icon">
+                    <i class="bi bi-question-circle"></i>
+                </div>
+                <h3>Frequently Asked Questions</h3>
+                <p>
+                    Add, edit and organize common customer
+                    questions with their answers.
+                </p>
+                <span class="support-card-count">
+                    {{ active_faqs }} active FAQs
+                    <i class="bi bi-arrow-up-right"></i>
+                </span>
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- INFORMATION -->
+    <section class="support-information">
+
+        <div class="support-information-icon">
+            <i class="bi bi-info-circle"></i>
+        </div>
+
+        <div>
+            <h3>Support Center Overview</h3>
+            <p>
+                Changes made here will help maintain the
+                information displayed on the customer-facing
+                Support Center. Only active and published
+                content should be visible to customers.
+            </p>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
+

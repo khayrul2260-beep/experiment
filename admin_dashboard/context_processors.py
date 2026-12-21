@@ -10,6 +10,7 @@ from .permissions import (
     can_view_reports,
     can_manage_store_content,
     can_manage_general_settings,
+    can_manage_support_center
 )
 
 
@@ -30,6 +31,7 @@ def admin_permissions(request):
         "reviews": can_view_reviews(user),
         "reports": can_view_reports(user),
         "settings": can_manage_general_settings(user),
+        "support_center": can_manage_support_center(user),
         "store_content": can_manage_store_content(user),
         "admin_users": role == "Owner",
         "logout": role is not None,

@@ -121,6 +121,14 @@
           <span>Delivery Settings</span>
         </a>
       </li>
+      {% if admin_permissions.support_center %}
+      <li class="{% if request.resolver_match.url_name == 'support_center_dashboard' %}active{% endif %}">
+          <a href="{% url 'support_center_dashboard' %}">
+              <i class="bi bi-headset"></i>
+              <span>Support Center</span>
+          </a>
+      </li>
+      {% endif %}
       {% endif %}
 
       {% if admin_permissions.settings or admin_permissions.admin_users %}

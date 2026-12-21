@@ -17,6 +17,7 @@ from .permissions import (
     can_view_reviews,
     can_view_reports,
     can_manage_store_content,
+    can_manage_support_center,
     can_manage_general_settings,
 )
 
@@ -211,6 +212,15 @@ def store_content_access_required(view_func):
 
     return protected_view
 
+def support_center_access_required(view_func):
+    @wraps(view_func)
+    def protected_view(request, *args, **kwargs):
+        if not can_manage_support_center(request.user):
+            raise Http404("Page not found.")
+
+        return view_func(request, *args, **kwargs)
+
+    return protected_view
 
 def general_settings_access_required(view_func):
     @wraps(view_func)
@@ -226,7 +236,7 @@ def general_settings_access_required(view_func):
 from .views import *
 from .contact_views import *
 from .customer_views import *
-
+from .support_views import *
 
 urlpatterns = [
     path("", dashboard_page, name="dashboard_page"),
@@ -287,6 +297,25 @@ urlpatterns = [
     path("settings/contact/social/add/",add_contact_social_link,name="add_contact_social_link"),
     path("settings/contact/social/<int:social_id>/update/",update_contact_social_link,name="update_contact_social_link"),
     path("settings/contact/social/<int:social_id>/delete/",delete_contact_social_link,name="delete_contact_social_link"),
+    
+    path("support/", support_center_dashboard, name="support_center_dashboard"),
+    path("support/settings/", support_settings_page, name="support_settings_page"),
+    path("support/categories/", support_categories_page, name="support_categories_page"),
+    path("support/categories/add/", support_category_create, name="support_category_create"),
+    path("support/categories/<int:pk>/edit/", support_category_edit, name="support_category_edit"),
+    path("support/categories/<int:pk>/toggle/", support_category_toggle, name="support_category_toggle"),
+    path("support/categories/<int:pk>/delete/", support_category_delete, name="support_category_delete"),
+    path("support/articles/", support_articles_page, name="support_articles_page"),
+    path("support/articles/add/", support_article_create, name="support_article_create"),
+    path("support/articles/<int:pk>/edit/", support_article_edit, name="support_article_edit"),
+    path("support/articles/<int:pk>/toggle/", support_article_toggle, name="support_article_toggle"),
+    path("support/articles/<int:pk>/delete/", support_article_delete, name="support_article_delete"),
+    path("support/faqs/", support_faqs_page, name="support_faqs_page"),
+    path("support/faqs/add/", support_faq_create, name="support_faq_create"),
+    path("support/faqs/<int:pk>/edit/", support_faq_edit, name="support_faq_edit"),
+    path("support/faqs/<int:pk>/toggle/", support_faq_toggle, name="support_faq_toggle"),
+    path("support/faqs/<int:pk>/delete/", support_faq_delete, name="support_faq_delete"),
+
 
     path("admin_users/invitation/create/", create_admin_invitation, name="create_admin_invitation"),
     path('admin_users/', admin_users_page, name='admin_users_page'),
@@ -472,6 +501,23 @@ PERMISSION_GUARDS = {
     "reviews_page": reviews_access_required,
     "reports_page": reports_access_required,
     "settings_page": general_settings_access_required,
+    "support_center_dashboard": support_center_access_required,
+    "support_settings_page": support_center_access_required,
+    "support_categories_page": support_center_access_required,
+    "support_category_create": support_center_access_required,
+    "support_category_edit": support_center_access_required,
+    "support_category_toggle": support_center_access_required,
+    "support_category_delete": support_center_access_required,
+    "support_articles_page": support_center_access_required,
+    "support_article_create": support_center_access_required,
+    "support_article_edit": support_center_access_required,
+    "support_article_toggle": support_center_access_required,
+    "support_article_delete": support_center_access_required,
+    "support_faqs_page": support_center_access_required,
+    "support_faq_create": support_center_access_required,
+    "support_faq_edit": support_center_access_required,
+    "support_faq_toggle": support_center_access_required,
+    "support_faq_delete": support_center_access_required,
 }
 
 for pattern in urlpatterns:
