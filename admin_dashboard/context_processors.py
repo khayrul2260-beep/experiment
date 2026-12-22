@@ -12,7 +12,7 @@ from .permissions import (
     can_manage_general_settings,
     can_manage_support_center
 )
-
+from .models import StaffNotificationRecipient
 
 def admin_permissions(request):
     """Provide role-based visibility flags to admin templates."""
@@ -40,4 +40,22 @@ def admin_permissions(request):
     return {
         "admin_role": role,
         "admin_permissions": permissions,
+    }
+
+def staff_notification_count(request):
+
+    unread_count = 0
+
+    if request.user.is_authenticated:
+
+        if get_admin_role(request.user):
+
+            unread_count = StaffNotificationRecipient.objects.filter(
+                staff=request.user,
+                is_read=False,
+                notification__is_active=True
+            ).count()
+
+    return {
+        "staff_unread_notification_count": unread_count
     }

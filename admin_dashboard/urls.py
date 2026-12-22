@@ -238,6 +238,7 @@ from .contact_views import *
 from .customer_views import *
 from .support_views import *
 from .notification_views import *
+from .staff_notification_views import *
 
 urlpatterns = [
     path("", dashboard_page, name="dashboard_page"),
@@ -320,6 +321,9 @@ urlpatterns = [
     path("notifications/", notification_center, name="notification_center"),
     path("notifications/create/", create_notification, name="create_notification"),
     path("notifications/<int:notification_id>/delete/", delete_notification, name="delete_notification"),
+
+    path("staff-notifications/", staff_notification_center, name="staff_notification_center"),
+    path("staff-notifications/<int:recipient_id>/", staff_notification_detail, name="staff_notification_detail"),
 
     path("admin_users/invitation/create/", create_admin_invitation, name="create_admin_invitation"),
     path('admin_users/', admin_users_page, name='admin_users_page'),

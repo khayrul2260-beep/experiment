@@ -15,7 +15,9 @@ from .location_data import (
     DISTRICTS,
     DHAKA_CITY_AREAS,
 )
-
+from django.contrib import messages
+from django.contrib.auth import get_user_model
+from admin_dashboard.permissions import get_admin_role
 
 def add_business_days(start_date, business_days):
     current_date = start_date
@@ -632,6 +634,73 @@ def about_page(request):
 # =========================================================
 
 def contact_page(request):
+    # -----------------------------------------
+    # HANDLE CONTACT FORM SUBMISSION
+    # -----------------------------------------
+
+    if request.method == "POST":
+
+        name = request.POST.get("name", "").strip()
+        email = request.POST.get("email", "").strip()
+        phone = request.POST.get("phone", "").strip()
+        subject = request.POST.get("subject", "").strip()
+        message_text = request.POST.get("message", "").strip()
+
+        if not name or not email or not message_text:
+
+            messages.error(
+                request,
+                "Please fill in all required fields."
+            )
+
+            return redirect(request.path)
+
+        # Save customer message
+        contact_message = ContactMessage.objects.create(
+            name=name,
+            email=email,
+            phone=phone,
+            subject=subject,
+            message=message_text,
+        )
+
+        # Create staff notification
+        notification = StaffNotification.objects.create(
+            title=f"New contact message from {name}",
+            message=(
+                f"Subject: {subject or 'No Subject'}"
+            ),
+            category="contact_message",
+            contact_message=contact_message,
+        )
+
+        # Find all active admin staff
+        User = get_user_model()
+
+        staff_members = [
+            staff
+            for staff in User.objects.filter(
+                is_active=True,
+                is_staff=True
+            )
+            if get_admin_role(staff)
+        ]
+
+        # Create individual notification recipients
+        StaffNotificationRecipient.objects.bulk_create([
+            StaffNotificationRecipient(
+                notification=notification,
+                staff=staff
+            )
+            for staff in staff_members
+        ])
+
+        messages.success(
+            request,
+            "Your message has been sent successfully."
+        )
+
+        return redirect(request.path)
 
     contact = ContactPage.objects.filter(
         is_published=True

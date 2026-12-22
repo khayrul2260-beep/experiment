@@ -135,6 +135,13 @@
       <li class="menu-title">System</li>
       {% endif %}
 
+      <li class="{% if request.resolver_match.url_name in 'notification_center create_notification' %}active{% endif %}">
+          <a href="{% url 'notification_center' %}">
+              <i class="bi bi-bell"></i>
+              <span>Customer Notifications</span>
+          </a>
+      </li>
+
       {% if admin_permissions.settings %}
       <li class="{% if request.resolver_match.url_name == 'settings_page' %}active{% endif %}">
         <a href="{% url 'settings_page' %}">

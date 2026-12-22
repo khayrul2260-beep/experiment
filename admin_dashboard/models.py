@@ -1455,3 +1455,78 @@ class NotificationRecipient(models.Model):
             return f"{self.notification.title} — {self.customer.username}"
 
         return f"{self.notification.title} — Guest"
+
+
+# =========================================================
+# SAFALOOM STAFF NOTIFICATION SYSTEM
+# =========================================================
+
+class StaffNotification(models.Model):
+
+    CATEGORY_CHOICES = [
+        ("contact_message", "Contact Message"),
+    ]
+
+    title = models.CharField(max_length=180)
+
+    message = models.TextField()
+
+    category = models.CharField(
+        max_length=30,
+        choices=CATEGORY_CHOICES,
+        default="contact_message"
+    )
+
+    contact_message = models.ForeignKey(
+        ContactMessage,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="staff_notifications"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.title
+
+class StaffNotificationRecipient(models.Model):
+
+    notification = models.ForeignKey(
+        StaffNotification,
+        on_delete=models.CASCADE,
+        related_name="recipients"
+    )
+
+    staff = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="received_staff_notifications"
+    )
+
+    is_read = models.BooleanField(default=False)
+
+    read_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=["notification", "staff"],
+                name="unique_staff_notification_recipient"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.notification.title} — {self.staff.username}"

@@ -59,11 +59,22 @@
 
     <!-- Notification -->
 
-    <button class="nav-btn notification-btn">
-      <i class="bi bi-bell"></i>
+<!-- Staff Notification -->
 
-      <span class="badge">5</span>
-    </button>
+<a href="{% url 'staff_notification_center' %}"
+   class="nav-btn notification-btn"
+   aria-label="Staff Notifications"
+   title="Staff Notifications">
+
+    <i class="bi bi-bell"></i>
+
+    {% if staff_unread_notification_count > 0 %}
+        <span class="badge">
+            {{ staff_unread_notification_count }}
+        </span>
+    {% endif %}
+
+</a>
 
     <!-- Messages -->
 

@@ -91,6 +91,7 @@ TEMPLATES = [
                 "experiment1.context_processors.navbar_wishlist_count",
                 "experiment1.context_processors.wishlist_product_ids",
                 "admin_dashboard.context_processors.admin_permissions",
+                "admin_dashboard.context_processors.staff_notification_count",
                 "experiment1.context_processors.navbar_notification_count",
             ],
         },
