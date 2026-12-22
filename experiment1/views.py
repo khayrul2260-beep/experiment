@@ -18,6 +18,7 @@ from .location_data import (
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from admin_dashboard.permissions import get_admin_role
+from sms_service.services import send_order_sms
 
 def add_business_days(start_date, business_days):
     current_date = start_date
@@ -3440,6 +3441,13 @@ def checkout_page(request):
                     )
                 
                     request.session.modified = True
+                # SEND ORDER PLACED SMS AFTER COMMIT
+                transaction.on_commit(
+                    lambda: send_order_sms(
+                        order,
+                        "order_placed"
+                    )
+                )
 
         # =========================================================
         # CHECKOUT ERROR

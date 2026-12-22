@@ -22,6 +22,7 @@ import secrets
 import hashlib
 from django.contrib.auth.models import Group
 from decimal import Decimal, InvalidOperation
+from sms_service.services import send_order_sms
 
 def dashboard_page(request):
 
@@ -2004,6 +2005,14 @@ def update_order_status(request, order_number):
 
     order.save()
 
+    # SEND ORDER DELIVERED SMS
+    if old_status != "Delivered" and new_status == "Delivered":
+        transaction.on_commit(
+            lambda: send_order_sms(
+                order,
+                "order_delivered"
+            )
+        )
     messages.success(
         request,
         f"Order status updated from {old_status} to {new_status}."

@@ -20,6 +20,7 @@ CLOUDINARY_CLOUD_NAME = config("CLOUDINARY_CLOUD_NAME")
 CLOUDINARY_API_KEY = config("CLOUDINARY_API_KEY")
 CLOUDINARY_API_SECRET = config("CLOUDINARY_API_SECRET")
 
+
 CLOUDINARY_STORAGE = {
     "CLOUD_NAME": CLOUDINARY_CLOUD_NAME,
     "API_KEY": CLOUDINARY_API_KEY,
@@ -55,6 +56,7 @@ INSTALLED_APPS = [
 
     'experiment1',
     'admin_dashboard',
+    'sms_service',
 
     'account',
     # Social Authentication
