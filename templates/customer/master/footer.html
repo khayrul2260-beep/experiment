@@ -1,136 +1,158 @@
+
 {% load static %}
 
 <footer class="nafi-footer">
 
-    <!-- ================================
-         FOOTER MAIN
-    ================================= -->
-
+    <!-- MAIN FOOTER -->
     <div class="footer-container">
 
-        <!-- Brand -->
+        <!-- BRAND -->
         <div class="footer-brand">
-            
-            
-            <a href="{% url 'about' %}" class="logo">
-              <img
-                src="{% static 'customer/images/nafi.png' %}"
-                alt="brand-logo"
-                class="brand_logo"
-              />
-            
-              <img
-                src="{% static 'customer/images/logo_title.png' %}"
-                alt="brand-title"
-                class="brand_title"
-              />
+
+            <a href="{% url 'home_page' %}" class="logo">
+                <img
+                    src="{% static 'customer/images/nafi.png' %}"
+                    alt="SAFALOOM Logo"
+                    class="brand_logo"
+                >
+
+                <img
+                    src="{% static 'customer/images/logo_title.png' %}"
+                    alt="SAFALOOM"
+                    class="brand_title"
+                >
             </a>
 
-            <!-- Social Media -->
             <div class="footer-social">
-
-                <a href="#" aria-label="Facebook" class="facebook">
+                <a href="{% url 'contact_page' %}#stay-connected" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="facebook">
                     <i class="fa-brands fa-facebook-f"></i>
                 </a>
-
-                <a href="#" aria-label="Instagram" class="instagram">
+                <a href="{% url 'contact_page' %}#stay-connected" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="instagram">
                     <i class="fa-brands fa-instagram"></i>
                 </a>
-
-                <a href="#" aria-label="WhatsApp" class="whatsapp">
+                <a href="{% url 'contact_page' %}#stay-connected" target="_blank" rel="noopener noreferrer" aria-label="Twitter" class="twitter">
+                    <i class="fa-brands fa-x-twitter"></i>
+                </a>
+                <a href="{% url 'contact_page' %}#stay-connected" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="whatsapp">
                     <i class="fa-brands fa-whatsapp"></i>
+                </a>            
+                <a href="{% url 'contact_page' %}#stay-connected" target="_blank" rel="noopener noreferrer" aria-label="Messenger" class="messenger">
+                    <i class="fa-brands fa-facebook-messenger"></i>
                 </a>
-
-                <a href="#" aria-label="YouTube" class="youtube">
-                    <i class="fa-brands fa-youtube"></i>
-                </a>
-
             </div>
 
         </div>
 
 
-        <!-- Shop -->
+        <!-- SHOP -->
         <div class="footer-column">
 
             <h3>Shop</h3>
 
             <ul>
                 <li>
-                    <a href="{% url 'all_products_page' %}">All Products</a>
+                    <a href="{% url 'all_products_page' %}">
+                        All Products
+                    </a>
                 </li>
 
                 <li>
-                    <a href="{% url 'new_arrivals_page' %}">New Arrivals</a>
-                </li>
-                <li>
-                    <a href="#">Featured Collection</a>
+                    <a href="{% url 'new_arrivals_page' %}">
+                        New Arrivals
+                    </a>
                 </li>
 
+                <li>
+                    <a href="{% url 'all_products_page' %}">
+                        Featured Collection
+                    </a>
+                </li>
             </ul>
 
         </div>
 
 
-        <!-- Customer Care -->
+        <!-- CUSTOMER CARE -->
         <div class="footer-column">
 
             <h3>Customer Care</h3>
 
             <ul>
                 <li>
-                    <a href="#">Contact Us</a>
+                    <a href="{% url 'contact_page' %}">
+                        Contact Us
+                    </a>
                 </li>
 
                 <li>
-                    <a href="#">Shipping & Delivery</a>
+                    <a href="{% url 'support_center' %}#support-guides">
+                        Shipping & Delivery
+                    </a>
                 </li>
 
                 <li>
-                    <a href="#">Return & Exchange</a>
+                    <a href="{% url 'support_center' %}#support-guides">
+                        Return & Exchange
+                    </a>
                 </li>
 
                 <li>
-                    <a href="#">Size Guide</a>
+                    <a href="{% url 'support_center' %}#support-guides">
+                        Size Guide
+                    </a>
                 </li>
 
                 <li>
-                    <a href="#">FAQ</a>
+                    <a href="{% url 'support_center' %}#support-faq">
+                        FAQ
+                    </a>
                 </li>
 
+                <li>
+                    <a href="{% url 'track_order' %}">
+                        Track Order
+                    </a>
+                </li>
             </ul>
 
         </div>
 
 
-        <!-- Company -->
+        <!-- COMPANY -->
         <div class="footer-column">
 
             <h3>About SAFALOOM</h3>
 
             <ul>
                 <li>
-                    <a href="#">Our Story</a>
+                    <a href="{% url 'about' %}">
+                        Our Story
+                    </a>
                 </li>
 
                 <li>
-                    <a href="#">Our Values</a>
+                    <a href="{% url 'about' %}">
+                        Our Values
+                    </a>
                 </li>
 
                 <li>
-                    <a href="#">Privacy Policy</a>
+                    <a href="{% url 'support_center' %}#support-guides">
+                        Privacy Policy
+                    </a>
                 </li>
 
                 <li>
-                    <a href="#">Terms & Conditions</a>
+                    <a href="{% url 'support_center' %}#support-guides">
+                        Terms & Conditions
+                    </a>
                 </li>
-
             </ul>
 
         </div>
 
 
-        <!-- Newsletter -->
+        <!-- NEWSLETTER / COMMUNITY -->
         <div class="footer-newsletter">
 
             <span class="newsletter-label">
@@ -142,41 +164,22 @@
             </h3>
 
             <p>
-                Be the first to discover new collections,
-                exclusive offers and style updates.
+                Discover new collections, exclusive offers
+                and updates from SAFALOOM.
             </p>
 
-            <form class="newsletter-form" method="POST" action="#">
-
-                {% csrf_token %}
-
-                <div class="newsletter-input-wrapper">
-
-                    <input
-                        type="email"
-                        name="email"
-                        placeholder="Your email address"
-                        autocomplete="email"
-                        required
-                    >
-
-                    <button type="submit" aria-label="Subscribe">
-                        <i class="bi bi-arrow-right"></i>
-                    </button>
-
-                </div>
-
-            </form>
+            <a href="{% url 'contact_page' %}#stay-connected"
+               class="newsletter-community-link">
+                FOLLOW OUR COMMUNITY
+                <i class="bi bi-arrow-up-right"></i>
+            </a>
 
         </div>
 
     </div>
 
 
-    <!-- ================================
-         TRUST FEATURES
-    ================================= -->
-
+    <!-- TRUST FEATURES -->
     <div class="footer-trust">
 
         <div class="trust-item">
@@ -229,10 +232,7 @@
     </div>
 
 
-    <!-- ================================
-         FOOTER BOTTOM
-    ================================= -->
-
+    <!-- FOOTER BOTTOM -->
     <div class="footer-bottom">
 
         <div class="footer-bottom-container">
@@ -242,19 +242,28 @@
                 All Rights Reserved.
             </p>
 
-           <a href="https://khayrul-islam-tau.vercel.app" target="_blank" style="text-decoration: none;">
+            <a href="https://khayrul-islam-tau.vercel.app"
+               target="_blank"
+               rel="noopener noreferrer"
+               style="text-decoration: none;">
+
                 <p class="footer-motto">
                     Developer: <b>Md. Khayrul Islam</b>
                 </p>
-           </a>
+
+            </a>
 
             <div class="footer-legal">
 
-                <a href="#">Privacy</a>
+                <a href="{% url 'support_center' %}#support-guides">
+                    Privacy
+                </a>
 
                 <span>|</span>
 
-                <a href="#">Terms</a>
+                <a href="{% url 'support_center' %}#support-guides">
+                    Terms
+                </a>
 
             </div>
 

@@ -1,0 +1,814 @@
+
+{% extends "admin_dashboard/master/base.html" %}
+
+{% block title %}Create Notification | SAFALOOM{% endblock %}
+
+{% block css %}
+<style>
+/* =========================================
+   SAFALOOM - CREATE NOTIFICATION
+========================================= */
+
+.notification-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-bottom: 35px;
+    color: #f1f3f8;
+}
+
+.notification-heading {
+    margin-bottom: 24px;
+}
+
+.notification-heading h2 {
+    margin: 0 0 7px;
+    font-size: 23px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -.4px;
+}
+
+.notification-heading p {
+    margin: 0;
+    color: #858b9b;
+    font-size: 13px;
+}
+
+.notification-card {
+    background: #090a0e;
+    border: 1px solid #20232d;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 18px;
+}
+
+.notification-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #20232d;
+}
+
+.notification-section-title i {
+    color: #1e9bff;
+    font-size: 17px;
+}
+
+.notification-section-title h3 {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 650;
+    margin: 0;
+}
+
+.notification-section-title span {
+    color: #747b8c;
+    font-size: 12px;
+    margin-left: auto;
+}
+
+.notification-form-group {
+    margin-bottom: 20px;
+}
+
+.notification-form-group:last-child {
+    margin-bottom: 0;
+}
+
+.notification-form-group label {
+    display: block;
+    color: #dce0e9;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.notification-form-group label .required {
+    color: #1e9bff;
+}
+
+.notification-input,
+.notification-select,
+.notification-textarea {
+    width: 100%;
+    background: #050609 !important;
+    border: 1px solid #292d38 !important;
+    border-radius: 7px !important;
+    color: #f4f6fa !important;
+    font-size: 13px !important;
+    padding: 12px 14px !important;
+    outline: none !important;
+    box-shadow: none !important;
+    transition: border-color .2s ease;
+}
+
+.notification-input,
+.notification-select {
+    min-height: 43px;
+}
+
+.notification-textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+.notification-input:focus,
+.notification-select:focus,
+.notification-textarea:focus {
+    border-color: #1e9bff !important;
+}
+
+.notification-input::placeholder,
+.notification-textarea::placeholder {
+    color: #626878;
+}
+
+.notification-select option {
+    background: #090a0e;
+    color: #fff;
+}
+
+.notification-help {
+    display: block;
+    color: #707789;
+    font-size: 11px;
+    margin-top: 7px;
+}
+
+.notification-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+/* CUSTOMER DIRECTORY */
+
+.customer-directory {
+    display: none;
+    margin-top: 20px;
+    background: #050609;
+    border: 1px solid #252936;
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+.customer-directory.active {
+    display: block;
+}
+
+.customer-directory-header {
+    padding: 17px;
+    border-bottom: 1px solid #222631;
+}
+
+.customer-directory-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.customer-directory-top h4 {
+    margin: 0;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.customer-count {
+    color: #1e9bff;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.customer-search-wrap {
+    position: relative;
+}
+
+.customer-search-wrap i {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #737b8e;
+    font-size: 14px;
+}
+
+.customer-search {
+    width: 100%;
+    background: #0b0d12;
+    border: 1px solid #292d38;
+    border-radius: 7px;
+    padding: 11px 13px 11px 37px;
+    color: #fff;
+    font-size: 12px;
+    outline: none;
+}
+
+.customer-search:focus {
+    border-color: #1e9bff;
+}
+
+.customer-search::placeholder {
+    color: #697184;
+}
+
+.customer-directory-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.customer-tool-btn {
+    background: #10131b;
+    border: 1px solid #292e3a;
+    color: #c5cad5;
+    border-radius: 5px;
+    padding: 7px 11px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.customer-tool-btn:hover {
+    background: #171d29;
+    border-color: #1e9bff;
+    color: #fff;
+}
+
+.customer-list {
+    max-height: 340px;
+    overflow-y: auto;
+    padding: 5px 12px;
+}
+
+.customer-list::-webkit-scrollbar {
+    width: 5px;
+}
+
+.customer-list::-webkit-scrollbar-thumb {
+    background: #343a49;
+    border-radius: 10px;
+}
+
+.customer-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 9px;
+    border-bottom: 1px solid #171a22;
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.customer-row:last-child {
+    border-bottom: none;
+}
+
+.customer-row:hover {
+    background: #0d1119;
+}
+
+.customer-row input {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    accent-color: #1e9bff;
+    cursor: pointer;
+}
+
+.customer-avatar {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    background: #111c2b;
+    color: #58b5ff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.customer-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.customer-name {
+    display: block;
+    color: #e9edf5;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    overflow-wrap: anywhere;
+}
+
+.customer-meta {
+    display: block;
+    color: #777f90;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.customer-empty {
+    padding: 28px 15px;
+    color: #777f90;
+    font-size: 12px;
+    text-align: center;
+}
+
+.customer-directory-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 16px;
+    border-top: 1px solid #222631;
+    color: #8e96a8;
+    font-size: 11px;
+}
+
+.selected-customer-area {
+    margin-top: 16px;
+    display: none;
+}
+
+.selected-customer-area.active {
+    display: block;
+}
+
+.selected-customer-heading {
+    color: #aeb6c6;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.selected-customer-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.selected-customer-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #101923;
+    border: 1px solid #1d4260;
+    color: #8ccaff;
+    padding: 6px 9px;
+    border-radius: 5px;
+    font-size: 10px;
+}
+
+/* FOOTER ACTIONS */
+
+.notification-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.notification-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 19px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.notification-btn-secondary {
+    background: #101218;
+    color: #c3c9d5;
+    border: 1px solid #303541;
+}
+
+.notification-btn-secondary:hover {
+    color: #fff;
+    background: #191d26;
+}
+
+.notification-btn-primary {
+    background: #1e9bff;
+    color: #fff;
+    border: 1px solid #1e9bff;
+}
+
+.notification-btn-primary:hover {
+    background: #087edb;
+    border-color: #087edb;
+}
+
+.notification-btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+    .notification-card {
+        padding: 17px;
+    }
+
+    .notification-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .notification-heading h2 {
+        font-size: 20px;
+    }
+
+    .notification-actions {
+        flex-direction: column-reverse;
+    }
+
+    .notification-btn {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="notification-page">
+
+    <div class="notification-heading">
+        <h2>Create Notification</h2>
+        <p>Create and deliver notifications to your SAFALOOM customers.</p>
+    </div>
+
+    <form method="POST" id="notificationForm">
+        {% csrf_token %}
+
+        <!-- MESSAGE DETAILS -->
+        <div class="notification-card">
+
+            <div class="notification-section-title">
+                <i class="bi bi-chat-square-text"></i>
+                <h3>Notification Details</h3>
+                <span>01 / Content</span>
+            </div>
+
+            <div class="notification-form-group">
+                <label for="notificationTitle">
+                    Notification Title <span class="required">*</span>
+                </label>
+                <input
+                    type="text"
+                    id="notificationTitle"
+                    name="title"
+                    class="notification-input"
+                    maxlength="180"
+                    placeholder="Enter notification title"
+                    required
+                >
+            </div>
+
+            <div class="notification-form-group">
+                <label for="notificationMessage">
+                    Message <span class="required">*</span>
+                </label>
+                <textarea
+                    id="notificationMessage"
+                    name="message"
+                    class="notification-textarea"
+                    placeholder="Write your notification message..."
+                    required
+                ></textarea>
+                <span class="notification-help">
+                    Keep your message clear, short and helpful.
+                </span>
+            </div>
+
+            <div class="notification-grid">
+
+                <div class="notification-form-group">
+                    <label for="notificationCategory">
+                        Notification Category
+                    </label>
+                    <select
+                        name="category"
+                        id="notificationCategory"
+                        class="notification-select"
+                    >
+                        {% for value, label in categories %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="notification-form-group">
+                    <label for="notificationAudience">
+                        Target Audience <span class="required">*</span>
+                    </label>
+                    <select
+                        name="audience"
+                        id="notificationAudience"
+                        class="notification-select"
+                        required
+                    >
+                        {% for value, label in audiences %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- CUSTOMER DIRECTORY -->
+            <div class="customer-directory" id="customerDirectory">
+
+                <div class="customer-directory-header">
+
+                    <div class="customer-directory-top">
+                        <h4>Customer Directory</h4>
+                        <span class="customer-count">
+                            <span id="visibleCustomerCount">{{ customers|length }}</span>
+                            Customers
+                        </span>
+                    </div>
+
+                    <div class="customer-search-wrap">
+                        <i class="bi bi-search"></i>
+                        <input
+                            type="search"
+                            id="customerSearch"
+                            class="customer-search"
+                            placeholder="Search by name, username, email or phone..."
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <div class="customer-directory-actions">
+                        <button type="button" class="customer-tool-btn" id="selectAllCustomers">
+                            <i class="bi bi-check2-all"></i> Select All
+                        </button>
+
+                        <button type="button" class="customer-tool-btn" id="clearCustomers">
+                            <i class="bi bi-x-lg"></i> Clear Selection
+                        </button>
+                    </div>
+
+                </div>
+
+                <div class="customer-list" id="customerList">
+
+                    {% for customer in customers %}
+
+                        <label
+                            class="customer-row"
+                            data-customer-row
+                            data-search="{{ customer.first_name|default_if_none:'' }} {{ customer.last_name|default_if_none:'' }} {{ customer.username|default_if_none:'' }} {{ customer.email|default_if_none:'' }} {{ customer.phone|default_if_none:'' }}"
+                        >
+
+                            <input
+                                type="checkbox"
+                                name="customers"
+                                value="{{ customer.id }}"
+                                data-customer-checkbox
+                            >
+
+                            <span class="customer-avatar">
+                                {% if customer.first_name %}
+                                    {{ customer.first_name|slice:":1"|upper }}
+                                {% else %}
+                                    {{ customer.username|slice:":1"|upper }}
+                                {% endif %}
+                            </span>
+
+                            <span class="customer-info">
+
+                                <span class="customer-name">
+                                    {% if customer.first_name or customer.last_name %}
+                                        {{ customer.first_name|default_if_none:'' }}
+                                        {{ customer.last_name|default_if_none:'' }}
+                                    {% else %}
+                                        {{ customer.username }}
+                                    {% endif %}
+                                </span>
+
+                                <span class="customer-meta">
+                                    {{ customer.username }}
+                                    {% if customer.email %}
+                                        &nbsp;·&nbsp; {{ customer.email }}
+                                    {% endif %}
+                                    {% if customer.phone %}
+                                        &nbsp;·&nbsp; {{ customer.phone }}
+                                    {% endif %}
+                                </span>
+
+                            </span>
+
+                        </label>
+
+                    {% empty %}
+
+                        <div class="customer-empty">
+                            No active customers found.
+                        </div>
+
+                    {% endfor %}
+
+                    <div class="customer-empty" id="noSearchResults" style="display:none;">
+                        No matching customers found.
+                    </div>
+
+                </div>
+
+                <div class="customer-directory-footer">
+                    <span><span id="selectedCustomerCount">0</span> selected</span>
+                    <span>Choose one or multiple customers</span>
+                </div>
+
+            </div>
+
+            <div class="selected-customer-area" id="selectedCustomerArea">
+                <div class="selected-customer-heading">
+                    Selected Customers
+                </div>
+                <div class="selected-customer-chips" id="selectedCustomerChips"></div>
+            </div>
+
+        </div>
+
+
+        <!-- ACTION LINK -->
+        <div class="notification-card">
+
+            <div class="notification-section-title">
+                <i class="bi bi-link-45deg"></i>
+                <h3>Action Link</h3>
+                <span>02 / Optional</span>
+            </div>
+
+            <div class="notification-form-group">
+                <label for="notificationActionUrl">Button / Destination URL</label>
+                <input
+                    type="text"
+                    name="action_url"
+                    id="notificationActionUrl"
+                    class="notification-input"
+                    maxlength="500"
+                    placeholder="/track-order/ or https://safaloom.com/..."
+                >
+                <span class="notification-help">
+                    Optional. Add a destination if customers should visit a specific page.
+                </span>
+            </div>
+
+        </div>
+
+
+        <!-- FORM ACTIONS -->
+        <div class="notification-actions">
+
+            <a href="{% url 'notification_center' %}" class="notification-btn notification-btn-secondary">
+                <i class="bi bi-arrow-left"></i>
+                Cancel
+            </a>
+
+            <button type="submit" class="notification-btn notification-btn-primary" id="submitNotification">
+                <i class="bi bi-send"></i>
+                Create Notification
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const audienceSelect = document.getElementById("notificationAudience");
+    const customerDirectory = document.getElementById("customerDirectory");
+    const customerSearch = document.getElementById("customerSearch");
+    const customerRows = Array.from(document.querySelectorAll("[data-customer-row]"));
+    const customerCheckboxes = Array.from(document.querySelectorAll("[data-customer-checkbox]"));
+
+    const selectAllButton = document.getElementById("selectAllCustomers");
+    const clearButton = document.getElementById("clearCustomers");
+
+    const selectedCount = document.getElementById("selectedCustomerCount");
+    const visibleCount = document.getElementById("visibleCustomerCount");
+    const selectedArea = document.getElementById("selectedCustomerArea");
+    const selectedChips = document.getElementById("selectedCustomerChips");
+    const noSearchResults = document.getElementById("noSearchResults");
+
+    function updateAudience() {
+        const isSelected = audienceSelect.value === "selected";
+        customerDirectory.classList.toggle("active", isSelected);
+
+        if (!isSelected) {
+            customerCheckboxes.forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            updateSelectedCustomers();
+        }
+    }
+
+    function updateSelectedCustomers() {
+        const checkedBoxes = customerCheckboxes.filter(checkbox => checkbox.checked);
+
+        selectedCount.textContent = checkedBoxes.length;
+        selectedChips.innerHTML = "";
+
+        checkedBoxes.forEach(checkbox => {
+            const row = checkbox.closest("[data-customer-row]");
+            const name = row.querySelector(".customer-name").textContent.trim();
+
+            const chip = document.createElement("span");
+            chip.className = "selected-customer-chip";
+            chip.textContent = name;
+
+            selectedChips.appendChild(chip);
+        });
+
+        selectedArea.classList.toggle("active", checkedBoxes.length > 0);
+    }
+
+    function searchCustomers() {
+        const searchValue = customerSearch.value.trim().toLowerCase();
+        let visible = 0;
+
+        customerRows.forEach(row => {
+            const searchText = (row.dataset.search || "").toLowerCase();
+            const matches = searchText.includes(searchValue);
+
+            row.style.display = matches ? "flex" : "none";
+
+            if (matches) visible++;
+        });
+
+        visibleCount.textContent = visible;
+        noSearchResults.style.display = visible === 0 ? "block" : "none";
+    }
+
+    audienceSelect.addEventListener("change", updateAudience);
+
+    customerSearch.addEventListener("input", searchCustomers);
+
+    customerCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener("change", updateSelectedCustomers);
+    });
+
+    selectAllButton.addEventListener("click", function () {
+        customerRows.forEach(row => {
+            if (row.style.display !== "none") {
+                row.querySelector("[data-customer-checkbox]").checked = true;
+            }
+        });
+
+        updateSelectedCustomers();
+    });
+
+    clearButton.addEventListener("click", function () {
+        customerCheckboxes.forEach(checkbox => {
+            checkbox.checked = false;
+        });
+
+        updateSelectedCustomers();
+    });
+
+    document.getElementById("notificationForm").addEventListener("submit", function (event) {
+        if (audienceSelect.value === "selected") {
+            const selected = customerCheckboxes.some(checkbox => checkbox.checked);
+
+            if (!selected) {
+                event.preventDefault();
+                alert("Please select at least one customer.");
+                return;
+            }
+        }
+
+        const submitButton = document.getElementById("submitNotification");
+        submitButton.disabled = true;
+        submitButton.innerHTML = '<i class="bi bi-hourglass-split"></i> Creating...';
+    });
+
+    updateAudience();
+    searchCustomers();
+    updateSelectedCustomers();
+
+});
+</script>
+{% endblock %}

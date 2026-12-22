@@ -237,6 +237,7 @@ from .views import *
 from .contact_views import *
 from .customer_views import *
 from .support_views import *
+from .notification_views import *
 
 urlpatterns = [
     path("", dashboard_page, name="dashboard_page"),
@@ -316,6 +317,9 @@ urlpatterns = [
     path("support/faqs/<int:pk>/toggle/", support_faq_toggle, name="support_faq_toggle"),
     path("support/faqs/<int:pk>/delete/", support_faq_delete, name="support_faq_delete"),
 
+    path("notifications/", notification_center, name="notification_center"),
+    path("notifications/create/", create_notification, name="create_notification"),
+    path("notifications/<int:notification_id>/delete/", delete_notification, name="delete_notification"),
 
     path("admin_users/invitation/create/", create_admin_invitation, name="create_admin_invitation"),
     path('admin_users/', admin_users_page, name='admin_users_page'),
@@ -463,6 +467,8 @@ POST_ONLY_ACTIONS = {
 
     # Inventory
     "update_inventory_stock",
+
+    "delete_notification",
 }
 
 OWNER_ONLY_ACTIONS = {
@@ -518,6 +524,9 @@ PERMISSION_GUARDS = {
     "support_faq_edit": support_center_access_required,
     "support_faq_toggle": support_center_access_required,
     "support_faq_delete": support_center_access_required,
+    "notification_center": support_center_access_required,
+    "create_notification": support_center_access_required,
+    "delete_notification": support_center_access_required,
 }
 
 for pattern in urlpatterns:

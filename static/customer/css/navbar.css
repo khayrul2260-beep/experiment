@@ -1317,5 +1317,19 @@ body.nafi-menu-open {
     }
 }
 
-
-
+.cart-count {
+    position: absolute;
+    top: 0;
+    right: -7px;
+    width: 17px;
+    height: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f8010e;
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
+}

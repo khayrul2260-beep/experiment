@@ -173,9 +173,18 @@
     background: #069b01;
 }
 
-.footer-social .youtube:hover {
-    color: #fd0a02;
-    background: #fbfbfb;
+/* X (Twitter) */
+.footer-social .twitter:hover {
+    color: #ffffff;
+    background: #000000;
+    border-color: #ffffff;
+}
+
+/* Messenger */
+.footer-social .messenger:hover {
+    color: #ffffff;
+    background: #0084ff;
+    border-color: #0084ff;
 }
 
 /* =========================================
@@ -671,4 +680,23 @@
     .footer-brand {
         max-width: 90%;
     }
+}
+
+.newsletter-community-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 0;
+    color: #7dd3fc;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    border-bottom: 1px solid rgba(125, 211, 252, 0.35);
+    transition: color 0.3s ease, gap 0.3s ease;
+}
+
+.newsletter-community-link:hover {
+    color: #ffffff;
+    gap: 18px;
 }

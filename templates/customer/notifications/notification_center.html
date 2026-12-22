@@ -1,0 +1,836 @@
+{% extends "customer/master/base.html" %}
+{% load static %}
+
+{% block title %}Notifications | SAFALOOM{% endblock %}
+
+{% block extra_css %}
+<style>
+/* =========================================
+   SAFALOOM NOTIFICATION CENTER
+========================================= */
+
+.sf-notifications {
+    width: 100%;
+    max-width: 2000px;
+    margin: 0 auto;
+    padding: 0 35px 100px;
+    color: #fff;
+    box-sizing: border-box;
+}
+
+/* SUMMARY */
+
+.sf-notification-summary {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    margin: 28px 0 35px;
+}
+
+.sf-summary-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sf-summary-icon {
+    width: 39px;
+    height: 39px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 10px;
+    background: #10131e;
+    color: #1e9bff;
+    font-size: 16px;
+}
+
+.sf-summary-text small {
+    display: block;
+    margin-bottom: 3px;
+    color: #747d90;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.sf-summary-text strong {
+    color: #f1f4fa;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.sf-summary-divider {
+    width: 1px;
+    height: 30px;
+    background: rgba(255,255,255,.10);
+}
+
+/* LIST HEADER */
+
+.sf-notification-list-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 16px;
+}
+
+.sf-notification-list-heading h2 {
+    margin: 0;
+    color: #f1f3f8;
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.sf-mark-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border: 1px solid rgba(30,155,255,.25);
+    border-radius: 7px;
+    background: transparent;
+    color: #65b9ff;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .25s ease;
+}
+
+.sf-mark-all:hover {
+    background: #1e9bff;
+    border-color: #1e9bff;
+    color: #fff;
+}
+
+.sf-mark-all-form {
+    margin: 0;
+}
+
+/* FILTERS */
+
+.sf-notification-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.sf-filter-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 15px;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 7px;
+    background: #0b0e17;
+    color: #8c96a9;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.sf-filter-link:hover {
+    border-color: rgba(30,155,255,.35);
+    color: #65b9ff;
+}
+
+.sf-filter-link.active {
+    border-color: rgba(30,155,255,.45);
+    background: rgba(30,155,255,.12);
+    color: #65b9ff;
+}
+
+.sf-filter-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.08);
+    color: inherit;
+    font-size: 10px;
+}
+
+/* NOTIFICATION LIST */
+
+.sf-notification-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sf-notification-card {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 23px 24px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.075);
+    border-radius: 12px;
+    background: #090c14;
+    transition: border-color .25s ease, background .25s ease, transform .25s ease;
+}
+
+.sf-notification-card:hover {
+    border-color: rgba(30,155,255,.30);
+    background: #0d1220;
+    transform: translateY(-2px);
+}
+
+.sf-notification-card.is-unread {
+    border-left: 3px solid #1e9bff;
+    background: linear-gradient(
+        110deg,
+        rgba(30,155,255,.075),
+        #090c14 55%
+    );
+}
+
+.sf-notification-icon {
+    width: 47px;
+    height: 47px;
+    min-width: 47px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(30,155,255,.20);
+    border-radius: 11px;
+    background: rgba(30,155,255,.10);
+    color: #50adff;
+    font-size: 19px;
+}
+
+.sf-notification-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.sf-notification-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 9px;
+}
+
+.sf-category {
+    padding: 5px 9px;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 5px;
+    background: rgba(255,255,255,.035);
+    color: #9aa5b9;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.sf-new-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #55b0ff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .6px;
+}
+
+.sf-new-label::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #1e9bff;
+}
+
+.sf-notification-title {
+    margin: 0 0 7px;
+    color: #f5f7fb;
+    font-size: 16px;
+    font-weight: 650;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.sf-notification-message {
+    margin: 0;
+    color: #929bad;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.sf-notification-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 17px;
+}
+
+.sf-notification-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #697387;
+    font-size: 11px;
+}
+
+.sf-notification-time i {
+    font-size: 12px;
+}
+
+.sf-notification-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 17px;
+}
+
+.sf-view-details {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #55b0ff;
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.sf-view-details:hover {
+    color: #a4d7ff;
+}
+
+.sf-read-form {
+    margin: 0;
+}
+
+.sf-read-button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #858fa3;
+    font-size: 11px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.sf-read-button:hover {
+    color: #55b0ff;
+}
+
+.sf-read-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #657187;
+    font-size: 11px;
+}
+
+.sf-read-status i {
+    color: #36a8ff;
+}
+
+/* PAGINATION */
+
+.sf-notification-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 30px;
+}
+
+.sf-page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 7px;
+    background: #0b0e17;
+    color: #a0aabd;
+    font-size: 12px;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.sf-page-link:hover,
+.sf-page-link.active {
+    border-color: rgba(30,155,255,.45);
+    background: rgba(30,155,255,.12);
+    color: #65b9ff;
+}
+
+.sf-page-info {
+    margin: 0 8px;
+    color: #737e92;
+    font-size: 11px;
+}
+
+/* EMPTY STATE */
+
+.sf-notification-empty {
+    padding: 75px 20px;
+    border: 1px dashed rgba(255,255,255,.12);
+    border-radius: 12px;
+    background: #090c14;
+    text-align: center;
+}
+
+.sf-empty-icon {
+    width: 65px;
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    border: 1px solid rgba(30,155,255,.22);
+    border-radius: 50%;
+    background: rgba(30,155,255,.08);
+    color: #45aaff;
+    font-size: 25px;
+}
+
+.sf-notification-empty h3 {
+    margin: 0 0 9px;
+    color: #f0f3f8;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 25px;
+    font-weight: 600;
+    letter-spacing: .5px;
+}
+
+.sf-notification-empty p {
+    max-width: 350px;
+    margin: 0 auto;
+    color: #858fa2;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 767px) {
+    .sf-notifications {
+        padding: 42px 18px 70px;
+    }
+
+    .sf-notification-summary {
+        gap: 17px;
+        margin: 25px 0 30px;
+    }
+
+    .sf-summary-icon {
+        width: 34px;
+        height: 34px;
+    }
+
+    .sf-notification-card {
+        gap: 13px;
+        padding: 17px 15px;
+    }
+
+    .sf-notification-icon {
+        width: 39px;
+        height: 39px;
+        min-width: 39px;
+        font-size: 16px;
+    }
+
+    .sf-notification-title {
+        font-size: 14px;
+    }
+
+    .sf-notification-message {
+        font-size: 12px;
+    }
+
+    .sf-notification-bottom {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .sf-notification-pagination {
+        gap: 6px;
+    }
+
+    .sf-page-link {
+        min-width: 33px;
+        height: 33px;
+        padding: 0 9px;
+    }
+}
+
+@media (max-width: 420px) {
+    .sf-notifications {
+        padding-right: 13px;
+        padding-left: 13px;
+    }
+
+    .sf-notification-summary {
+        gap: 12px;
+    }
+
+    .sf-summary-divider {
+        height: 25px;
+    }
+
+    .sf-summary-text small {
+        font-size: 9px;
+    }
+
+    .sf-summary-text strong {
+        font-size: 13px;
+    }
+
+    .sf-notification-card {
+        gap: 10px;
+        padding: 15px 11px;
+    }
+
+    .sf-notification-icon {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        font-size: 14px;
+    }
+
+    .sf-notification-list-heading h2 {
+        font-size: 13px;
+    }
+
+    .sf-mark-all {
+        padding: 7px 9px;
+        font-size: 10px;
+    }
+
+    .sf-filter-link {
+        padding: 8px 11px;
+        font-size: 11px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- PAGE HEADER: KEEP UNCHANGED -->
+
+<div class="all-pages-header">
+    <span class="all-pages-eyebrow">
+        YOUR INBOX
+    </span>
+    <h1>
+        NOTIFICATIONS
+    </h1>
+    <p>
+        Important updates, messages and exclusive news from SAFALOOM.
+    </p>
+</div>
+
+<div class="sf-notifications">
+
+    <!-- SUMMARY -->
+
+    <div class="sf-notification-summary">
+
+        <div class="sf-summary-item">
+            <div class="sf-summary-icon">
+                <i class="bi bi-bell"></i>
+            </div>
+
+            <div class="sf-summary-text">
+                <small>Total notifications</small>
+                <strong>{{ total_notifications }}</strong>
+            </div>
+        </div>
+
+        <div class="sf-summary-divider"></div>
+
+        <div class="sf-summary-item">
+            <div class="sf-summary-icon">
+                <i class="bi bi-envelope"></i>
+            </div>
+
+            <div class="sf-summary-text">
+                <small>Unread messages</small>
+                <strong>{{ unread_count }}</strong>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- LIST HEADING -->
+
+    <div class="sf-notification-list-heading">
+
+        <h2>NOTIFICATION HISTORY</h2>
+
+        {% if unread_count > 0 %}
+        <form method="POST"
+              action="{% url 'mark_all_notifications_read' %}"
+              class="sf-mark-all-form">
+
+            {% csrf_token %}
+
+            <button type="submit" class="sf-mark-all">
+                <i class="bi bi-check2-all"></i>
+                Mark all as read
+            </button>
+
+        </form>
+        {% endif %}
+
+    </div>
+
+
+    <!-- FILTERS -->
+
+    <div class="sf-notification-filters">
+
+        <a href="?filter=all"
+           class="sf-filter-link {% if current_filter == 'all' %}active{% endif %}">
+            <i class="bi bi-grid"></i>
+            All
+        </a>
+
+        <a href="?filter=unread"
+           class="sf-filter-link {% if current_filter == 'unread' %}active{% endif %}">
+            <i class="bi bi-envelope"></i>
+            Unread
+            {% if unread_count > 0 %}
+                <span class="sf-filter-count">{{ unread_count }}</span>
+            {% endif %}
+        </a>
+
+        <a href="?filter=older"
+           class="sf-filter-link {% if current_filter == 'older' %}active{% endif %}">
+            <i class="bi bi-clock-history"></i>
+            Older
+        </a>
+
+    </div>
+
+
+    <!-- NOTIFICATION LIST -->
+
+    <div class="sf-notification-list">
+
+        {% for recipient in notification_recipients %}
+
+        <article class="sf-notification-card {% if not recipient.is_read %}is-unread{% endif %}">
+
+            <!-- CATEGORY ICON -->
+
+            <div class="sf-notification-icon">
+
+                {% if recipient.notification.category == "order" %}
+                    <i class="bi bi-box-seam"></i>
+
+                {% elif recipient.notification.category == "payment" %}
+                    <i class="bi bi-credit-card"></i>
+
+                {% elif recipient.notification.category == "message" %}
+                    <i class="bi bi-chat-left-text"></i>
+
+                {% elif recipient.notification.category == "offer" %}
+                    <i class="bi bi-tag"></i>
+
+                {% elif recipient.notification.category == "return_exchange" %}
+                    <i class="bi bi-arrow-left-right"></i>
+
+                {% elif recipient.notification.category == "announcement" %}
+                    <i class="bi bi-megaphone"></i>
+
+                {% else %}
+                    <i class="bi bi-bell"></i>
+                {% endif %}
+
+            </div>
+
+
+            <!-- CONTENT -->
+
+            <div class="sf-notification-body">
+
+                <div class="sf-notification-meta">
+
+                    <span class="sf-category">
+                        {{ recipient.notification.get_category_display }}
+                    </span>
+
+                    {% if not recipient.is_read %}
+                        <span class="sf-new-label">NEW</span>
+                    {% endif %}
+
+                </div>
+
+
+                <h3 class="sf-notification-title">
+                    {{ recipient.notification.title }}
+                </h3>
+
+
+                <p class="sf-notification-message">{{ recipient.notification.message }}</p>
+
+
+                <div class="sf-notification-bottom">
+
+                    <span class="sf-notification-time">
+                        <i class="bi bi-clock"></i>
+                        {{ recipient.notification.created_at|date:"d M Y, h:i A" }}
+                    </span>
+
+
+                    <div class="sf-notification-actions">
+
+                        {% if recipient.notification.action_url %}
+                            <a href="{{ recipient.notification.action_url }}"
+                               class="sf-view-details">
+                                View details
+                                <i class="bi bi-arrow-up-right"></i>
+                            </a>
+                        {% endif %}
+
+
+                        {% if not recipient.is_read %}
+
+                            <form method="POST"
+                                  action="{% url 'mark_notification_read' recipient.id %}"
+                                  class="sf-read-form">
+
+                                {% csrf_token %}
+
+                                <button type="submit" class="sf-read-button">
+                                    Mark as read
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <span class="sf-read-status">
+                                <i class="bi bi-check2-circle"></i>
+                                Read
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </article>
+
+        {% empty %}
+
+        <!-- EMPTY STATE -->
+
+        <div class="sf-notification-empty">
+
+            <div class="sf-empty-icon">
+                <i class="bi bi-bell-slash"></i>
+            </div>
+
+            {% if current_filter == "unread" %}
+
+                <h3>NO UNREAD NOTIFICATIONS</h3>
+
+                <p>
+                    You're all caught up.
+                    You don't have any unread notifications.
+                </p>
+
+            {% elif current_filter == "older" %}
+
+                <h3>NO OLDER NOTIFICATIONS</h3>
+
+                <p>
+                    There are no older notifications in your history.
+                </p>
+
+            {% else %}
+
+                <h3>YOU'RE ALL CAUGHT UP</h3>
+
+                <p>
+                    There are no notifications at the moment.
+                    New updates from SAFALOOM will appear here.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- PAGINATION -->
+
+    {% if page_obj and page_obj.paginator.num_pages > 1 %}
+
+    <div class="sf-notification-pagination">
+
+        {% if page_obj.has_previous %}
+            <a href="?filter={{ current_filter }}&page=1"
+               class="sf-page-link"
+               aria-label="First page">
+                <i class="bi bi-chevron-double-left"></i>
+            </a>
+
+            <a href="?filter={{ current_filter }}&page={{ page_obj.previous_page_number }}"
+               class="sf-page-link"
+               aria-label="Previous page">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+        {% endif %}
+
+
+        <span class="sf-page-info">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+
+
+        {% if page_obj.has_next %}
+            <a href="?filter={{ current_filter }}&page={{ page_obj.next_page_number }}"
+               class="sf-page-link"
+               aria-label="Next page">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+
+            <a href="?filter={{ current_filter }}&page={{ page_obj.paginator.num_pages }}"
+               class="sf-page-link"
+               aria-label="Last page">
+                <i class="bi bi-chevron-double-right"></i>
+            </a>
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

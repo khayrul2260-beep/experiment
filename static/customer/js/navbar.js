@@ -517,4 +517,408 @@ document.addEventListener("DOMContentLoaded", function () {
     );
 
 
+    /* =====================================================
+       SAFALOOM LIVE NOTIFICATION SYSTEM
+    ===================================================== */
+
+    const notificationBadge = document.getElementById(
+        "navbarNotificationBadge"
+    );
+
+    if (notificationBadge) {
+
+        const pollUrl = notificationBadge.dataset.pollUrl;
+
+        let lastCheckedAt = new Date().toISOString();
+
+        const POLL_INTERVAL = 20000;
+        const TOAST_DURATION = 4000;
+        const MAX_TOASTS = 3;
+
+        let isPolling = false;
+
+        /* =====================================
+           TOAST CONTAINER
+        ===================================== */
+
+        let toastContainer = document.getElementById(
+            "safaloomNotificationToasts"
+        );
+
+        if (!toastContainer) {
+
+            toastContainer = document.createElement("div");
+            toastContainer.id = "safaloomNotificationToasts";
+
+            toastContainer.setAttribute("aria-live", "polite");
+            toastContainer.setAttribute("aria-atomic", "false");
+
+            document.body.appendChild(toastContainer);
+
+        }
+
+        /* =====================================
+           PREMIUM TOAST STYLES
+        ===================================== */
+
+        if (!document.getElementById("safaloomNotificationToastStyles")) {
+
+            const style = document.createElement("style");
+            style.id = "safaloomNotificationToastStyles";
+
+            style.textContent = `
+                #safaloomNotificationToasts {
+                    position: fixed;
+                    top: 90px;
+                    right: 22px;
+                    z-index: 99999;
+                    width: min(390px, calc(100vw - 30px));
+                    display: flex;
+                    flex-direction: column;
+                    gap: 12px;
+                    pointer-events: none;
+                }
+
+                .safaloom-notification-toast {
+                    position: relative;
+                    display: flex;
+                    gap: 13px;
+                    padding: 17px;
+                    background: #0c1020;
+                    color: #fff;
+                    border: 1px solid rgba(30,155,255,.22);
+                    border-radius: 13px;
+                    box-shadow: 0 15px 45px rgba(0,0,0,.42);
+                    overflow: hidden;
+                    opacity: 0;
+                    transform: translateX(25px);
+                    transition: opacity .3s ease, transform .3s ease;
+                    pointer-events: auto;
+                }
+
+                .safaloom-notification-toast.show {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+
+                .safaloom-notification-toast.hide {
+                    opacity: 0;
+                    transform: translateX(25px);
+                }
+
+                .safaloom-toast-icon {
+                    width: 38px;
+                    height: 38px;
+                    min-width: 38px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    border-radius: 10px;
+                    background: rgba(30,155,255,.12);
+                    color: #35a5ff;
+                    font-size: 18px;
+                }
+
+                .safaloom-toast-content {
+                    flex: 1;
+                    min-width: 0;
+                    padding-right: 15px;
+                }
+
+                .safaloom-toast-heading {
+                    color: #35a5ff;
+                    font-size: 10px;
+                    font-weight: 700;
+                    letter-spacing: 1.2px;
+                    margin-bottom: 6px;
+                }
+
+                .safaloom-toast-title {
+                    font-size: 14px;
+                    font-weight: 700;
+                    line-height: 1.4;
+                    margin-bottom: 5px;
+                    overflow-wrap: anywhere;
+                }
+
+                .safaloom-toast-message {
+                    color: rgba(255,255,255,.68);
+                    font-size: 12px;
+                    line-height: 1.6;
+                    overflow-wrap: anywhere;
+                }
+
+                .safaloom-toast-link {
+                    display: inline-block;
+                    margin-top: 10px;
+                    color: #35a5ff;
+                    font-size: 11px;
+                    font-weight: 700;
+                    letter-spacing: .5px;
+                    text-decoration: none;
+                }
+
+                .safaloom-toast-link:hover {
+                    color: #8acbff;
+                }
+
+                .safaloom-toast-close {
+                    position: absolute;
+                    top: 12px;
+                    right: 12px;
+                    width: 25px;
+                    height: 25px;
+                    border: 0;
+                    border-radius: 6px;
+                    background: transparent;
+                    color: rgba(255,255,255,.55);
+                    font-size: 19px;
+                    cursor: pointer;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+
+                .safaloom-toast-close:hover {
+                    background: rgba(255,255,255,.08);
+                    color: #fff;
+                }
+
+                .safaloom-toast-progress {
+                    position: absolute;
+                    bottom: 0;
+                    left: 0;
+                    height: 2px;
+                    width: 100%;
+                    background: #1e9bff;
+                    transform-origin: left;
+                    animation: safaloomToastProgress 4s linear forwards;
+                }
+
+                @keyframes safaloomToastProgress {
+                    from { transform: scaleX(1); }
+                    to { transform: scaleX(0); }
+                }
+
+                @media (max-width: 575px) {
+                    #safaloomNotificationToasts {
+                        top: 75px;
+                        right: 15px;
+                        width: calc(100vw - 30px);
+                    }
+                }
+
+                @media (prefers-reduced-motion: reduce) {
+                    .safaloom-notification-toast {
+                        transition: none;
+                    }
+
+                    .safaloom-toast-progress {
+                        animation: none;
+                    }
+                }
+            `;
+
+            document.head.appendChild(style);
+
+        }
+
+        /* =====================================
+           UPDATE NAVBAR BADGE
+        ===================================== */
+
+        function updateNotificationBadge(count) {
+
+            const unreadCount = Math.max(
+                0,
+                Number(count) || 0
+            );
+
+            notificationBadge.textContent =
+                unreadCount > 99 ? "99+" : unreadCount;
+
+            notificationBadge.hidden = unreadCount <= 0;
+
+        }
+
+        /* =====================================
+           REMOVE TOAST
+        ===================================== */
+
+        function removeToast(toast) {
+
+            if (!toast || toast.classList.contains("hide")) {
+                return;
+            }
+
+            toast.classList.remove("show");
+            toast.classList.add("hide");
+
+            setTimeout(function () {
+                toast.remove();
+            }, 300);
+
+        }
+
+        /* =====================================
+           SHOW TOAST
+        ===================================== */
+
+        function showNotificationToast(notification) {
+
+            // Maximum three visible Toasts.
+            while (toastContainer.children.length >= MAX_TOASTS) {
+                toastContainer.firstElementChild.remove();
+            }
+
+            const toast = document.createElement("div");
+            toast.className = "safaloom-notification-toast";
+
+            const icon = document.createElement("div");
+            icon.className = "safaloom-toast-icon";
+            icon.innerHTML = '<i class="bi bi-bell-fill"></i>';
+
+            const content = document.createElement("div");
+            content.className = "safaloom-toast-content";
+
+            const heading = document.createElement("div");
+            heading.className = "safaloom-toast-heading";
+            heading.textContent = "SAFALOOM · NEW UPDATE";
+
+            const title = document.createElement("div");
+            title.className = "safaloom-toast-title";
+            title.textContent = notification.title || "New Notification";
+
+            const message = document.createElement("div");
+            message.className = "safaloom-toast-message";
+            message.textContent = notification.message || "";
+
+            content.appendChild(heading);
+            content.appendChild(title);
+            content.appendChild(message);
+
+            if (notification.action_url) {
+
+                const link = document.createElement("a");
+
+                link.className = "safaloom-toast-link";
+                link.textContent = "VIEW DETAILS →";
+                link.href = notification.action_url;
+
+                content.appendChild(link);
+
+            }
+
+            const closeButton = document.createElement("button");
+
+            closeButton.type = "button";
+            closeButton.className = "safaloom-toast-close";
+            closeButton.setAttribute("aria-label", "Close notification");
+            closeButton.textContent = "×";
+
+            closeButton.addEventListener("click", function () {
+                removeToast(toast);
+            });
+
+            const progress = document.createElement("div");
+            progress.className = "safaloom-toast-progress";
+
+            toast.appendChild(icon);
+            toast.appendChild(content);
+            toast.appendChild(closeButton);
+            toast.appendChild(progress);
+
+            toastContainer.appendChild(toast);
+
+            requestAnimationFrame(function () {
+                toast.classList.add("show");
+            });
+
+            setTimeout(function () {
+                removeToast(toast);
+            }, TOAST_DURATION);
+
+        }
+
+        /* =====================================
+           FETCH NOTIFICATIONS
+        ===================================== */
+
+        async function pollNotifications() {
+
+            if (isPolling || !pollUrl) {
+                return;
+            }
+
+            isPolling = true;
+
+            try {
+
+                const url = new URL(
+                    pollUrl,
+                    window.location.origin
+                );
+
+                url.searchParams.set("since", lastCheckedAt);
+
+                const response = await fetch(url.toString(), {
+                    method: "GET",
+                    credentials: "same-origin",
+                    cache: "no-store",
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error("Notification request failed.");
+                }
+
+                const data = await response.json();
+
+                updateNotificationBadge(data.unread_count);
+
+                if (Array.isArray(data.notifications)) {
+
+                    data.notifications
+                        .reverse()
+                        .forEach(function (notification) {
+                            showNotificationToast(notification);
+                        });
+
+                }
+
+                if (data.server_time) {
+                    lastCheckedAt = data.server_time;
+                }
+
+            } catch (error) {
+
+                console.error(
+                    "SAFALOOM Notification Error:",
+                    error
+                );
+
+            } finally {
+
+                isPolling = false;
+
+            }
+
+        }
+
+        /* =====================================
+           START POLLING
+        ===================================== */
+
+        pollNotifications();
+
+        setInterval(
+            pollNotifications,
+            POLL_INTERVAL
+        );
+
+    }
+
+
 });

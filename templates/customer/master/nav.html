@@ -214,6 +214,29 @@
                 <i class="bi bi-search"></i>
             </a>
 
+<!-- NOTIFICATIONS -->
+
+<a
+    href="{% url 'customer_notifications' %}"
+    class="nafi-action notification-action"
+    title="Notifications"
+    aria-label="Notifications"
+>
+    <i class="bi bi-bell"></i>
+
+    <span
+        class="cart-count notification-count"
+        id="navbarNotificationBadge"
+        data-poll-url="{% url 'notification_poll' %}"
+        {% if navbar_notification_count <= 0 %}hidden{% endif %}
+    >
+        {% if navbar_notification_count > 99 %}
+            99+
+        {% else %}
+            {{ navbar_notification_count }}
+        {% endif %}
+    </span>
+</a>
 
             <!-- WISHLIST -->
 

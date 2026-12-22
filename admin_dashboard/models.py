@@ -1339,3 +1339,119 @@ class HelpFAQ(models.Model):
     def __str__(self):
         return self.question
 
+
+class Notification(models.Model):
+
+    CATEGORY_CHOICES = [
+        ("order", "Order"),
+        ("payment", "Payment"),
+        ("message", "Message"),
+        ("offer", "Offer"),
+        ("return_exchange", "Return & Exchange"),
+        ("announcement", "Announcement"),
+        ("system", "System"),
+    ]
+
+    AUDIENCE_CHOICES = [
+        ("all", "All Customers & Guests"),
+        ("registered", "Registered Customers"),
+        ("guests", "Guest Visitors"),
+        ("selected", "Selected Customers"),
+    ]
+
+    title = models.CharField(max_length=180)
+    message = models.TextField()
+
+    category = models.CharField(
+        max_length=30,
+        choices=CATEGORY_CHOICES,
+        default="announcement"
+    )
+
+    audience = models.CharField(
+        max_length=20,
+        choices=AUDIENCE_CHOICES,
+        default="all"
+    )
+
+    action_url = models.CharField(max_length=500, blank=True)
+
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="created_notifications"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
+
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Notification"
+        verbose_name_plural = "Notifications"
+
+    def __str__(self):
+        return self.title
+
+
+class NotificationRecipient(models.Model):
+
+    notification = models.ForeignKey(
+        Notification,
+        on_delete=models.CASCADE,
+        related_name="recipients"
+    )
+
+    customer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="received_notifications"
+    )
+
+    guest_token = models.CharField(
+        max_length=64,
+        blank=True,
+        default=""
+    )
+
+    is_read = models.BooleanField(default=False)
+    read_at = models.DateTimeField(null=True, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["notification", "customer"],
+                condition=models.Q(customer__isnull=False),
+                name="unique_notification_customer"
+            ),
+            models.UniqueConstraint(
+                fields=["notification", "guest_token"],
+                condition=~models.Q(guest_token=""),
+                name="unique_notification_guest"
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(customer__isnull=False, guest_token="")
+                    | (
+                        models.Q(customer__isnull=True)
+                        & ~models.Q(guest_token="")
+                    )
+                ),
+                name="notification_recipient_one_target"
+            ),
+        ]
+
+    def __str__(self):
+        if self.customer:
+            return f"{self.notification.title} — {self.customer.username}"
+
+        return f"{self.notification.title} — Guest"
