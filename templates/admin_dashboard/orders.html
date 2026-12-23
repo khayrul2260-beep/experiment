@@ -130,7 +130,7 @@ Orders
 <!-- =========================================
      FILTER / SEARCH AREA
 ========================================== -->
-<div class="orders-toolbar">
+<form class="orders-toolbar" id="orderFilters" method="get">
 
     <div class="orders-search">
 
@@ -139,6 +139,8 @@ Orders
         <input
             type="text"
             id="orderSearch"
+            name="search"
+            value="{{ search_query }}"
             placeholder="Search order or customer..."
             autocomplete="off"
         />
@@ -151,32 +153,33 @@ Orders
         <select
             id="orderStatusFilter"
             class="orders-filter"
+            name="status"
         >
-            <option value="all">
+            <option value="all" {% if status_filter == "all" %}selected{% endif %}>
                 All Status
             </option>
 
-            <option value="Pending">
+            <option value="Pending" {% if status_filter == "Pending" %}selected{% endif %}>
                 Pending
             </option>
 
-            <option value="Confirmed">
+            <option value="Confirmed" {% if status_filter == "Confirmed" %}selected{% endif %}>
                 Confirmed
             </option>
 
-            <option value="Processing">
+            <option value="Processing" {% if status_filter == "Processing" %}selected{% endif %}>
                 Processing
             </option>
 
-            <option value="Shipped">
+            <option value="Shipped" {% if status_filter == "Shipped" %}selected{% endif %}>
                 Shipped
             </option>
 
-            <option value="Delivered">
+            <option value="Delivered" {% if status_filter == "Delivered" %}selected{% endif %}>
                 Delivered
             </option>
 
-            <option value="Cancelled">
+            <option value="Cancelled" {% if status_filter == "Cancelled" %}selected{% endif %}>
                 Cancelled
             </option>
         </select>
@@ -185,23 +188,24 @@ Orders
         <select
             id="paymentFilter"
             class="orders-filter"
+            name="payment"
         >
-            <option value="all">
+            <option value="all" {% if payment_filter == "all" %}selected{% endif %}>
                 All Payments
             </option>
 
-            <option value="COD">
+            <option value="COD" {% if payment_filter == "COD" %}selected{% endif %}>
                 Cash on Delivery
             </option>
 
-            <option value="Online">
+            <option value="Online" {% if payment_filter == "Online" %}selected{% endif %}>
                 Online
             </option>
         </select>
 
     </div>
 
-</div>
+</form>
 
 
 <!-- =========================================
@@ -687,6 +691,7 @@ Orders
 
 </div>
 
+{% include 'admin_dashboard/partials/pagination.html' %}
 
 </div>
 
@@ -698,137 +703,31 @@ Orders
 
 document.addEventListener("DOMContentLoaded", function () {
 
+    const filterForm = document.getElementById("orderFilters");
     const searchInput = document.getElementById("orderSearch");
     const statusFilter = document.getElementById("orderStatusFilter");
     const paymentFilter = document.getElementById("paymentFilter");
+    let searchTimer;
 
-    const tableRows = document.querySelectorAll(".order-row");
-    const mobileCards = document.querySelectorAll(".mobile-order-card");
-
-
-    function filterOrders() {
-
-        const searchValue =
-            searchInput.value.toLowerCase().trim();
-
-        const selectedStatus =
-            statusFilter.value;
-
-        const selectedPayment =
-            paymentFilter.value;
-
-
-        tableRows.forEach(function (row) {
-
-            const searchText =
-                row.dataset.search.toLowerCase();
-
-            const status =
-                row.dataset.status;
-
-            const payment =
-                row.dataset.payment;
-
-
-            const matchesSearch =
-                searchText.includes(searchValue);
-
-            const matchesStatus =
-                selectedStatus === "all" ||
-                status === selectedStatus;
-
-            const matchesPayment =
-                selectedPayment === "all" ||
-                payment === selectedPayment;
-
-
-            if (
-                matchesSearch &&
-                matchesStatus &&
-                matchesPayment
-            ) {
-
-                row.style.display = "";
-
-            } else {
-
-                row.style.display = "none";
-
-            }
-
+    if (searchInput && filterForm) {
+        searchInput.addEventListener("input", function () {
+            window.clearTimeout(searchTimer);
+            searchTimer = window.setTimeout(function () {
+                filterForm.submit();
+            }, 350);
         });
+    }
 
-
-        mobileCards.forEach(function (card) {
-
-            const searchText =
-                card.dataset.search.toLowerCase();
-
-            const status =
-                card.dataset.status;
-
-            const payment =
-                card.dataset.payment;
-
-
-            const matchesSearch =
-                searchText.includes(searchValue);
-
-            const matchesStatus =
-                selectedStatus === "all" ||
-                status === selectedStatus;
-
-            const matchesPayment =
-                selectedPayment === "all" ||
-                payment === selectedPayment;
-
-
-            if (
-                matchesSearch &&
-                matchesStatus &&
-                matchesPayment
-            ) {
-
-                card.style.display = "";
-
-            } else {
-
-                card.style.display = "none";
-
-            }
-
+    if (statusFilter && filterForm) {
+        statusFilter.addEventListener("change", function () {
+            filterForm.submit();
         });
-
     }
 
-
-    if (searchInput) {
-
-        searchInput.addEventListener(
-            "input",
-            filterOrders
-        );
-
-    }
-
-
-    if (statusFilter) {
-
-        statusFilter.addEventListener(
-            "change",
-            filterOrders
-        );
-
-    }
-
-
-    if (paymentFilter) {
-
-        paymentFilter.addEventListener(
-            "change",
-            filterOrders
-        );
-
+    if (paymentFilter && filterForm) {
+        paymentFilter.addEventListener("change", function () {
+            filterForm.submit();
+        });
     }
 
 });

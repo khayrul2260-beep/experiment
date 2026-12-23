@@ -645,46 +645,7 @@ document.addEventListener("DOMContentLoaded", () => {
      UPDATE SUMMARY COUNTS
   ========================================================= */
 
-  function updateSummaryCounts() {
-
-    const rows =
-      document.querySelectorAll(
-        ".inventory-row"
-      );
-
-
-    let inStock = 0;
-    let lowStock = 0;
-    let outOfStock = 0;
-
-
-    rows.forEach((row) => {
-
-      if (
-        row.style.display === "none"
-      ) {
-        return;
-      }
-
-
-      const status =
-        row.dataset.status;
-
-
-      if (status === "in-stock") {
-        inStock++;
-      }
-
-      else if (status === "low-stock") {
-        lowStock++;
-      }
-
-      else if (status === "out-of-stock") {
-        outOfStock++;
-      }
-
-    });
-
+  function updateSummaryCounts(previousStatus, newStatus) {
 
     const totalElement =
       document.getElementById(
@@ -706,197 +667,31 @@ document.addEventListener("DOMContentLoaded", () => {
         "outOfStockCount"
       );
 
-
-    /*
-      Total products should represent
-      all products, not only filtered rows.
-    */
-
-    if (totalElement) {
-
-      totalElement.textContent =
-        rows.length;
-
+    if (
+      !previousStatus ||
+      !newStatus ||
+      previousStatus === newStatus
+    ) {
+      return;
     }
 
+    const statusElements = {
+      "in-stock": inStockElement,
+      "low-stock": lowStockElement,
+      "out-of-stock": outOfStockElement
+    };
 
-    if (inStockElement) {
-
-      inStockElement.textContent =
-        inStock;
-
+    if (statusElements[previousStatus]) {
+      statusElements[previousStatus].textContent =
+        Math.max(
+          0,
+          Number(statusElements[previousStatus].textContent || 0) - 1
+        );
     }
 
-
-    if (lowStockElement) {
-
-      lowStockElement.textContent =
-        lowStock;
-
-    }
-
-
-    if (outOfStockElement) {
-
-      outOfStockElement.textContent =
-        outOfStock;
-
-    }
-
-  }
-
-
-  /* =========================================================
-     FILTER INVENTORY
-  ========================================================= */
-
-  function filterInventory() {
-
-    const search =
-      searchInput
-        ? searchInput.value
-            .trim()
-            .toLowerCase()
-        : "";
-
-
-    const stockStatus =
-      stockFilter
-        ? stockFilter.value
-        : "all";
-
-
-    const category =
-      categoryFilter
-        ? categoryFilter.value
-        : "all";
-
-
-    let visibleCount = 0;
-
-
-    /* -------------------------------------------------------
-       TABLE ROWS
-    ------------------------------------------------------- */
-
-    const rows =
-      document.querySelectorAll(
-        ".inventory-row"
-      );
-
-
-    rows.forEach((row) => {
-
-      const name =
-        row.dataset.productName || "";
-
-      const code =
-        row.dataset.productCode || "";
-
-      const rowCategory =
-        row.dataset.category || "";
-
-      const status =
-        row.dataset.status || "";
-
-
-      const searchMatch =
-        !search ||
-        name.includes(search) ||
-        code.includes(search);
-
-
-      const statusMatch =
-        stockStatus === "all" ||
-        status === stockStatus;
-
-
-      const categoryMatch =
-        category === "all" ||
-        rowCategory === category;
-
-
-      const visible =
-        searchMatch &&
-        statusMatch &&
-        categoryMatch;
-
-
-      row.style.display =
-        visible ? "" : "none";
-
-
-      if (visible) {
-        visibleCount++;
-      }
-
-    });
-
-
-    /* -------------------------------------------------------
-       MOBILE CARDS
-    ------------------------------------------------------- */
-
-    const cards =
-      document.querySelectorAll(
-        ".inventory-mobile-card"
-      );
-
-
-    cards.forEach((card) => {
-
-      const name =
-        card.dataset.productName || "";
-
-      const code =
-        card.dataset.productCode || "";
-
-      const cardCategory =
-        card.dataset.category || "";
-
-      const status =
-        card.dataset.status || "";
-
-
-      const searchMatch =
-        !search ||
-        name.includes(search) ||
-        code.includes(search);
-
-
-      const statusMatch =
-        stockStatus === "all" ||
-        status === stockStatus;
-
-
-      const categoryMatch =
-        category === "all" ||
-        cardCategory === category;
-
-
-      const visible =
-        searchMatch &&
-        statusMatch &&
-        categoryMatch;
-
-
-      card.style.display =
-        visible ? "" : "none";
-
-    });
-
-
-    /* -------------------------------------------------------
-       Empty State
-    ------------------------------------------------------- */
-
-    if (emptyState) {
-
-      emptyState.style.display =
-        visibleCount === 0
-          ? "block"
-          : "none";
-
+    if (statusElements[newStatus]) {
+      statusElements[newStatus].textContent =
+        Number(statusElements[newStatus].textContent || 0) + 1;
     }
 
   }
@@ -906,33 +701,46 @@ document.addEventListener("DOMContentLoaded", () => {
      SEARCH EVENTS
   ========================================================= */
 
-  if (searchInput) {
-
-    searchInput.addEventListener(
-      "input",
-      filterInventory
+  const filterForm =
+    document.getElementById(
+      "inventoryFilters"
     );
 
+  let searchTimer;
+
+  if (searchInput) {
+    searchInput.addEventListener("input", function () {
+      window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(function () {
+        if (filterForm) {
+          filterForm.submit();
+        }
+      }, 350);
+    });
   }
 
 
   if (stockFilter) {
-
     stockFilter.addEventListener(
       "change",
-      filterInventory
+      function () {
+        if (filterForm) {
+          filterForm.submit();
+        }
+      }
     );
-
   }
 
 
   if (categoryFilter) {
-
     categoryFilter.addEventListener(
       "change",
-      filterInventory
+      function () {
+        if (filterForm) {
+          filterForm.submit();
+        }
+      }
     );
-
   }
 
 
@@ -1095,6 +903,15 @@ document.addEventListener("DOMContentLoaded", () => {
          Update table
       ----------------------------------------------------- */
 
+      const previousStatus =
+        activeProductRow
+          ? activeProductRow.dataset.status
+          : (
+              activeMobileCard
+                ? activeMobileCard.dataset.status
+                : ""
+            );
+
       updateTableRow(
         activeProductRow,
         data
@@ -1127,26 +944,27 @@ document.addEventListener("DOMContentLoaded", () => {
          Update summary
       ----------------------------------------------------- */
 
-      updateSummaryCounts();
+      updateSummaryCounts(previousStatus, data.status);
 
+      const selectedStatus =
+        stockFilter
+          ? stockFilter.value
+          : "all";
 
-      /* -----------------------------------------------------
-         Re-apply filters
-      ----------------------------------------------------- */
-
-      filterInventory();
-
-
-      /* -----------------------------------------------------
-         Close modal
-      ----------------------------------------------------- */
+      if (
+        selectedStatus !== "all" &&
+        selectedStatus !== data.status
+      ) {
+        sessionStorage.setItem(
+          "inventorySuccessMessage",
+          "Stock updated successfully."
+        );
+        closeStockModal();
+        window.location.reload();
+        return;
+      }
 
       closeStockModal();
-
-
-      /* -----------------------------------------------------
-         Success message
-      ----------------------------------------------------- */
 
       showInventoryMessage(
         "Stock updated successfully.",
@@ -1459,10 +1277,19 @@ document.addEventListener("DOMContentLoaded", () => {
   );
 
 
-  /* =========================================================
-     INITIAL FILTER
-  ========================================================= */
+  const inventorySuccessMessage =
+    sessionStorage.getItem(
+      "inventorySuccessMessage"
+    );
 
-  filterInventory();
+  if (inventorySuccessMessage) {
+    sessionStorage.removeItem(
+      "inventorySuccessMessage"
+    );
+    showInventoryMessage(
+      inventorySuccessMessage,
+      "success"
+    );
+  }
 
 });

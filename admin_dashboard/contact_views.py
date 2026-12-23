@@ -9,6 +9,7 @@ from .models import (
     ContactSocialLink,
     ContactMessage,
 )
+from .pagination import paginate_queryset
 
 
 # =========================================================
@@ -346,6 +347,14 @@ def contact_management(request):
         "-created_at"
     )
 
+    pagination = paginate_queryset(
+        request,
+        messages_data,
+        per_page=20
+    )
+
+    messages_data = pagination["page_obj"].object_list
+
     # -----------------------------------------------------
     # CONTEXT
     # -----------------------------------------------------
@@ -362,6 +371,10 @@ def contact_management(request):
         "social_links": social_links,
 
         "messages_data": messages_data,
+
+        "page_obj": pagination["page_obj"],
+        "query_string": pagination["query_string"],
+        "page_numbers": pagination["page_numbers"],
     }
 
     # -----------------------------------------------------

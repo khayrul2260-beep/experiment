@@ -149,7 +149,12 @@ Inventory
   <!-- =========================================================
        FILTER / SEARCH TOOLBAR
   ========================================================== -->
-  <div class="inventory-toolbar">
+  <form
+    method="get"
+    action="{% url 'inventory_page' %}"
+    class="inventory-toolbar"
+    id="inventoryFilters"
+  >
 
     <!-- Search -->
     <div class="inventory-search">
@@ -159,6 +164,8 @@ Inventory
       <input
         type="text"
         id="inventorySearch"
+        name="search"
+        value="{{ search_query }}"
         placeholder="Search product or code..."
         autocomplete="off"
       />
@@ -169,21 +176,21 @@ Inventory
     <!-- Stock Status -->
     <div class="inventory-filter">
 
-      <select id="stockStatusFilter">
+      <select id="stockStatusFilter" name="status">
 
-        <option value="all">
+        <option value="all" {% if status_filter == "all" %}selected{% endif %}>
           All Stock
         </option>
 
-        <option value="in-stock">
+        <option value="in-stock" {% if status_filter == "in-stock" %}selected{% endif %}>
           In Stock
         </option>
 
-        <option value="low-stock">
+        <option value="low-stock" {% if status_filter == "low-stock" %}selected{% endif %}>
           Low Stock
         </option>
 
-        <option value="out-of-stock">
+        <option value="out-of-stock" {% if status_filter == "out-of-stock" %}selected{% endif %}>
           Out of Stock
         </option>
 
@@ -195,15 +202,15 @@ Inventory
     <!-- Category -->
     <div class="inventory-filter">
 
-      <select id="inventoryCategoryFilter">
+      <select id="inventoryCategoryFilter" name="category">
 
-        <option value="all">
+        <option value="all" {% if category_filter == "all" %}selected{% endif %}>
           All Categories
         </option>
 
         {% for category in categories %}
               
-          <option value="{{ category.name|lower }}">
+          <option value="{{ category.name|lower }}" {% if category_filter|lower == category.name|lower %}selected{% endif %}>
             {{ category.name }}
           </option>
         
@@ -213,8 +220,7 @@ Inventory
 
     </div>
 
-  </div>
-
+  </form>
 
   <!-- =========================================================
        DESKTOP INVENTORY TABLE
@@ -482,7 +488,7 @@ Inventory
     <div
       class="inventory-empty-state"
       id="inventoryEmptyState"
-      style="display: none;"
+      style="{% if inventory_products %}display: none;{% else %}display: block;{% endif %}"
     >
 
       <div class="inventory-empty-icon">
@@ -679,6 +685,7 @@ Inventory
 
   </div>
 
+  {% include 'admin_dashboard/partials/pagination.html' %}
 
   <!-- =========================================================
        MANAGE STOCK MODAL

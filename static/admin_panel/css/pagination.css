@@ -1,0 +1,226 @@
+
+/* =========================================
+   SAFALOOM ADMIN — PAGINATION
+========================================= */
+
+.pagination-container,
+.pagination-container * {
+    box-sizing: border-box;
+}
+
+.pagination-container {
+    width: 100%;
+    padding: 10px;
+    background: #080808;
+    border: 1px solid #242424;
+    border-radius: 9px;
+}
+
+/* TOP SECTION */
+
+.pagination-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 24px;
+    padding: 0 1px 10px;
+}
+
+.pagination-info {
+    color: #a1a1aa;
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.pagination-info strong {
+    color: #e5e5e5;
+    font-weight: 500;
+}
+
+.pagination-per-page {
+    padding: 3px 8px;
+    background: #202020;
+    border: 1px solid #292929;
+    border-radius: 20px;
+    color: #e5e5e5;
+    font-size: 9px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* BOTTOM SECTION */
+
+.pagination-bottom {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 65px;
+    padding: 10px 1px 0;
+    border-top: 1px solid #202020;
+}
+
+/* LEFT & RIGHT NAVIGATION */
+
+.pagination-side {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    z-index: 1;
+}
+
+.pagination-btn {
+    width: 29px;
+    height: 29px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #151515;
+    border: 1px solid #202020;
+    border-radius: 6px;
+
+    color: #a1a1aa;
+    font-size: 9px;
+    text-decoration: none;
+
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.pagination-btn:hover {
+    background: #252525;
+    color: #ffffff;
+}
+
+.pagination-btn.disabled {
+    color: #525252;
+    background: #111111;
+    pointer-events: none;
+}
+
+/* CENTER PAGE NUMBERS */
+
+.pagination-pages {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.pagination-page {
+    min-width: 29px;
+    height: 29px;
+    padding: 0 7px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #151515;
+    border: 1px solid #202020;
+    border-radius: 6px;
+
+    color: #a1a1aa;
+    font-size: 10px;
+    font-weight: 400;
+    text-decoration: none;
+
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.pagination-page:hover {
+    background: #252525;
+    color: #ffffff;
+}
+
+.pagination-page.active {
+    background: #f0f0f0;
+    border-color: #f0f0f0;
+    color: #111111;
+    font-weight: 600;
+}
+
+.pagination-ellipsis {
+    min-width: 20px;
+    color: #a1a1aa;
+    text-align: center;
+    font-size: 10px;
+}
+
+/* TABLET */
+
+@media (max-width: 768px) {
+    .pagination-container {
+        padding: 9px;
+    }
+
+    .pagination-bottom {
+        min-height: 60px;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+    .pagination-top {
+        gap: 6px;
+    }
+
+    .pagination-info {
+        font-size: 9px;
+    }
+
+    .pagination-bottom {
+        min-height: 56px;
+    }
+
+    .pagination-btn {
+        width: 27px;
+        height: 27px;
+    }
+
+    .pagination-page {
+        min-width: 27px;
+        height: 27px;
+        padding: 0 5px;
+        font-size: 9px;
+    }
+
+    .pagination-pages {
+        gap: 3px;
+    }
+
+    .pagination-side {
+        gap: 3px;
+    }
+}
+
+/* VERY SMALL MOBILE */
+
+@media (max-width: 350px) {
+    .pagination-container {
+        padding: 7px;
+    }
+
+    .pagination-pages {
+        gap: 2px;
+    }
+
+    .pagination-page,
+    .pagination-btn {
+        min-width: 24px;
+        width: 24px;
+        height: 26px;
+        padding: 0 3px;
+    }
+
+    .pagination-ellipsis {
+        min-width: 13px;
+    }
+}

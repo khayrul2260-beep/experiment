@@ -3,6 +3,7 @@ from django.contrib import messages
 from .models import *
 from experiment1.models import *
 from django.contrib.auth import get_user_model
+from .pagination import paginate_queryset
 
 
 User = get_user_model()
@@ -328,6 +329,85 @@ def customers_page(request):
         reverse=True
     )
 
+    search_query = request.GET.get("search", "").strip()
+    type_filter = request.GET.get("type", "all").strip().lower()
+    status_filter = request.GET.get("status", "all").strip().lower()
+    sort_mode = request.GET.get("sort", "latest").strip().lower()
+
+    if type_filter not in ["all", "registered", "guest"]:
+        type_filter = "all"
+
+    if status_filter not in ["all", "active", "inactive", "guest"]:
+        status_filter = "all"
+
+    if sort_mode not in ["latest", "purchase"]:
+        sort_mode = "latest"
+
+    if search_query:
+        search_value = search_query.lower()
+        customers = [
+            customer
+            for customer in customers
+            if (
+                search_value in str(customer["name"] or "").lower()
+                or search_value in str(customer["username"] or "").lower()
+                or search_value in str(customer["email"] or "").lower()
+                or search_value in str(customer["phone"] or "").lower()
+            )
+        ]
+
+    if type_filter != "all":
+        customers = [
+            customer
+            for customer in customers
+            if customer["type"].lower() == type_filter
+        ]
+
+    if status_filter != "all":
+        if status_filter == "guest":
+            customers = [
+                customer
+                for customer in customers
+                if customer["type"] == "GUEST"
+            ]
+        else:
+            customers = [
+                customer
+                for customer in customers
+                if (
+                    customer["type"] == "REGISTERED"
+                    and (
+                        (status_filter == "active" and customer["is_active"])
+                        or (status_filter == "inactive" and not customer["is_active"])
+                    )
+                )
+            ]
+
+    if sort_mode == "purchase":
+        customers.sort(
+            key=lambda customer: (
+                customer["total_orders"],
+                customer["total_items"],
+                customer["last_login"] or customer["date_joined"],
+            ),
+            reverse=True
+        )
+    else:
+        customers.sort(
+            key=lambda customer: (
+                customer["last_login"]
+                or customer["date_joined"]
+            ),
+            reverse=True
+        )
+
+    pagination = paginate_queryset(
+        request,
+        customers,
+        per_page=20
+    )
+
+    customers = pagination["page_obj"].object_list
 
     # =========================================================
     # CUSTOMER COUNTS
@@ -370,6 +450,14 @@ def customers_page(request):
         "page_title": "Customers",
 
         "customers": customers,
+
+        "page_obj": pagination["page_obj"],
+        "query_string": pagination["query_string"],
+        "page_numbers": pagination["page_numbers"],
+        "search_query": search_query,
+        "type_filter": type_filter,
+        "status_filter": status_filter,
+        "sort_mode": sort_mode,
 
         "customer_counts": {
 

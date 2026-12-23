@@ -8,6 +8,7 @@ from django.views.decorators.http import require_POST
 from datetime import timedelta
 from django.utils import timezone
 from .models import Notification, NotificationRecipient
+from .pagination import paginate_queryset
 
 
 User = get_user_model()
@@ -32,14 +33,27 @@ def notification_center(request):
         notification__created_at__gte=ninety_days_ago
     )
 
+    total_notifications = notifications.count()
+
+    pagination = paginate_queryset(
+        request,
+        notifications,
+        per_page=20
+    )
+
+    notifications = pagination["page_obj"].object_list
+
     context = {
         "page_title": "Notification Center",
         "notifications": notifications,
-        "total_notifications": notifications.count(),
+        "total_notifications": total_notifications,
         "total_recipients": recipients.count(),
         "unread_count": recipients.filter(
             is_read=False
         ).count(),
+        "page_obj": pagination["page_obj"],
+        "query_string": pagination["query_string"],
+        "page_numbers": pagination["page_numbers"],
     }
 
     return render(

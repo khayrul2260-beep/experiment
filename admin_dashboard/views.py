@@ -23,6 +23,7 @@ import hashlib
 from django.contrib.auth.models import Group
 from decimal import Decimal, InvalidOperation
 from sms_service.services import send_order_sms
+from .pagination import paginate_queryset
 
 def dashboard_page(request):
 
@@ -110,20 +111,31 @@ def products_page(request):
         product_data = product_data.filter(
             stock=0
         )
+    product_data = product_data.order_by("-created_at")
+    # ==========================================
+    # PAGINATION
+    # ==========================================
 
-
+    pagination = paginate_queryset(
+        request,
+        product_data,
+        per_page=20
+    )
     # ==========================================
     # CONTEXT
     # ==========================================
 
     context = {
-        'product_data': product_data,
+        'product_data': pagination["page_obj"].object_list,
+        'page_obj': pagination["page_obj"],
+        'query_string': pagination["query_string"],
+        'page_numbers': pagination["page_numbers"],
         'page_title': 'Products',
 
         'search_query': search_query,
         'stock_status': stock_status,
 
-
+        
         # Cards
         'total_products': total_products,
         'featured_products': featured_products,
@@ -1528,6 +1540,14 @@ def categories_page(request):
     # Order
     category_data = category_data.order_by('-created_at')
 
+    pagination = paginate_queryset(
+        request,
+        category_data,
+        per_page=20
+    )
+
+    category_data = pagination["page_obj"].object_list
+
     # Summary Cards
     total_categories = Category.objects.count()
 
@@ -1552,6 +1572,9 @@ def categories_page(request):
 
         'search_query': search_query,
         'status_filter': status_filter,
+        'page_obj': pagination["page_obj"],
+        'query_string': pagination["query_string"],
+        'page_numbers': pagination["page_numbers"],
     }
 
     return render(
@@ -1653,6 +1676,10 @@ def orders_page(request):
         .order_by("-created_at")
     )
 
+    search_query = request.GET.get("search", "").strip()
+    status_filter = request.GET.get("status", "all").strip()
+    payment_filter = request.GET.get("payment", "all").strip()
+
     order_counts = orders.aggregate(
         total=Count("id"),
         pending=Count(
@@ -1681,6 +1708,28 @@ def orders_page(request):
         ),
     )
 
+    filtered_orders = orders
+
+    if search_query:
+        filtered_orders = filtered_orders.filter(
+            Q(order_number__icontains=search_query)
+            | Q(full_name__icontains=search_query)
+            | Q(phone__icontains=search_query)
+        )
+
+    if status_filter != "all":
+        filtered_orders = filtered_orders.filter(status=status_filter)
+
+    if payment_filter != "all":
+        filtered_orders = filtered_orders.filter(payment_method=payment_filter)
+
+    pagination = paginate_queryset(
+        request,
+        filtered_orders,
+        per_page=20
+    )
+
+    orders = pagination["page_obj"].object_list
     return render(
         request,
         "admin_dashboard/orders.html",
@@ -1688,6 +1737,13 @@ def orders_page(request):
             "page_title": "Orders",
             "orders": orders,
             "order_counts": order_counts,
+
+            "page_obj": pagination["page_obj"],
+            "query_string": pagination["query_string"],
+            "page_numbers": pagination["page_numbers"],
+            "search_query": search_query,
+            "status_filter": status_filter,
+            "payment_filter": payment_filter,
         }
     )
 
@@ -2562,6 +2618,10 @@ def complete_return_exchange(request, request_id):
 
 def inventory_page(request):
 
+    search_query = request.GET.get("search", "").strip()
+    status_filter = request.GET.get("status", "all").strip()
+    category_filter = request.GET.get("category", "all").strip()
+
     products = (
         ProductsModel.objects
         .select_related("category")
@@ -2629,6 +2689,41 @@ def inventory_page(request):
             "updated_at": product.updated_at,
         })
 
+    all_inventory_products = inventory_products
+
+    if search_query:
+        search_value = search_query.lower()
+        inventory_products = [
+            product
+            for product in inventory_products
+            if (
+                search_value in (product["name"] or "").lower()
+                or search_value in (product["product_code"] or "").lower()
+            )
+        ]
+
+    if status_filter in ["in-stock", "low-stock", "out-of-stock"]:
+        inventory_products = [
+            product
+            for product in inventory_products
+            if product["status"] == status_filter
+        ]
+
+    if category_filter and category_filter != "all":
+        inventory_products = [
+            product
+            for product in inventory_products
+            if (product["category"] or "").lower() == category_filter.lower()
+        ]
+
+    pagination = paginate_queryset(
+        request,
+        inventory_products,
+        per_page=20
+    )
+
+    inventory_products = pagination["page_obj"].object_list
+
     # -----------------------------------------
     # Unique Inventory Categories
     # -----------------------------------------
@@ -2646,23 +2741,23 @@ def inventory_page(request):
     # Summary
     # -----------------------------------------
 
-    total_products = len(inventory_products)
+    total_products = len(all_inventory_products)
 
     in_stock_count = sum(
         1
-        for product in inventory_products
+        for product in all_inventory_products
         if product["status"] == "in-stock"
     )
 
     low_stock_count = sum(
         1
-        for product in inventory_products
+        for product in all_inventory_products
         if product["status"] == "low-stock"
     )
 
     out_of_stock_count = sum(
         1
-        for product in inventory_products
+        for product in all_inventory_products
         if product["status"] == "out-of-stock"
     )
 
@@ -2671,6 +2766,12 @@ def inventory_page(request):
         "page_title": "Inventory",
 
         "inventory_products": inventory_products,
+        "page_obj": pagination["page_obj"],
+        "query_string": pagination["query_string"],
+        "page_numbers": pagination["page_numbers"],
+        "search_query": search_query,
+        "status_filter": status_filter,
+        "category_filter": category_filter,
 
         "categories": categories,
 
@@ -2971,6 +3072,15 @@ def coupons_page(request):
             discount_type=discount_filter
         )
 
+    filtered_coupon_count = coupon_data.count()
+
+    pagination = paginate_queryset(
+        request,
+        coupon_data,
+        per_page=20
+    )
+
+    coupon_data = pagination["page_obj"].object_list
 
     # =====================================================
     # STATISTICS
@@ -3004,6 +3114,12 @@ def coupons_page(request):
         "status_filter": status_filter,
 
         "discount_filter": discount_filter,
+
+        "filtered_coupon_count": filtered_coupon_count,
+
+        "page_obj": pagination["page_obj"],
+        "query_string": pagination["query_string"],
+        "page_numbers": pagination["page_numbers"],
 
         "total_coupons": total_coupons,
 

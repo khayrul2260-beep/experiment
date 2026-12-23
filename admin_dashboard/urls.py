@@ -239,6 +239,7 @@ from .customer_views import *
 from .support_views import *
 from .notification_views import *
 from .staff_notification_views import *
+from sms_service.views import sms_dashboard, manual_sms_send
 
 urlpatterns = [
     path("", dashboard_page, name="dashboard_page"),
@@ -267,6 +268,8 @@ urlpatterns = [
 
     path('reviews/', reviews_page, name='reviews_page'),
     path('reports/', reports_page, name='reports_page'),
+    path("sms/", sms_dashboard, name="sms_dashboard"),
+    path("sms/send/", manual_sms_send, name="manual_sms_send"),
 
     path('settings/', settings_page, name='settings_page'),
     path('settings/delivery/', delivery_settings_page, name='delivery_settings_page'),
@@ -473,6 +476,7 @@ POST_ONLY_ACTIONS = {
     "update_inventory_stock",
 
     "delete_notification",
+    "manual_sms_send",
 }
 
 OWNER_ONLY_ACTIONS = {

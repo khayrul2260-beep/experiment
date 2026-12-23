@@ -12,7 +12,7 @@
     width: 100%;
     min-height: 100vh;
 
-    padding: 30px 0 100px;
+    padding: 0px 0 100px;
 
     background: #050505;
     color: #ffffff;
@@ -20,7 +20,7 @@
 
 
 .order-details-container {
-    width: min(1400px, calc(100% - 48px));
+    width: min(2000px, calc(100% - 48px));
 
     margin: 0 auto;
 }
@@ -38,7 +38,7 @@
 
     gap: 40px;
 
-    padding-bottom: 45px;
+    padding-bottom: 0px;
 
     border-bottom: 1px solid #202020;
 }

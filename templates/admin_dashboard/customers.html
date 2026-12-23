@@ -198,7 +198,11 @@
                 </span>
             
                 <h2 id="customerTableTitle">
-                    Latest Customers
+                    {% if sort_mode == "purchase" %}
+                        Customer Purchase Ranking
+                    {% else %}
+                        Latest Customers
+                    {% endif %}
                 </h2>
             
             </div>
@@ -210,22 +214,30 @@
                     class="customers-count"
                     id="customerSortLabel"
                 >
-                    LATEST LOGIN
+                    {% if sort_mode == "purchase" %}
+                        SORTED BY ORDERS
+                    {% else %}
+                        LATEST LOGIN
+                    {% endif %}
                 </span>
             
             
                 <button
-                    type="button"
+                    type="submit"
                     class="customer-sort-btn"
                     id="customerSortToggle"
                     aria-label="Toggle customer ranking"
+                    form="customerFilters"
+                    data-sort="{% if sort_mode == 'purchase' %}latest{% else %}purchase{% endif %}"
                 >
             
-                    <i class="bi bi-bar-chart-line"></i>
-            
-                    <span>
-                        Purchase Ranking
-                    </span>
+                    {% if sort_mode == "purchase" %}
+                        <i class="bi bi-clock-history"></i>
+                        <span>Latest Login</span>
+                    {% else %}
+                        <i class="bi bi-bar-chart-line"></i>
+                        <span>Purchase Ranking</span>
+                    {% endif %}
                 
                 </button>
             
@@ -237,8 +249,17 @@
              FILTERS
         ================================================== -->
 
-        <div class="customers-filters">
-
+        <form
+            method="get"
+            id="customerFilters"
+            class="customers-filters"
+        >
+            <input
+                type="hidden"
+                id="customerSort"
+                name="sort"
+                value="{{ sort_mode }}"
+            >
 
             <!-- SEARCH -->
 
@@ -249,6 +270,8 @@
                 <input
                     type="text"
                     id="customerSearch"
+                    name="search"
+                    value="{{ search_query }}"
                     placeholder="Search customer..."
                     autocomplete="off"
                 >
@@ -261,17 +284,17 @@
 
             <div class="customers-filter-select">
 
-                <select id="customerTypeFilter">
+                <select id="customerTypeFilter" name="type">
 
-                    <option value="all">
+                    <option value="all" {% if type_filter == "all" %}selected{% endif %}>
                         All Customers
                     </option>
 
-                    <option value="registered">
+                    <option value="registered" {% if type_filter == "registered" %}selected{% endif %}>
                         Registered
                     </option>
 
-                    <option value="guest">
+                    <option value="guest" {% if type_filter == "guest" %}selected{% endif %}>
                         Guest
                     </option>
 
@@ -285,21 +308,21 @@
 
             <div class="customers-filter-select">
 
-                <select id="customerStatusFilter">
+                <select id="customerStatusFilter" name="status">
 
-                    <option value="all">
+                    <option value="all" {% if status_filter == "all" %}selected{% endif %}>
                         All Status
                     </option>
 
-                    <option value="active">
+                    <option value="active" {% if status_filter == "active" %}selected{% endif %}>
                         Active
                     </option>
 
-                    <option value="inactive">
+                    <option value="inactive" {% if status_filter == "inactive" %}selected{% endif %}>
                         Inactive
                     </option>
 
-                    <option value="guest">
+                    <option value="guest" {% if status_filter == "guest" %}selected{% endif %}>
                         Guest
                     </option>
 
@@ -307,8 +330,7 @@
 
             </div>
 
-
-        </div>
+        </form>
 
 
 
@@ -397,7 +419,7 @@
                         <td>
 
                             <span class="customer-rank">
-                                {{ forloop.counter|stringformat:"02d" }}
+                                {{ page_obj.start_index|add:forloop.counter0|stringformat:"02d" }}
                             </span>
 
                         </td>
@@ -909,6 +931,7 @@
 
         </div>
 
+        {% include 'admin_dashboard/partials/pagination.html' %}
 
     </div>
 
@@ -926,638 +949,67 @@
 document.addEventListener(
     "DOMContentLoaded",
     function () {
-
-
-        /* =====================================================
-           ELEMENTS
-        ===================================================== */
+        const filterForm =
+            document.getElementById(
+                "customerFilters"
+            );
 
         const searchInput =
             document.getElementById(
                 "customerSearch"
             );
 
-
         const typeFilter =
             document.getElementById(
                 "customerTypeFilter"
             );
-
 
         const statusFilter =
             document.getElementById(
                 "customerStatusFilter"
             );
 
-
         const sortToggle =
             document.getElementById(
                 "customerSortToggle"
             );
 
-
-        const sortLabel =
+        const sortInput =
             document.getElementById(
-                "customerSortLabel"
+                "customerSort"
             );
 
-
-        const tableTitle =
-            document.getElementById(
-                "customerTableTitle"
-            );
-
-
-        const tableBody =
-            document.getElementById(
-                "customersTableBody"
-            );
-
-
-        const mobileList =
-            document.getElementById(
-                "customersMobileList"
-            );
-
-
-        /* =====================================================
-           STATE
-        ===================================================== */
-
-        let purchaseRanking = false;
-
-
-        /* =====================================================
-           ORIGINAL ORDER
-           Keep the backend's default latest-login order.
-        ===================================================== */
-
-        const originalTableRows =
-            Array.from(
-                tableBody.querySelectorAll(
-                    ".customer-row"
-                )
-            );
-
-
-        const originalMobileCards =
-            Array.from(
-                mobileList.querySelectorAll(
-                    ".customer-mobile-card"
-                )
-            );
-
-
-        /* =====================================================
-           SORT TABLE
-        ===================================================== */
-
-        function sortCustomers() {
-
-
-            const rows =
-                Array.from(
-                    tableBody.querySelectorAll(
-                        ".customer-row"
-                    )
-                );
-
-
-            const cards =
-                Array.from(
-                    mobileList.querySelectorAll(
-                        ".customer-mobile-card"
-                    )
-                );
-
-
-            if (purchaseRanking) {
-
-                /* =============================================
-                   PURCHASE RANKING
-
-                   Highest total orders first.
-                ============================================= */
-
-                rows.sort(
-                    function (a, b) {
-
-                        const ordersA =
-                            Number(
-                                a.dataset.orders || 0
-                            );
-
-
-                        const ordersB =
-                            Number(
-                                b.dataset.orders || 0
-                            );
-
-
-                        /* Orders first */
-
-                        if (
-                            ordersB !== ordersA
-                        ) {
-
-                            return (
-                                ordersB - ordersA
-                            );
-
-                        }
-
-
-                        /* If orders are equal,
-                           compare purchased items */
-
-                        const itemsA =
-                            Number(
-                                a.dataset.items || 0
-                            );
-
-
-                        const itemsB =
-                            Number(
-                                b.dataset.items || 0
-                            );
-
-
-                        return (
-                            itemsB - itemsA
-                        );
-
-                    }
-                );
-
-
-                cards.sort(
-                    function (a, b) {
-
-                        const ordersA =
-                            Number(
-                                a.dataset.orders || 0
-                            );
-
-
-                        const ordersB =
-                            Number(
-                                b.dataset.orders || 0
-                            );
-
-
-                        if (
-                            ordersB !== ordersA
-                        ) {
-
-                            return (
-                                ordersB - ordersA
-                            );
-
-                        }
-
-
-                        const itemsA =
-                            Number(
-                                a.dataset.items || 0
-                            );
-
-
-                        const itemsB =
-                            Number(
-                                b.dataset.items || 0
-                            );
-
-
-                        return (
-                            itemsB - itemsA
-                        );
-
-                    }
-                );
-
-
-            } else {
-
-                /* =============================================
-                   LATEST LOGIN
-
-                   Restore backend order.
-                ============================================= */
-
-                rows.sort(
-                    function (a, b) {
-
-                        return (
-                            originalTableRows.indexOf(a)
-                            -
-                            originalTableRows.indexOf(b)
-                        );
-
-                    }
-                );
-
-
-                cards.sort(
-                    function (a, b) {
-
-                        return (
-                            originalMobileCards.indexOf(a)
-                            -
-                            originalMobileCards.indexOf(b)
-                        );
-
-                    }
-                );
-
-            }
-
-
-            /* =============================================
-               RE-APPEND TABLE ROWS
-            ============================================= */
-
-            rows.forEach(
-                function (row) {
-
-                    tableBody.appendChild(
-                        row
-                    );
-
-                }
-            );
-
-
-            /* =============================================
-               RE-APPEND MOBILE CARDS
-            ============================================= */
-
-            cards.forEach(
-                function (card) {
-
-                    mobileList.appendChild(
-                        card
-                    );
-
-                }
-            );
-
-
-            /* =============================================
-               UPDATE RANK NUMBER
-            ============================================= */
-
-            rows.forEach(
-                function (row, index) {
-
-                    const rank =
-                        row.querySelector(
-                            ".customer-rank"
-                        );
-
-
-                    if (rank) {
-
-                        rank.textContent =
-                            String(
-                                index + 1
-                            ).padStart(
-                                2,
-                                "0"
-                            );
-
-                    }
-
-                }
-            );
-
+        let searchTimer;
+
+        if (sortToggle && filterForm && sortInput) {
+            sortToggle.addEventListener("click", function (event) {
+                event.preventDefault();
+                sortInput.value =
+                    sortToggle.dataset.sort || "latest";
+                filterForm.submit();
+            });
         }
 
-
-        /* =====================================================
-           FILTER CUSTOMERS
-        ===================================================== */
-
-        function filterCustomers() {
-
-
-            const searchValue =
-                searchInput.value
-                    .toLowerCase()
-                    .trim();
-
-
-            const typeValue =
-                typeFilter.value
-                    .toLowerCase();
-
-
-            const statusValue =
-                statusFilter.value
-                    .toLowerCase();
-
-
-            /* =============================================
-               TABLE
-            ============================================= */
-
-            const tableRows =
-                tableBody.querySelectorAll(
-                    ".customer-row"
-                );
-
-
-            tableRows.forEach(
-                function (row) {
-
-
-                    const name =
-                        row.dataset.name || "";
-
-
-                    const username =
-                        row.dataset.username || "";
-
-
-                    const email =
-                        row.dataset.email || "";
-
-
-                    const phone =
-                        row.dataset.phone || "";
-
-
-                    const type =
-                        row.dataset.type || "";
-
-
-                    const status =
-                        row.dataset.status || "";
-
-
-                    const matchesSearch =
-
-                        name.includes(
-                            searchValue
-                        )
-
-                        ||
-
-                        username.includes(
-                            searchValue
-                        )
-
-                        ||
-
-                        email.includes(
-                            searchValue
-                        )
-
-                        ||
-
-                        phone.includes(
-                            searchValue
-                        );
-
-
-                    const matchesType =
-
-                        typeValue === "all"
-
-                        ||
-
-                        type === typeValue;
-
-
-                    const matchesStatus =
-
-                        statusValue === "all"
-
-                        ||
-
-                        status === statusValue;
-
-
-                    row.style.display =
-
-                        matchesSearch &&
-                        matchesType &&
-                        matchesStatus
-
-                            ? ""
-
-                            : "none";
-
-                }
-            );
-
-
-            /* =============================================
-               MOBILE
-            ============================================= */
-
-            const mobileCards =
-                mobileList.querySelectorAll(
-                    ".customer-mobile-card"
-                );
-
-
-            mobileCards.forEach(
-                function (card) {
-
-
-                    const name =
-                        card.dataset.name || "";
-
-
-                    const username =
-                        card.dataset.username || "";
-
-
-                    const email =
-                        card.dataset.email || "";
-
-
-                    const phone =
-                        card.dataset.phone || "";
-
-
-                    const type =
-                        card.dataset.type || "";
-
-
-                    const status =
-                        card.dataset.status || "";
-
-
-                    const matchesSearch =
-
-                        name.includes(
-                            searchValue
-                        )
-
-                        ||
-
-                        username.includes(
-                            searchValue
-                        )
-
-                        ||
-
-                        email.includes(
-                            searchValue
-                        )
-
-                        ||
-
-                        phone.includes(
-                            searchValue
-                        );
-
-
-                    const matchesType =
-
-                        typeValue === "all"
-
-                        ||
-
-                        type === typeValue;
-
-
-                    const matchesStatus =
-
-                        statusValue === "all"
-
-                        ||
-
-                        status === statusValue;
-
-
-                    card.style.display =
-
-                        matchesSearch &&
-                        matchesType &&
-                        matchesStatus
-
-                            ? ""
-
-                            : "none";
-
-                }
-            );
-
+        if (searchInput && filterForm) {
+            searchInput.addEventListener("input", function () {
+                window.clearTimeout(searchTimer);
+                searchTimer = window.setTimeout(function () {
+                    filterForm.submit();
+                }, 350);
+            });
         }
 
+        if (typeFilter && filterForm) {
+            typeFilter.addEventListener("change", function () {
+                filterForm.submit();
+            });
+        }
 
-        /* =====================================================
-           TOGGLE PURCHASE RANKING
-        ===================================================== */
-
-        sortToggle.addEventListener(
-            "click",
-            function () {
-
-
-                purchaseRanking =
-                    !purchaseRanking;
-
-
-                if (purchaseRanking) {
-
-                    /* =========================================
-                       PURCHASE RANKING MODE
-                    ========================================= */
-
-                    sortToggle.classList.add(
-                        "active"
-                    );
-
-
-                    sortToggle.innerHTML =
-
-                        '<i class="bi bi-clock-history"></i>' +
-
-                        '<span>Latest Login</span>';
-
-
-                    sortLabel.textContent =
-                        "SORTED BY ORDERS";
-
-
-                    tableTitle.textContent =
-                        "Customer Purchase Ranking";
-
-
-                } else {
-
-                    /* =========================================
-                       LATEST LOGIN MODE
-                    ========================================= */
-
-                    sortToggle.classList.remove(
-                        "active"
-                    );
-
-
-                    sortToggle.innerHTML =
-
-                        '<i class="bi bi-bar-chart-line"></i>' +
-
-                        '<span>Purchase Ranking</span>';
-
-
-                    sortLabel.textContent =
-                        "LATEST LOGIN";
-
-
-                    tableTitle.textContent =
-                        "Latest Customers";
-
-                }
-
-
-                sortCustomers();
-
-
-                /*
-                 * Re-apply current search/filter
-                 * after sorting.
-                 */
-
-                filterCustomers();
-
-            }
-        );
-
-
-        /* =====================================================
-           EVENTS
-        ===================================================== */
-
-        searchInput.addEventListener(
-            "input",
-            filterCustomers
-        );
-
-
-        typeFilter.addEventListener(
-            "change",
-            filterCustomers
-        );
-
-
-        statusFilter.addEventListener(
-            "change",
-            filterCustomers
-        );
-
-
-        /* =====================================================
-           INITIAL STATE
-        ===================================================== */
-
-        sortCustomers();
-
-        filterCustomers();
+        if (statusFilter && filterForm) {
+            statusFilter.addEventListener("change", function () {
+                filterForm.submit();
+            });
+        }
 
     }
 

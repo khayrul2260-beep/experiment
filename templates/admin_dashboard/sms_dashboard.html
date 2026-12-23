@@ -1,0 +1,480 @@
+
+{% extends 'admin_dashboard/master/base.html' %}
+{% load static %}
+
+{% block title %}SMS Dashboard | SAFALOOM{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{% static 'admin_panel/css/sms_dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="sms-dashboard">
+
+    <!-- Page Header -->
+    <div class="sms-page-header">
+
+        <div class="sms-header-info">
+            <span class="sms-eyebrow">COMMUNICATION MANAGEMENT</span>
+            <h1>SMS Dashboard</h1>
+            <p>Monitor SMS activity, provider status and message history.</p>
+        </div>
+
+        <div class="sms-header-actions">
+
+            <button type="button"
+                    class="sms-manual-btn"
+                    id="openSmsModal">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Send Manual SMS</span>
+            </button>
+
+            <div class="sms-header-status">
+                <span class="sms-status-dot {% if sms_provider_connected %}connected{% else %}disconnected{% endif %}"></span>
+
+                {% if sms_provider_connected %}
+                    Provider Connected
+                {% else %}
+                    Provider Disconnected
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SMS Overview -->
+    <section class="sms-overview">
+
+        <div class="sms-stat-card">
+            <div class="sms-stat-top">
+                <span>Total SMS</span>
+                <i class="fa-solid fa-comment-sms"></i>
+            </div>
+
+            <h2>{{ total_sms }}</h2>
+            <p>All recorded messages</p>
+        </div>
+
+
+        <div class="sms-stat-card">
+            <div class="sms-stat-top">
+                <span>Successfully Sent</span>
+                <i class="fa-solid fa-paper-plane"></i>
+            </div>
+
+            <h2>{{ total_sent }}</h2>
+            <p>Sent or delivered</p>
+        </div>
+
+
+        <div class="sms-stat-card">
+            <div class="sms-stat-top">
+                <span>Failed Messages</span>
+                <i class="fa-solid fa-circle-exclamation"></i>
+            </div>
+
+            <h2>{{ total_failed }}</h2>
+            <p>Messages that failed</p>
+        </div>
+
+
+        <div class="sms-stat-card">
+            <div class="sms-stat-top">
+                <span>Pending Messages</span>
+                <i class="fa-solid fa-clock"></i>
+            </div>
+
+            <h2>{{ total_pending }}</h2>
+            <p>Awaiting processing</p>
+        </div>
+
+    </section>
+
+
+    <!-- Provider Information -->
+    <section class="sms-provider-card">
+
+        <div class="sms-provider-info">
+
+            <div class="sms-provider-icon">
+                <i class="fa-solid fa-tower-broadcast"></i>
+            </div>
+
+            <div>
+                <span class="sms-eyebrow">SMS GATEWAY</span>
+                <h3>BulkSMSBD</h3>
+                <p>Non-Masking SMS Service</p>
+            </div>
+
+        </div>
+
+        <div class="sms-provider-details">
+
+            <span class="sms-provider-badge">
+                <span class="sms-status-dot {% if sms_provider_connected %}connected{% else %}disconnected{% endif %}"></span>
+
+                {% if sms_provider_connected %}
+                    API Connected
+                {% else %}
+                    API Disconnected
+                {% endif %}
+            </span>
+
+            <a href="http://bulksms.virtuanic.com/dashboard"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="sms-provider-link">
+                Visit BulkSMSBD
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Package Information -->
+    <section class="sms-package-card">
+
+        <div class="sms-section-header">
+            <div>
+                <h2>Package Information</h2>
+                <p>Your purchased SMS package and live balance details.</p>
+            </div>
+
+            <i class="fa-solid fa-box-open sms-section-icon"></i>
+        </div>
+
+
+        <div class="sms-package-grid">
+
+            <div class="sms-package-item">
+                <span>Package Type</span>
+                <h3>Non-Masking</h3>
+            </div>
+
+
+            <div class="sms-package-item">
+                <span>Purchased SMS</span>
+                <h3>1,000</h3>
+            </div>
+
+
+            <div class="sms-package-item">
+                <span>Purchase Cost</span>
+                <h3>৳350</h3>
+            </div>
+
+
+            <div class="sms-package-item">
+                <span>Sender ID</span>
+                <h3>8809648911538</h3>
+            </div>
+
+
+            <div class="sms-package-item">
+                <span>Live SMS Balance</span>
+
+                <h3>
+                    {% if sms_balance != None %}
+                        ৳{{ sms_balance|floatformat:2 }}
+                    {% else %}
+                        Unavailable
+                    {% endif %}
+                </h3>
+            </div>
+
+
+            <div class="sms-package-item">
+                <span>Estimated Remaining SMS</span>
+
+                <h3>
+                    {% if estimated_remaining_sms != None %}
+                        {{ estimated_remaining_sms|floatformat:0 }}
+                    {% else %}
+                        Unavailable
+                    {% endif %}
+                </h3>
+            </div>
+
+        </div>
+
+
+        <p class="sms-package-note">
+            <i class="fa-solid fa-circle-info"></i>
+
+            {% if sms_provider_connected %}
+                Live balance retrieved successfully from BulkSMSBD.
+                Remaining SMS is an estimate and may vary depending
+                on message length, encoding and applicable charges.
+            {% else %}
+                Unable to retrieve live balance. Please check your
+                API configuration or provider connection.
+            {% endif %}
+        </p>
+
+    </section>
+
+
+    <!-- SMS History -->
+    <section class="sms-history-section">
+
+        <div class="sms-section-header">
+
+            <div>
+                <h2>SMS History</h2>
+                <p>Recent automatic and manual SMS records.</p>
+            </div>
+
+            <span class="sms-record-count">
+                {{ total_sms }} Records
+            </span>
+
+        </div>
+
+
+        <div class="sms-table-wrapper">
+
+            <table class="sms-table">
+
+                <thead>
+                    <tr>
+                        <th>ORDER</th>
+                        <th>EVENT</th>
+                        <th>MOBILE NUMBER</th>
+                        <th>STATUS</th>
+                        <th>DATE & TIME</th>
+                    </tr>
+                </thead>
+
+
+                <tbody>
+
+                    {% for sms in sms_logs %}
+
+                    <tr>
+
+                        <td class="sms-order-number">
+                            {% if sms.order %}
+                                {{ sms.order.order_number }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+
+                        <td>
+                            {{ sms.get_event_display }}
+                        </td>
+
+
+                        <td>
+                            {{ sms.recipient }}
+                        </td>
+
+
+                        <td>
+                            <span class="sms-status-badge status-{{ sms.status }}">
+                                {{ sms.get_status_display }}
+                            </span>
+                        </td>
+
+
+                        <td>
+                            {{ sms.created_at|date:"d M Y, h:i A" }}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="sms-empty-state">
+
+                            <i class="fa-regular fa-message"></i>
+
+                            <h3>No SMS history yet</h3>
+
+                            <p>
+                                SMS records will appear here when
+                                notifications are processed.
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% include 'admin_dashboard/partials/pagination.html' %}
+
+    </section>
+
+</div>
+
+
+<!-- Manual SMS Modal -->
+<div class="sms-modal-overlay"
+     id="smsModal"
+     hidden>
+
+    <div class="sms-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="smsModalTitle">
+
+
+        <!-- Modal Header -->
+        <div class="sms-modal-header">
+
+            <div class="sms-modal-heading">
+
+                <div class="sms-modal-icon">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </div>
+
+                <div>
+                    <h2 id="smsModalTitle">Send Manual SMS</h2>
+                    <p>Send a message directly to a mobile number.</p>
+                </div>
+
+            </div>
+
+
+            <button type="button"
+                    class="sms-modal-close"
+                    id="closeSmsModal"
+                    aria-label="Close modal">
+
+                <i class="fa-solid fa-xmark"></i>
+
+            </button>
+
+        </div>
+
+
+        <!-- Modal Form -->
+        <form id="manualSmsForm"
+              data-url="{% url 'manual_sms_send' %}">
+
+            {% csrf_token %}
+
+            <div class="sms-modal-body">
+
+
+                <!-- Mobile Number -->
+                <div class="sms-form-group">
+
+                    <label for="smsRecipient">
+                        Mobile Number
+                    </label>
+
+                    <div class="sms-input-wrapper">
+
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+
+                        <input
+                            type="tel"
+                            id="smsRecipient"
+                            name="recipient"
+                            placeholder="01XXXXXXXXX"
+                            maxlength="14"
+                            autocomplete="tel"
+                            required
+                        >
+
+                    </div>
+
+                    <small>
+                        Enter a valid Bangladeshi mobile number.
+                    </small>
+
+                </div>
+
+
+                <!-- Message -->
+                <div class="sms-form-group">
+
+                    <div class="sms-label-row">
+
+                        <label for="smsMessage">
+                            Message
+                        </label>
+
+                        <span id="smsCharCount">
+                            0 characters
+                        </span>
+
+                    </div>
+
+                    <textarea
+                        id="smsMessage"
+                        name="message"
+                        rows="5"
+                        maxlength="1000"
+                        placeholder="Write your SMS message here..."
+                        required
+                    ></textarea>
+
+                    <small>
+                        SMS length and applicable charges will depend
+                        on the message encoding and provider rules.
+                    </small>
+
+                </div>
+
+
+                <!-- Notice -->
+                <div class="sms-modal-notice">
+
+                    <i class="fa-solid fa-circle-info"></i>
+
+                    <p>
+                        Please verify the mobile number and message
+                        before sending.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- Modal Footer -->
+            <div class="sms-modal-footer">
+
+                <button type="button"
+                        class="sms-cancel-btn"
+                        id="cancelSmsModal">
+                    Cancel
+                </button>
+
+
+                <button type="submit"
+                        class="sms-send-btn"
+                        id="sendManualSmsBtn">
+
+                    <i class="fa-solid fa-paper-plane"></i>
+                    Send SMS
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script src="{% static 'admin_panel/js/sms_dashboard.js' %}"></script>
+
+{% endblock %}

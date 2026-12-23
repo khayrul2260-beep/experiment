@@ -1,0 +1,124 @@
+
+{% if page_obj %}
+
+<div class="pagination-container">
+
+    <!-- TOP INFORMATION -->
+    <div class="pagination-top">
+
+        <div class="pagination-info">
+            Showing
+            <strong>{{ page_obj.start_index }}–{{ page_obj.end_index }}</strong>
+            of
+            <strong>{{ page_obj.paginator.count }}</strong>
+            records
+        </div>
+
+        <div class="pagination-per-page">
+            {{ page_obj.paginator.per_page }} / page
+        </div>
+
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    {% if page_obj.paginator.num_pages > 1 %}
+
+    <div class="pagination-bottom">
+
+        <!-- PREVIOUS -->
+        <div class="pagination-side pagination-left">
+
+            {% if page_obj.has_previous %}
+
+                <a href="?{% if query_string %}{{ query_string }}&{% endif %}page=1"
+                   class="pagination-btn"
+                   aria-label="First page">
+                    <i class="bi bi-chevron-double-left"></i>
+                </a>
+
+                <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}"
+                   class="pagination-btn"
+                   aria-label="Previous page">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+
+            {% else %}
+
+                <span class="pagination-btn disabled">
+                    <i class="bi bi-chevron-double-left"></i>
+                </span>
+
+                <span class="pagination-btn disabled">
+                    <i class="bi bi-chevron-left"></i>
+                </span>
+
+            {% endif %}
+
+        </div>
+
+        <!-- PAGE NUMBERS -->
+        <div class="pagination-pages">
+
+            {% for number in page_numbers %}
+
+                {% if number == "..." %}
+
+                    <span class="pagination-ellipsis">...</span>
+
+                {% elif number == page_obj.number %}
+
+                    <span class="pagination-page active">
+                        {{ number }}
+                    </span>
+
+                {% else %}
+
+                    <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ number }}"
+                       class="pagination-page">
+                        {{ number }}
+                    </a>
+
+                {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+        <!-- NEXT -->
+        <div class="pagination-side pagination-right">
+
+            {% if page_obj.has_next %}
+
+                <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}"
+                   class="pagination-btn"
+                   aria-label="Next page">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+
+                <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.paginator.num_pages }}"
+                   class="pagination-btn"
+                   aria-label="Last page">
+                    <i class="bi bi-chevron-double-right"></i>
+                </a>
+
+            {% else %}
+
+                <span class="pagination-btn disabled">
+                    <i class="bi bi-chevron-right"></i>
+                </span>
+
+                <span class="pagination-btn disabled">
+                    <i class="bi bi-chevron-double-right"></i>
+                </span>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endif %}

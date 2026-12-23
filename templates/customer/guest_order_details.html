@@ -14,34 +14,34 @@ Order Details | SAFALOOM
 {% endblock %}
 
 {% block content %}
-
+<!-- =====================================================
+     HEADER - it's css in customer base.css
+====================================================== -->
+<div class="all-pages-header">
+    <span class="all-pages-eyebrow">
+        ORDER TRACKING
+    </span>
+    <h1>
+        ORDER DETAILS
+    </h1>
+    <p>
+        View your order information and delivery progress.
+    </p>
+    <div class="order-details-number">
+        <span>
+            ORDER NUMBER
+        </span>
+        <strong>
+            {{ order.order_number }}
+        </strong>
+    </div>
+</div>
 <section class="order-details-page">
 
     <div class="order-details-container">
 
-        <!-- HEADER -->
-        <div class="order-details-header">
-
-            <div class="order-details-heading">
-                <span class="order-details-eyebrow">
-                    SAFALOOM ORDER TRACKING
-                </span>
-
-                <h1>ORDER DETAILS</h1>
-
-                <p>
-                    View your order information and delivery progress.
-                </p>
-            </div>
-
-            <div class="order-details-number">
-                <span>ORDER NUMBER</span>
-                <strong>{{ order.order_number }}</strong>
-            </div>
-
-        </div>
-
-
+        <!-- HEADER border -->
+        <div class="order-details-header"></div>
         <!-- ORDER STATUS -->
         <div class="order-status-card">
 

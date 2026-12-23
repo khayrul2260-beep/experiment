@@ -1,11 +1,10 @@
 from django.db import models
 
 class SMSLog(models.Model):
-
     class EventType(models.TextChoices):
         ORDER_PLACED = "order_placed", "Order Placed"
         ORDER_DELIVERED = "order_delivered", "Order Delivered"
-
+        MANUAL = "manual", "Manual SMS"
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"
         SENT = "sent", "Sent"
@@ -14,7 +13,9 @@ class SMSLog(models.Model):
 
     order = models.ForeignKey(
         "experiment1.Order",
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
         related_name="sms_logs"
     )
 
@@ -59,4 +60,6 @@ class SMSLog(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.order.order_number} - {self.get_event_display()}"
+        if self.order:
+            return f"{self.order.order_number} - {self.get_event_display()}"
+        return f"Manual SMS - {self.recipient}"

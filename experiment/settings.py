@@ -233,3 +233,16 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
     X_FRAME_OPTIONS = "DENY"
+
+# BulkSMSBD Configuration
+
+BULKSMSBD_API_URL = "http://bulksms.virtuanic.com/api/smsapi"
+
+BULKSMSBD_BALANCE_URL = "http://bulksms.virtuanic.com/api/getBalanceApi"
+
+BULKSMSBD_API_KEY = config("BULKSMSBD_API_KEY", default="")
+
+BULKSMSBD_SENDER_ID = config(
+    "BULKSMSBD_SENDER_ID",
+    default="8809648911538"
+)

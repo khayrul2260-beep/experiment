@@ -182,14 +182,14 @@
 
                     <option
                         value="percentage"
-                        {% if discount_type_filter == "percentage" %}selected{% endif %}
+                        {% if discount_filter == "percentage" %}selected{% endif %}
                     >
                         Percentage
                     </option>
 
                     <option
                         value="fixed"
-                        {% if discount_type_filter == "fixed" %}selected{% endif %}
+                        {% if discount_filter == "fixed" %}selected{% endif %}
                     >
                         Fixed Amount
                     </option>
@@ -207,7 +207,7 @@
             </button>
 
 
-            {% if search_query or status_filter or discount_type_filter %}
+            {% if search_query or status_filter or discount_filter %}
 
                 <a
                     href="{% url 'coupons_page' %}"
@@ -223,10 +223,10 @@
 
         <div class="coupon-result-count">
 
-            {{ coupons|length }}
+            {{ filtered_coupon_count }}
 
             <span>
-                coupon{{ coupons|length|pluralize }}
+                coupon{{ filtered_coupon_count|pluralize }}
             </span>
 
         </div>
@@ -743,6 +743,8 @@
         {% endfor %}
 
     </section>
+
+    {% include 'admin_dashboard/partials/pagination.html' %}
 
 </div>
 
