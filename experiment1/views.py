@@ -4028,6 +4028,34 @@ def my_orders_page(request):
 # TRACK ORDER — VERIFY ORDER NUMBER + PHONE
 # =========================================================
 
+def normalize_bd_mobile_number(phone):
+    """
+    Normalize Bangladesh mobile numbers to 01XXXXXXXXX format.
+    Supports 01XXXXXXXXX, 8801XXXXXXXXX and +8801XXXXXXXXX.
+    """
+    phone = str(phone or "").translate(
+        str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+    ).strip()
+
+    phone = "".join(
+        character
+        for character in phone
+        if character.isdigit() or character == "+"
+    )
+
+    if phone.startswith("+880"):
+        phone = phone[4:]
+    elif phone.startswith("880"):
+        phone = phone[3:]
+
+    if len(phone) == 11 and phone.startswith("01") and phone.isdigit():
+        return phone
+
+    if len(phone) == 10 and phone.startswith("1") and phone.isdigit():
+        return "0" + phone
+
+    return None
+
 def track_order_page(request):
 
     error = None
@@ -4048,16 +4076,18 @@ def track_order_page(request):
 
         else:
 
-            order = (
-                Order.objects
-                .filter(
-                    order_number=order_number,
-                    phone=phone,
-                )
-                .first()
+            order = Order.objects.filter(
+                order_number=order_number,
+            ).first()
+
+            submitted_phone = normalize_bd_mobile_number(phone)
+
+            saved_phone = (
+                normalize_bd_mobile_number(order.phone)
+                if order else None
             )
 
-            if order:
+            if order and submitted_phone and submitted_phone == saved_phone:
 
                 # Store verification in the user's server-side session.
                 session_key = (
@@ -4645,4 +4675,10 @@ def cancel_order(request, order_number):
     return redirect(
         "order_details",
         order_number=order.order_number
+    )
+
+def privacy_policy_page(request):
+    return render(
+        request,
+        "customer/privacy_policy.html"
     )

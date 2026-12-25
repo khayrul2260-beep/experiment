@@ -1,0 +1,422 @@
+
+/* =========================================
+   SAFALOOM - PRIVACY POLICY
+   Compact Full-Width Layout
+========================================= */
+
+.privacy-page {
+    --bg: #050505;
+    --surface: #0b0b0b;
+    --surface-hover: #141414;
+    --border: #222222;
+    --text: #f5f5f5;
+    --muted: #aaaaaa;
+    --accent: #1e9bff;
+
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.privacy-page *,
+.privacy-page *::before,
+.privacy-page *::after {
+    box-sizing: border-box;
+}
+
+/* =========================================
+   HERO
+========================================= */
+
+.privacy-hero {
+    width: 100%;
+    padding: 45px 3%;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+}
+
+.privacy-hero-inner {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+.privacy-eyebrow {
+    display: inline-block;
+    margin-bottom: 10px;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+}
+
+.privacy-hero h1 {
+    margin: 0 0 10px;
+    color: #ffffff;
+    font-size: clamp(28px, 3.5vw, 42px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -1px;
+}
+
+.privacy-hero p {
+    max-width: 700px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.privacy-updated {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: #aaaaaa;
+    font-size: 11px;
+}
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+.privacy-content-section {
+    width: 100%;
+    padding: 28px 2%;
+    background: var(--bg);
+}
+
+.privacy-container {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+.privacy-layout {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    align-items: start;
+    gap: 18px;
+    width: 100%;
+}
+
+/* =========================================
+   SIDEBAR
+========================================= */
+
+.privacy-sidebar {
+    position: sticky;
+    top: 85px;
+    width: 100%;
+    padding: 15px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.privacy-sidebar h3 {
+    margin: 0 0 12px;
+    padding: 0 0 10px;
+    border-bottom: 1px solid var(--border);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.privacy-sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.privacy-sidebar a {
+    display: block;
+    padding: 7px 9px;
+    border-left: 2px solid transparent;
+    border-radius: 2px;
+    color: #aaaaaa;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.5;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.privacy-sidebar a:hover,
+.privacy-sidebar a.active {
+    color: #ffffff;
+    background: var(--surface-hover);
+    border-left-color: var(--accent);
+}
+
+/* =========================================
+   ARTICLE
+========================================= */
+
+.privacy-article {
+    width: 100%;
+    min-width: 0;
+    padding: 25px 30px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.privacy-article section {
+    scroll-margin-top: 95px;
+    margin: 0 0 23px;
+    padding: 0 0 23px;
+    border-bottom: 1px solid var(--border);
+}
+
+.privacy-article section:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.privacy-article h2 {
+    margin: 0 0 12px;
+    color: #ffffff;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.privacy-article h3 {
+    margin: 18px 0 8px;
+    color: #eeeeee;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.privacy-article p {
+    margin: 0 0 11px;
+    color: #b8b8b8;
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.privacy-article p:last-child {
+    margin-bottom: 0;
+}
+
+.privacy-article ul,
+.privacy-article ol {
+    margin: 9px 0 14px;
+    padding-left: 20px;
+    color: #b8b8b8;
+}
+
+.privacy-article li {
+    margin-bottom: 6px;
+    padding-left: 3px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.privacy-article li::marker {
+    color: var(--accent);
+}
+
+.privacy-article strong {
+    color: #eeeeee;
+    font-weight: 600;
+}
+
+.privacy-article a {
+    color: #eeeeee;
+    font-size: inherit;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-decoration-color: #555555;
+    text-underline-offset: 3px;
+    transition: color 0.2s ease;
+}
+
+.privacy-article a:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+}
+
+.privacy-article blockquote {
+    margin: 14px 0;
+    padding: 12px 15px;
+    background: #111111;
+    border-left: 2px solid var(--accent);
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* =========================================
+   LARGE SCREENS
+========================================= */
+
+@media (min-width: 1500px) {
+    .privacy-content-section {
+        padding-left: 2.5%;
+        padding-right: 2.5%;
+    }
+
+    .privacy-layout {
+        grid-template-columns: 205px minmax(0, 1fr);
+        gap: 22px;
+    }
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 900px) {
+    .privacy-hero {
+        padding: 38px 20px;
+    }
+
+    .privacy-content-section {
+        padding: 22px 16px;
+    }
+
+    .privacy-layout {
+        grid-template-columns: 165px minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .privacy-sidebar {
+        padding: 12px 9px;
+    }
+
+    .privacy-article {
+        padding: 21px;
+    }
+
+    .privacy-article h2 {
+        font-size: 18px;
+    }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 650px) {
+    .privacy-hero {
+        padding: 32px 16px;
+    }
+
+    .privacy-hero h1 {
+        font-size: 29px;
+    }
+
+    .privacy-hero p {
+        font-size: 13px;
+    }
+
+    .privacy-content-section {
+        padding: 15px 10px 35px;
+    }
+
+    .privacy-layout {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .privacy-sidebar {
+        position: static;
+        width: 100%;
+        padding: 13px;
+    }
+
+    .privacy-sidebar h3 {
+        margin-bottom: 9px;
+    }
+
+    .privacy-sidebar nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px;
+    }
+
+    .privacy-sidebar a {
+        padding: 7px 8px;
+        font-size: 11px;
+    }
+
+    .privacy-article {
+        width: 100%;
+        padding: 18px 15px;
+    }
+
+    .privacy-article section {
+        margin-bottom: 19px;
+        padding-bottom: 19px;
+    }
+
+    .privacy-article h2 {
+        font-size: 17px;
+    }
+
+    .privacy-article h3 {
+        font-size: 14px;
+    }
+
+    .privacy-article p {
+        font-size: 13px;
+        line-height: 1.75;
+    }
+
+    .privacy-article li {
+        font-size: 12px;
+    }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 380px) {
+    .privacy-hero h1 {
+        font-size: 26px;
+    }
+
+    .privacy-sidebar nav {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .privacy-article {
+        padding: 16px 12px;
+    }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+.privacy-page small {
+    font-size: 11px;
+}
+
+.privacy-page a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .privacy-page *,
+    .privacy-page *::before,
+    .privacy-page *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+    }
+}
