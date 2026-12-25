@@ -66,7 +66,7 @@ def send_sms(recipient, message):
                 response_code = int(response_text)
             except ValueError:
                 pass
-            
+
         if str(response_code) == "202":
             return {
                 "success": True,

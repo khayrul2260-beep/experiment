@@ -135,7 +135,6 @@ def products_page(request):
         'search_query': search_query,
         'stock_status': stock_status,
 
-        
         # Cards
         'total_products': total_products,
         'featured_products': featured_products,

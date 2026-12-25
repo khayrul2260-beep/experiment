@@ -19,6 +19,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from admin_dashboard.permissions import get_admin_role
 from sms_service.services import send_order_sms
+from .order_email_service import send_order_received_email
 
 def add_business_days(start_date, business_days):
     current_date = start_date
@@ -3448,7 +3449,10 @@ def checkout_page(request):
                         "order_placed"
                     )
                 )
-
+                # SEND ORDER RECEIVED EMAIL AFTER COMMIT
+                transaction.on_commit(
+                    lambda: send_order_received_email(order)
+                )
         # =========================================================
         # CHECKOUT ERROR
         # =========================================================

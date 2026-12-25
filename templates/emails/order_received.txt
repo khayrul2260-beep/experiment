@@ -1,0 +1,59 @@
+
+SAFALOOM
+MODESTY IS TRUE ELEGANCE
+
+ORDER RECEIVED!
+
+Hello {{ order.full_name }},
+
+Thank you for choosing SAFALOOM. We have successfully received your order.
+
+Your order is currently pending confirmation.
+
+ORDER INFORMATION
+-----------------
+Order Number: {{ order.order_number }}
+Status: {{ order.get_status_display }}
+
+Estimated Delivery:
+{% if order.expected_delivery_from and order.expected_delivery_to %}
+{{ order.expected_delivery_from|date:"d M Y" }} - {{ order.expected_delivery_to|date:"d M Y" }}
+{% else %}
+To be confirmed
+{% endif %}
+
+ORDER DETAILS
+-------------
+
+{% for item in order_items %}
+{{ item.product_name }}
+Size: {{ item.size }}
+Quantity: {{ item.quantity }}
+Total: BDT {{ item.total_price|floatformat:2 }}
+
+{% endfor %}
+
+PRICE SUMMARY
+-------------
+Subtotal: BDT {{ order.subtotal|floatformat:2 }}
+Delivery Charge: BDT {{ order.delivery_charge|floatformat:2 }}
+{% if order.discount %}Discount: - BDT {{ order.discount|floatformat:2 }}
+{% endif %}
+Total Amount: BDT {{ order.total_amount|floatformat:2 }}
+
+DELIVERY INFORMATION
+--------------------
+Name: {{ order.full_name }}
+Phone: {{ order.phone }}
+Address: {{ order.address }}
+{% if order.area %}Area: {{ order.area }}
+{% endif %}
+City: {{ order.city }}
+
+Our support team will contact you before processing your order.
+Please allow the estimated delivery period mentioned above.
+
+Thank you for shopping with SAFALOOM.
+
+www.safaloom.com
+Modesty is true elegance.

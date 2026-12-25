@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Received | SAFALOOM</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f2f2f2; font-family:Arial,Helvetica,sans-serif; color:#222222;">
+
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f2f2f2; padding:30px 10px;">
+        <tr>
+            <td align="center">
+
+                <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background-color:#ffffff;">
+
+                    <!-- BRAND HEADER -->
+                    <tr>
+                        <td align="center" style="background-color:#080808; padding:32px 20px;">
+                            <h1 style="margin:0; color:#ffffff; font-size:30px; letter-spacing:4px;">
+                                SAFALOOM
+                            </h1>
+                            <p style="margin:9px 0 0; color:#bdbdbd; font-size:10px; letter-spacing:2px;">
+                                MODESTY IS TRUE ELEGANCE
+                            </p>
+                        </td>
+                    </tr>
+
+                    <!-- MAIN CONTENT -->
+                    <tr>
+                        <td style="padding:35px 30px 20px;">
+
+                            <h2 style="margin:0 0 15px; font-size:23px; color:#111111;">
+                                Order Received!
+                            </h2>
+
+                            <p style="font-size:14px; line-height:1.7; color:#555555;">
+                                Hello {{ order.full_name }},
+                            </p>
+
+                            <p style="font-size:14px; line-height:1.7; color:#555555;">
+                                Thank you for choosing SAFALOOM. We have successfully received your order.
+                                Your order is currently pending confirmation.
+                            </p>
+
+                            <!-- ORDER SUMMARY -->
+                            <table width="100%" cellpadding="0" cellspacing="0" style="margin:25px 0; background-color:#f5f5f5;">
+                                <tr>
+                                    <td style="padding:18px;">
+                                        <p style="margin:0 0 8px; color:#777777; font-size:10px; letter-spacing:1px;">
+                                            ORDER NUMBER
+                                        </p>
+                                        <p style="margin:0; font-size:16px; font-weight:bold; color:#111111;">
+                                            {{ order.order_number }}
+                                        </p>
+
+                                        <p style="margin:16px 0 5px; color:#777777; font-size:10px; letter-spacing:1px;">
+                                            ORDER STATUS
+                                        </p>
+                                        <p style="margin:0; font-size:14px; font-weight:bold; color:#111111;">
+                                            {{ order.get_status_display }}
+                                        </p>
+
+                                        <p style="margin:16px 0 5px; color:#777777; font-size:10px; letter-spacing:1px;">
+                                            ESTIMATED DELIVERY
+                                        </p>
+                                        <p style="margin:0; font-size:16px; font-weight:bold; color:#111111;">
+                                            {% if order.expected_delivery_from and order.expected_delivery_to %}
+                                                {{ order.expected_delivery_from|date:"d M Y" }} – {{ order.expected_delivery_to|date:"d M Y" }}
+                                            {% else %}
+                                                To be confirmed
+                                            {% endif %}
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- ORDER ITEMS -->
+                            <h3 style="margin:25px 0 12px; font-size:16px; color:#111111;">
+                                Order Details
+                            </h3>
+
+                            <table width="100%" cellpadding="9" cellspacing="0" border="0" style="border-collapse:collapse; font-size:12px;">
+                                <tr style="background-color:#111111; color:#ffffff;">
+                                    <th align="left">Product</th>
+                                    <th align="center">Size</th>
+                                    <th align="center">Qty</th>
+                                    <th align="right">Total</th>
+                                </tr>
+
+                                {% for item in order_items %}
+                                <tr>
+                                    <td style="border-bottom:1px solid #eeeeee; color:#333333;">
+                                        {{ item.product_name }}
+                                    </td>
+                                    <td align="center" style="border-bottom:1px solid #eeeeee;">
+                                        {{ item.size }}
+                                    </td>
+                                    <td align="center" style="border-bottom:1px solid #eeeeee;">
+                                        {{ item.quantity }}
+                                    </td>
+                                    <td align="right" style="border-bottom:1px solid #eeeeee;">
+                                        ৳{{ item.total_price|floatformat:2 }}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </table>
+
+                            <!-- PRICE SUMMARY -->
+                            <table width="100%" cellpadding="7" cellspacing="0" style="margin-top:18px; font-size:13px;">
+                                <tr>
+                                    <td align="left" style="color:#666666;">Subtotal</td>
+                                    <td align="right">৳{{ order.subtotal|floatformat:2 }}</td>
+                                </tr>
+                                <tr>
+                                    <td align="left" style="color:#666666;">Delivery Charge</td>
+                                    <td align="right">৳{{ order.delivery_charge|floatformat:2 }}</td>
+                                </tr>
+                                {% if order.discount %}
+                                <tr>
+                                    <td align="left" style="color:#666666;">Discount</td>
+                                    <td align="right">- ৳{{ order.discount|floatformat:2 }}</td>
+                                </tr>
+                                {% endif %}
+                                <tr>
+                                    <td align="left" style="padding-top:12px; border-top:1px solid #dddddd; font-weight:bold;">
+                                        Total Amount
+                                    </td>
+                                    <td align="right" style="padding-top:12px; border-top:1px solid #dddddd; font-weight:bold; font-size:16px;">
+                                        ৳{{ order.total_amount|floatformat:2 }}
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- DELIVERY INFORMATION -->
+                            <h3 style="margin:28px 0 12px; font-size:16px;">
+                                Delivery Information
+                            </h3>
+
+                            <p style="margin:0; font-size:13px; line-height:1.8; color:#555555;">
+                                <strong>{{ order.full_name }}</strong><br>
+                                {{ order.phone }}<br>
+                                {{ order.address }}<br>
+                                {% if order.area %}{{ order.area }}, {% endif %}
+                                {{ order.city }}
+                            </p>
+
+                            <p style="margin-top:20px; font-size:13px; line-height:1.8; color:#555555;">
+                                Our support team will contact you before processing your order.
+                                Please allow the estimated delivery period mentioned above.
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    <!-- FOOTER -->
+                    <tr>
+                        <td align="center" style="background-color:#080808; padding:25px 20px;">
+                            <p style="margin:0 0 8px; color:#ffffff; font-size:14px; font-weight:bold; letter-spacing:2px;">
+                                SAFALOOM
+                            </p>
+                            <p style="margin:0; color:#aaaaaa; font-size:11px; line-height:1.7;">
+                                Thank you for shopping with us.<br>
+                                Modesty is true elegance.
+                            </p>
+                            <p style="margin:15px 0 0; color:#888888; font-size:10px;">
+                                www.safaloom.com
+                            </p>
+                        </td>
+                    </tr>
+
+                </table>
+
+            </td>
+        </tr>
+    </table>
+
+</body>
+</html>
