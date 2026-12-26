@@ -20,6 +20,28 @@ Dashboard
       {% endif %}
 
 {% block content %}
+<!-- =========================================
+     PAGE HEADER
+========================================== -->
+<div class="all-page-header">
+
+    <div class="all-heading">
+
+        <span class="all-eyebrow">
+            PRODUCTS MANAGEMENT
+        </span>
+
+        <h1>
+            Products
+        </h1>
+
+        <p>
+            Add, edit and manage your products.
+        </p>
+
+    </div>
+
+</div>
 
   <section class="statistics-section">
     <div class="stat-card">
@@ -81,8 +103,6 @@ Dashboard
   </section>
 
 
-
-  <section class="recent-orders">
     <div class="section-header">
 
         <div class="search_h3">
@@ -135,6 +155,8 @@ Dashboard
         <a href="{% url 'products_page' %}" >View All</a>
         </div>
     </div>
+  <section class="recent-orders">
+
 
     <table>
       <thead>
@@ -201,10 +223,8 @@ Dashboard
       </tbody>
 
     </table>
-    {% include 'admin_dashboard/partials/pagination.html' %}
 
-      <div class="delete-overlay" id="deleteOverlay">
-
+    <div class="delete-overlay" id="deleteOverlay">
         <div class="delete-modal">
 
             <div class="delete-icon">
@@ -243,20 +263,14 @@ Dashboard
             </div>
 
         </div>
-
     </div>
 
   </section>
-
-
+{% include 'admin_dashboard/partials/pagination.html' %}
 {% endblock %}
-
-
 
 {% block js %}
     <script src="{% static 'admin_panel/js/product.js' %}"></script>
     <script src="{% static 'admin_panel/js/dashboard.js' %}"></script>
 {% endblock  %}
-    
-
     

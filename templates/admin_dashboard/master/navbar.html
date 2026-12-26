@@ -1,103 +1,200 @@
+
 {% load static %}
 
 <header class="top-navbar">
 
-    {% comment %}
-    <!-- Sidebar Toggle -->
+    <!-- Left Section -->
+    <div class="navbar-left">
 
-    <button class="nav-btn sidebar-toggle">
-      <i class="bi bi-list"></i>
-    </button>
-    {% endcomment %}
-  <!-- Left Section -->
-  <div class="navbar-left">
+        <img
+            src="{% static 'admin_panel/images/logo.png' %}"
+            alt="SAFALOOM"
+            class="nafi_logo"
+        />
 
-    <img
-      src="{% static 'admin_panel/images/brand.png' %}"
-      alt="brand-logo"
-      class="nafi_logo"
-    />
+        <img
+            src="{% static 'admin_panel/images/brand_title.png' %}"
+            alt="SAFALOOM"
+            class="nafi_title_mobile"
+        />
 
-    <!-- Page Title -->
+        <div class="page-title">
+            <h3>{{ page_title }}</h3>
+            <p>Welcome to SAFALOOM</p>
+        </div>
 
-    <div class="page-title">
-      <h3>{{page_title}}</h3>
-
-      <p>Welcome to SAFALOOM</p>
-    </div>
-  </div>
-
-  <!-- Right Section -->
-
-  <div class="navbar-right">
-    <!-- Search Box -->
-
-    <div class="search-box">
-      <i class="bi bi-search"></i>
-
-      <input type="text" placeholder="Search..." />
     </div>
 
-    <!-- Back to Store -->
-    <a href="{% url 'home_page' %}"
-       class="nav-btn store-home-btn"
-       aria-label="Back to Store"
-       title="Back to Store">
-        <i class="bi bi-house"></i>
-    </a>
-    <!-- Dark Mode -->
 
-    <button class="nav-btn">
-      <i class="bi bi-moon"></i>
-    </button>
+    <!-- Right Section -->
+    <div class="navbar-right">
+<!-- Desktop Search Box -->
+<div class="search-box">
+    <i class="bi bi-search"></i>
+    <input type="text" placeholder="Search..." />
+</div>
+<!-- Mobile Search Button -->
+<button type="button"
+        class="nav-btn mobile-search-trigger"
+        id="mobileSearchTrigger"
+        aria-label="Open search">
+    <i class="bi bi-search"></i>
+</button>
 
-    <!-- Fullscreen -->
+<!-- Search Overlay -->
+<div class="mobile-search-overlay" id="mobileSearchOverlay" aria-hidden="true">
 
-    <button class="nav-btn">
-      <i class="bi bi-fullscreen"></i>
-    </button>
+    <div class="mobile-search-panel">
 
-    <!-- Notification -->
+        <form class="mobile-search-form" id="mobileSearchForm">
 
-<!-- Staff Notification -->
+            <i class="bi bi-search"></i>
 
-<a href="{% url 'staff_notification_center' %}"
-   class="nav-btn notification-btn"
-   aria-label="Staff Notifications"
-   title="Staff Notifications">
+            <input
+                type="search"
+                id="mobileSearchInput"
+                placeholder="Search anything..."
+                autocomplete="off"
+            >
 
-    <i class="bi bi-bell"></i>
+            <button type="submit" class="mobile-search-submit">
+                Search
+            </button>
 
-    {% if staff_unread_notification_count > 0 %}
-        <span class="badge">
-            {{ staff_unread_notification_count }}
-        </span>
-    {% endif %}
+        </form>
 
-</a>
+        <button type="button"
+                class="mobile-search-close"
+                id="mobileSearchClose"
+                aria-label="Close search">
+            <i class="bi bi-x-lg"></i>
+        </button>
 
-    <!-- Messages -->
-
-    <button class="nav-btn message-btn">
-      <i class="bi bi-chat-dots"></i>
-
-      <span class="badge">2</span>
-    </button>
-
-    <!-- Profile -->
-
-    <div class="profile-menu">
-      <div class="profile-image">
-        <img src="{% static 'admin_panel/images/khayrul.png' %}" alt="Admin" />
-      </div>
-
-      <div class="profile-info">
-        <h5>Admin</h5>
-
-        <span>Super Admin</span>
-      </div>
-
-      <i class="bi bi-chevron-down"></i>
     </div>
-  </div>
+
+</div>
+
+        <!-- Back to Store -->
+        <a
+            href="{% url 'home_page' %}"
+            class="nav-btn store-home-btn"
+            aria-label="Back to Store"
+            title="Back to Store"
+        >
+            <i class="bi bi-house"></i>
+        </a>
+
+
+        <!-- Staff Notification -->
+        <a
+            href="{% url 'staff_notification_center' %}"
+            class="nav-btn notification-btn"
+            aria-label="Staff Notifications"
+            title="Staff Notifications"
+        >
+            <i class="bi bi-bell"></i>
+
+            {% if staff_unread_notification_count > 0 %}
+                <span class="badge">
+                    {{ staff_unread_notification_count }}
+                </span>
+            {% endif %}
+        </a>
+
+
+        <!-- Profile Menu -->
+
+<!-- ==========================================
+     ADMIN PROFILE
+========================================== -->
+
+<div class="navbar-account-card" id="adminProfileCard">
+
+    <!-- Profile Button -->
+    <button
+        type="button"
+        class="admin-account-btn"
+        id="adminProfileTrigger"
+        aria-label="Open profile"
+        aria-expanded="false"
+    >
+
+        {% if request.user.profile_image %}
+            <img
+                src="{{ request.user.profile_image.url }}"
+                alt="Profile"
+                class="admin-account-avatar"
+            />
+        {% else %}
+            <span class="admin-account-initial">
+                {{ request.user.first_name|default:request.user.username|first|upper }}
+            </span>
+        {% endif %}
+
+    </button>
+
+
+    <!-- Profile Hover Card -->
+    <div class="admin-profile-card" id="adminProfileDropdown">
+
+        <div class="admin-profile-card-header">
+
+            {% if request.user.profile_image %}
+                <img
+                    src="{{ request.user.profile_image.url }}"
+                    alt="Profile"
+                    class="admin-card-avatar"
+                />
+            {% else %}
+                <span class="admin-card-initial">
+                    {{ request.user.first_name|default:request.user.username|first|upper }}
+                </span>
+            {% endif %}
+
+            <div class="admin-card-user-info">
+                <strong>
+                    {{ request.user.get_full_name|default:request.user.username }}
+                </strong>
+
+                <small>{{ request.user.email }}</small>
+
+                <span>{{ admin_role|default:"Admin" }}</span>
+            </div>
+
+        </div>
+
+        <div class="admin-card-divider"></div>
+
+        <a href="/account/profile/" class="admin-card-link">
+            <i class="bi bi-person"></i>
+            <span>My Profile</span>
+        </a>
+
+        {% if admin_permissions.logout %}
+            <div class="admin-card-divider"></div>
+
+            <form method="POST" action="{% url 'logout_page' %}">
+                {% csrf_token %}
+
+                <button type="submit" class="admin-card-link admin-card-logout">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Logout</span>
+                </button>
+            </form>
+        {% endif %}
+
+    </div>
+
+</div>
+
+    </div>
+
 </header>
+
+    <button type="button"
+            class="nav-btn mobile-sidebar-trigger"
+            id="mobileSidebarTrigger"
+            aria-label="Open sidebar"
+            aria-expanded="false">
+        <i class="bi bi-list"></i>
+    </button>

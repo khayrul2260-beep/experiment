@@ -186,9 +186,8 @@
                   </span>
               </div>
           </a>
-        
           <!-- Logout -->
-          <form method="POST" action="{% url 'logout_page' %}" style="margin: 0;">
+          <form method="POST" class="logout-btn-form" action="{% url 'logout_page' %}" style="margin: 0;">
               {% csrf_token %}
               <button type="submit" class="logout-btn">
                   <i class="bi bi-box-arrow-right"></i>

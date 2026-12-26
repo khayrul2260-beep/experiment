@@ -14,7 +14,25 @@
 
 
 {% block content %}
+<div class="all-page-header">
 
+    <div class="all-heading">
+
+        <span class="all-eyebrow">
+            CATEGORIES MANAGEMENT
+        </span>
+
+        <h1>
+            Categories
+        </h1>
+
+        <p>
+            Manage Categories, Products.
+        </p>
+
+    </div>
+
+</div>
 <div class="categories-page">
 
 
@@ -325,8 +343,6 @@
         
         </table>
 
-        {% include 'admin_dashboard/partials/pagination.html' %}
-
         <div class="delete-overlay" id="categoryDeleteOverlay">
         
             <div class="delete-modal">
@@ -373,6 +389,7 @@
     </div>
 
 </div>
+{% include 'admin_dashboard/partials/pagination.html' %}
 
 {% endblock %}
 

@@ -290,19 +290,12 @@ input{
     .main-content{
 
         width:100%;
-
+        padding-top:calc(var(--navbar-height));
         margin-left:0;
 
     }
 
-}
-
-@media (max-width:768px){
-
     .page-content{
-
-        padding:20px;
-
+        padding: 50px 10px 0;
     }
-
 }

@@ -1,61 +1,53 @@
+
 /* ==========================================
    TOP NAVBAR
 ========================================== */
 
 .top-navbar {
-  width: calc(100% - var(--sidebar-header-width));
-  height: var(--navbar-height);
+    width: calc(100% - var(--sidebar-header-width));
+    height: var(--navbar-height);
 
-  display: flex;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 
-  justify-content: space-between;
+    padding: 0 30px;
 
-  align-items: center;
+    background: var(--navbar-color);
+    border-bottom: 1px solid var(--border-color-special);
 
-  padding: 0 30px;
+    position: fixed;
+    top: 0;
+    right: 0;
 
-  background: var(--navbar-color);
-
-  border-bottom: 1px solid var(--border-color-special);
-
-  position: fixed;
-
-  top: 0;
-  right: 0;
-
-  z-index: 9999;
+    z-index: 1050;
 }
 
 /* ==========================================
    LEFT SECTION
 ========================================== */
 
-.nafi_logo {
-  display: none;
+.nafi_logo,
+.nafi_title_mobile {
+    display: none;
 }
 
 .navbar-left {
-  display: flex;
-
-  align-items: center;
-
-  gap: 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
 }
 
 .page-title h3 {
-  font-size: 22px;
-
-  font-weight: 600;
-
-  color: var(--text-color);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text-color);
 }
 
 .page-title p {
-  margin-top: 4px;
-
-  font-size: 13px;
-
-  color: var(--text-light);
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--text-light);
 }
 
 /* ==========================================
@@ -63,37 +55,31 @@
 ========================================== */
 
 .nav-btn {
-  width: 42px;
+    width: 42px;
+    height: 42px;
 
-  height: 42px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 
-  display: flex;
+    border-radius: 10px;
 
-  justify-content: center;
+    background: var(--background-color);
+    color: var(--text-color);
 
-  align-items: center;
+    cursor: pointer;
+    transition: var(--transition);
 
-  border-radius: 10px;
-
-  background: var(--background-color);
-
-  color: var(--text-color);
-
-  cursor: pointer;
-
-  transition: var(--transition);
-
-  position: relative;
+    position: relative;
 }
 
 .nav-btn i {
-  font-size: 18px;
+    font-size: 18px;
 }
 
 .nav-btn:hover {
-  background: var(--primary-color);
-
-  color: #02f7ff;
+    background: #e8e8e8;
+    color: #111;
 }
 
 /* ==========================================
@@ -101,11 +87,9 @@
 ========================================== */
 
 .navbar-right {
-  display: flex;
-
-  align-items: center;
-
-  gap: 15px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
 }
 
 /* ==========================================
@@ -113,282 +97,763 @@
 ========================================== */
 
 .search-box {
-  width: 280px;
+    width: 280px;
+    height: 42px;
 
-  height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
 
-  display: flex;
+    padding: 0 15px;
 
-  align-items: center;
-
-  gap: 10px;
-
-  padding: 0 15px;
-
-  background: var(--card-color);
-
-  border: 1px solid var(--border-color-special);
-
-  border-radius: 10px;
+    background: var(--card-color);
+    border: 1px solid var(--border-color-special);
+    border-radius: 10px;
 }
 
 .search-box i {
-  color: var(--text-light);
+    color: var(--text-light);
 }
 
 .search-box input {
-  width: 100%;
-
-  background: transparent;
-
-  color: var(--text-color);
-
-  font-size: 14px;
+    width: 100%;
+    background: transparent;
+    color: var(--text-color);
+    font-size: 14px;
 }
 
 .search-box input::placeholder {
-  color: var(--text-light);
+    color: var(--text-light);
 }
 
 /* ==========================================
-   BADGE
+   NOTIFICATION BADGE
 ========================================== */
 
 .badge {
-  width: 18px;
+    width: 18px;
+    height: 18px;
 
-  height: 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 
-  display: flex;
+    position: absolute;
+    top: -5px;
+    right: -5px;
 
-  justify-content: center;
+    border-radius: 50%;
+    background: var(--danger);
+    color: #fff;
 
-  align-items: center;
+    font-size: 10px;
+    font-weight: 600;
+}
 
-  position: absolute;
 
-  top: -5px;
+/* ==========================================
+   SIDEBAR BUTTON
+========================================== */
 
-  right: -5px;
-
-  border-radius: 50%;
-
-  background: var(--danger);
-
-  color: #fff;
-
-  font-size: 10px;
-
-  font-weight: 600;
+.sidebar-btn {
+    display: none;
 }
 
 /* ==========================================
-   PROFILE
+   RESPONSIVE: 1200px
 ========================================== */
 
-.profile-menu {
-  display: flex;
+@media (max-width: 1200px) {
 
-  align-items: center;
+    .top-navbar {
+        height: var(--navbar-height);
+        padding: 0 10px 0 0;
+        gap: 10px;
+    }
 
-  gap: 12px;
+    .navbar-left {
+        padding: 10px;
+    }
 
-  padding: 6px 10px;
-
-  border-radius: 10px;
-
-  cursor: pointer;
-
-  transition: var(--transition);
+    .navbar-right {
+        gap: 10px;
+    }
 }
 
-.profile-menu:hover {
-  background: var(--card-color);
+/* ==========================================
+   RESPONSIVE: 1100px
+========================================== */
+
+@media (max-width: 1100px) {
+
+    .search-box {
+        width: 200px;
+    }
+
+    .profile-trigger {
+        padding: 5px;
+    }
 }
 
-.profile-image {
-  width: 42px;
+/* ==========================================
+   RESPONSIVE: 992px
+========================================== */
 
-  height: 42px;
+@media (max-width: 992px) {
 
-  border-radius: 50%;
+    .sidebar-btn {
+        display: flex;
+        justify-content: center;
+        align-items: center;
 
-  overflow: hidden;
+        position: fixed;
+        top: calc(var(--navbar-height) + 15px);
+        left: 15px;
 
-  border: 2px solid var(--primary-color);
+        width: 45px;
+        height: 45px;
+
+        border-radius: 10px;
+        background: var(--card-color);
+        color: white;
+
+        z-index: 1055;
+    }
+
+    .sidebar-btn i {
+        font-size: 28px;
+    }
+
+    .top-navbar {
+        width: 100%;
+        padding-left: 0;
+    }
+
+    .navbar-left {
+        gap: 5px;
+    }
+
+    .nafi_logo {
+        display: block;
+        width: 60px;
+        height: 60px;
+        transition: .2s ease;
+    }
+
+    .nafi_logo:active {
+        transform: scale(.96);
+    }
+
+    .nafi_title_mobile {
+        display: block;
+        width: 170px;
+        height: 64px;
+        object-fit: contain;
+    }
+
+    .page-title {
+        display: none;
+    }
 }
 
-.profile-image img {
-  width: 100%;
 
-  height: 100%;
+/* ==========================================
+   RESPONSIVE: 576px
+========================================== */
 
-  object-fit: cover;
+@media (max-width: 650px) {
+
+    .page-title p {
+        display: none;
+    }
+
+    .page-title h3 {
+        font-size: 18px;
+    }
+
+    .nav-btn {
+        width: 38px;
+        height: 38px;
+    }
+
+    .navbar-right {
+        gap: 8px;
+    }
+    .top-navbar {
+      height: 60px;
+    }
+    .navbar-left {
+      padding: 0 0 0 5px;
+    }
+    .nafi_logo {
+      width: 50px;
+      height: 50px;
+    }
+    .nafi_title_mobile {
+      width: 133px;
+      height: 50px;
+    }
+    .main-content {
+      padding-top: 60px;
+    }
 }
 
-.profile-info {
-  display: flex;
 
-  flex-direction: column;
+/* ==========================================
+   ADMIN PROFILE BUTTON
+========================================== */
+
+.navbar-account-card {
+    position: relative;
+    display: flex;
+    align-items: center;
 }
 
-.profile-info h5 {
-  font-size: 14px;
+.admin-account-btn {
+    width: 42px;
+    height: 42px;
 
-  font-weight: 600;
+    padding: 0;
 
-  color: var(--text-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: transparent;
+    border: 2px solid #777;
+    border-radius: 50%;
+
+    overflow: hidden;
+    cursor: pointer;
+
+    transition: .2s ease;
 }
 
-.profile-info span {
-  font-size: 12px;
-
-  color: var(--text-light);
+.admin-account-btn:hover {
+    border-color: #fff;
+    transform: scale(1.04);
 }
 
-.profile-menu > i {
-  color: var(--text-light);
+.admin-account-avatar,
+.admin-account-initial {
+    width: 100%;
+    height: 100%;
 
-  font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
 }
 
-.sidebar-btn {
-  display: none;
+.admin-account-avatar {
+    object-fit: cover;
 }
+
+.admin-account-initial {
+    background: #f2f2f2;
+    color: #111;
+
+    font-size: 17px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+
+/* ==========================================
+   PROFILE HOVER CARD
+========================================== */
+
+.admin-profile-card {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+
+    width: 285px;
+    padding: 12px;
+
+    background: #f8f8f8;
+    color: #111;
+
+    border: 1px solid #dedede;
+    border-radius: 12px;
+
+    box-shadow: 0 12px 35px rgba(0,0,0,.28);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transform: translateY(8px);
+
+    z-index: 10020;
+
+    transition: .2s ease;
+}
+
+/* Small gap bridge for smooth hover */
+
+.admin-profile-card::before {
+    content: "";
+    position: absolute;
+
+    top: -13px;
+    right: 0;
+
+    width: 100%;
+    height: 14px;
+}
+
+/* Desktop Hover */
+
+@media (min-width: 769px) {
+    .navbar-account-card:hover .admin-profile-card,
+    .navbar-account-card:focus-within .admin-profile-card {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0);
+    }
+}
+
+/* Mobile / Click Open */
+
+.navbar-account-card.profile-card-open .admin-profile-card {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+
+/* ==========================================
+   PROFILE CARD HEADER
+========================================== */
+
+.admin-profile-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 8px 5px 13px;
+}
+
+.admin-card-avatar,
+.admin-card-initial {
+    width: 48px;
+    height: 48px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+}
+
+.admin-card-avatar {
+    object-fit: cover;
+    border: 1px solid #ccc;
+}
+
+.admin-card-initial {
+    background: #111;
+    color: #fff;
+
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.admin-card-user-info {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.admin-card-user-info strong {
+    color: #111;
+    font-size: 13px;
+    font-weight: 700;
+
+    overflow-wrap: anywhere;
+}
+
+.admin-card-user-info small {
+    color: #777;
+    font-size: 11px;
+
+    overflow-wrap: anywhere;
+}
+
+.admin-card-user-info > span {
+    color: #555;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+
+/* ==========================================
+   PROFILE CARD DIVIDER
+========================================== */
+
+.admin-card-divider {
+    height: 1px;
+    background: #dedede;
+    margin: 6px 0;
+}
+
+
+/* ==========================================
+   PROFILE CARD LINKS
+========================================== */
+
+.admin-card-link {
+    width: 100%;
+    min-height: 42px;
+
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    padding: 10px 12px;
+
+    background: transparent;
+    color: #222;
+
+    border: none;
+    border-radius: 8px;
+
+    text-decoration: none;
+    text-align: left;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.admin-card-link i {
+    width: 18px;
+    color: #555;
+    font-size: 16px;
+    text-align: center;
+}
+
+.admin-card-link:hover {
+    background: #e8e8e8;
+    color: #000;
+}
+
+.admin-card-link:hover i {
+    color: #111;
+}
+
+.admin-profile-card form {
+    margin: 0;
+}
+
+
+/* ==========================================
+   LOGOUT
+========================================== */
+
+.admin-card-logout,
+.admin-card-logout i {
+    color: #c62828;
+}
+
+.admin-card-logout:hover {
+    background: #ffe8e8;
+    color: #d00000;
+}
+
+.admin-card-logout:hover i {
+    color: #d00000;
+}
+
 
 /* ==========================================
    RESPONSIVE
 ========================================== */
 
-@media (max-width: 1200px) {
-  .top-navbar {
-    height: var(--navbar-height);
-    padding: 0px;
+@media (max-width: 768px) {
+
+    .admin-account-btn {
+        width: 30px;
+        height: 30px;
+    }
+
+    .admin-profile-card {
+        top: calc(100% + 10px);
+        width: 270px;
+        max-width: calc(100vw - 20px);
+    }
+
+}
+
+/* ==========================================
+   MOBILE SEARCH OVERLAY
+========================================== */
+
+.mobile-search-trigger {
+    display: none;
+    flex-shrink: 0;
+}
+
+.mobile-search-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+
+    padding: 100px 16px 20px;
+
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(5px);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.mobile-search-overlay.search-overlay-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.mobile-search-panel {
+    width: 100%;
+    max-width: 550px;
+
+    display: flex;
+    align-items: center;
     gap: 10px;
-  }
-  .navbar-left {
-    padding: 10px;
-  }
 
-  .navbar-right {
-    right: 0px;
-  }
+    padding: 12px;
+
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-radius: 14px;
+
+    transform: translateY(-12px);
+    transition: transform 0.2s ease;
 }
 
-@media (max-width: 1100px) {
-  .search-box {
-    width: 200px;
-  }
-  .profile-menu {
-    padding-left: 0;
-  }
+.search-overlay-open .mobile-search-panel {
+    transform: translateY(0);
 }
 
-@media (max-width: 992px) {
-  .sidebar-btn {
+.mobile-search-form {
+    flex: 1;
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 0 12px;
+
+    height: 46px;
+
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+}
+
+.mobile-search-form > i {
+    color: #555;
+    font-size: 17px;
+}
+
+.mobile-search-form input {
+    width: 100%;
+    min-width: 0;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+    color: #111;
+
+    font-size: 14px;
+}
+
+.mobile-search-form input::placeholder {
+    color: #888;
+}
+
+.mobile-search-submit {
+    flex-shrink: 0;
+
+    height: 36px;
+    padding: 0 14px;
+
+    border: none;
+    border-radius: 7px;
+
+    background: #111;
+    color: #fff;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.mobile-search-submit:hover {
+    background: #444;
+}
+
+.mobile-search-close {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+
     display: flex;
     justify-content: center;
     align-items: center;
 
-    position: fixed;
-    top: calc(var(--navbar-height) + 15px);
-    left: 15px;
+    border: none;
+    border-radius: 8px;
 
-    width: 45px;
-    height: 45px;
+    background: #e5e5e5;
+    color: #111;
 
-    border-radius: 10px;
-    background: var(--card-color);
-    color: white;
-
-    z-index: 1055;
-  }
-
-  .sidebar-btn i {
-    font-size: 28px;
-  }
-
-  .top-navbar {
-    width: 100%;
-    padding-left: 10px;
-  }
-  .navbar_left .page-title h3 {
-    font-size: 14px;
-  }
-
-  .nafi_logo {
-    display: block;
-    width: 60px;
-
-    height: 60px;
-
-    border-radius: 60px;
-
-    background: var(--primary-color);
-    border: 3px solid blue;
-    transform: all 0.2s ease;
-  }
-
-  .nafi_logo:hover {
-    border: 3px solid green;
-  }
-
-  .nafi_logo:active {
-    transform: scale(0.96);
-  }
+    cursor: pointer;
+    transition: background 0.2s ease;
 }
 
-@media (max-width: 768px) {
-  .top-navbar {
-    padding: 15px;
+.mobile-search-close:hover {
+    background: #d2d2d2;
+}
 
-    height: auto;
+@media (max-width: 650px) {
+    .navbar-right .search-box {
+        display: none;
+    }
 
-    flex-wrap: wrap;
+    .mobile-search-trigger {
+        display: flex;
+    }
+}
 
-    gap: 15px;
-  }
+@media (max-width: 450px) {
+    .mobile-search-overlay {
+        padding: 85px 10px 15px;
+    }
 
-  .navbar-left {
-    width: 100%;
+    .mobile-search-panel {
+        gap: 7px;
+        padding: 8px;
+    }
 
-    justify-content: space-between;
-  }
+    .mobile-search-form {
+        gap: 7px;
+        padding: 0 8px;
+    }
 
-  .navbar-right {
-    width: 100%;
+    .mobile-search-submit {
+        padding: 0 9px;
+        font-size: 12px;
+    }
+    .navbar-right{
+      gap: 5px;
+    }
+    .nav-btn{
+      width: 28px;
+      height: 28px;
+    }
+    .nav-btn i {
+      font-size: 15px;
+    }
 
-    justify-content: space-between;
+}
 
-    flex-wrap: wrap;
-  }
+/* Mobile Sidebar Floating Button */
 
-  .search-box {
-    width: 100%;
-
-    order: 2;
-  }
-
-  .profile-info {
+.mobile-sidebar-trigger {
     display: none;
-  }
 }
 
-@media (max-width: 576px) {
-  .page-title p {
-    display: none;
-  }
+@media (max-width: 992px) {
+    .mobile-sidebar-trigger {
+        display: flex;
 
-  .page-title h3 {
-    font-size: 18px;
-  }
+        position: fixed;
+        top: calc(var(--navbar-height)-1px);
+        left: 0px;
 
-  .nav-btn {
-    width: 38px;
+        width: 40px;
+        height: 40px;
 
-    height: 38px;
-  }
+        align-items: center;
+        justify-content: center;
+
+        background: #00000081;
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        color: #fff;
+
+        border-right: 1px solid #314455;
+        border-bottom: 1px solid #314455;
+        border-radius: 0px;
+
+        z-index: 1050;
+    }
+
+    .mobile-sidebar-trigger:hover {
+        background: #000000;
+        color: #fff;
+    }
+
+    .mobile-sidebar-trigger i {
+        font-size: 30px;
+    }
+}
+@media (max-width: 650px) {
+    .mobile-sidebar-trigger {
+        top: 59px;
+    }
+
+    .mobile-sidebar-trigger i {
+        font-size: 25px;
+    }
 }
 
-
-
+@media (max-width: 450px) {
+    .top-navbar {
+      height: 50px;
+      gap: 0px;
+    }
+    .mobile-sidebar-trigger {
+      top: 50px;
+      width: 30px;
+      height: 30px;
+    }
+    .mobile-sidebar-trigger i {
+        font-size: 23px;
+    }
+    .nafi_logo {
+      width: 35px;
+      height: 35px;
+    }
+    .brand_title {
+      width: auto;
+      height: 35px;
+    }
+    .main-content {
+      padding-top: 40px;
+    }
+}
