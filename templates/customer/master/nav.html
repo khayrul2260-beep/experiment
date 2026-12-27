@@ -1,3 +1,4 @@
+
 {% load static %}
 
 <!-- =====================================================
@@ -10,7 +11,7 @@
 
         <div class="topbar-left">
             <i class="bi bi-truck"></i>
-            <span>Free Shipping on orders over ৳2000</span>
+            <span>Fully Cash on delivery (COD).</span>
         </div>
 
         <div class="topbar-right">
@@ -40,10 +41,7 @@
 
     <div class="nafi-navbar-container">
 
-
-        <!-- =================================================
-             MOBILE MENU BUTTON
-        ================================================== -->
+        <!-- MOBILE MENU BUTTON -->
 
         <button
             type="button"
@@ -51,14 +49,13 @@
             id="nafiMobileToggle"
             aria-label="Open menu"
             aria-expanded="false"
+            aria-controls="nafiMobileMenu"
         >
             <i class="bi bi-list"></i>
         </button>
 
 
-        <!-- =================================================
-             LOGO
-        ================================================== -->
+        <!-- LOGO -->
 
         <div class="nafi-logo">
 
@@ -69,11 +66,13 @@
                     alt="SAFALOOM"
                     class="brand_logo_"
                 >
+
                 <img
                     src="{% static 'customer/images/nafi_title.png' %}"
                     alt="SAFALOOM"
                     class="brand_title_"
                 >
+
             </a>
 
         </div>
@@ -86,7 +85,6 @@
         <div class="nafi-navigation">
 
             <ul class="nafi-menu">
-
 
                 <!-- HOME -->
 
@@ -102,54 +100,51 @@
                 </li>
 
 
+                <!-- SHOP -->
 
-                <!-- CATEGORIES -->
-
-                <!-- =================================================
-                     CATEGORIES
-                ================================================== -->
-                
                 <li class="nav-item nav-dropdown">
-                
+
                     <button
                         type="button"
-                        class="nav-link_ dropdown-trigger {% if request.resolver_match.url_name == 'category_products' %}active{% endif %} or {% if request.resolver_match.url_name == 'all_products_page' %}active{% endif %}"
+                        class="nav-link_ dropdown-trigger {% if request.resolver_match.url_name == 'category_products' or request.resolver_match.url_name == 'all_products_page' %}active{% endif %}"
                         aria-expanded="false"
                     >
-                
+
                         <span>SHOP</span>
-                
+
                         <i class="bi bi-chevron-down"></i>
-                
+
                     </button>
-                
-                
+
+
                     <div class="nafi-dropdown">
+
                         <a href="/shop/" class="dropdown-item">
                             All Products
-                        </a>                    
+                        </a>
+
                         {% for category in navbar_categories %}
 
-                    
                             <a
                                 href="{% url 'category_products' category.slug %}"
                                 class="dropdown-item"
                             >
                                 {{ category.name }}
                             </a>
-                        
+
                         {% empty %}
-                        
+
                             <span class="dropdown-item">
                                 No Enough Categories
                             </span>
-                        
+
                         {% endfor %}
-                        
+
                     </div>
-                
+
                 </li>
-                
+
+
                 <!-- NEW ARRIVALS -->
 
                 <li class="nav-item">
@@ -184,7 +179,7 @@
 
                     <a
                         href="{% url 'contact_page' %}"
-                        class="nav-link_ {% if request.resolver_match.url_name == 'contact_page' %}active{% endif %} or {% if request.resolver_match.url_name == 'support_center' %}active{% endif %}"
+                        class="nav-link_ {% if request.resolver_match.url_name == 'contact_page' or request.resolver_match.url_name == 'support_center' %}active{% endif %}"
                     >
                         CONTACT
                     </a>
@@ -202,7 +197,6 @@
 
         <div class="nafi-actions">
 
-
             <!-- SEARCH -->
 
             <a
@@ -214,29 +208,33 @@
                 <i class="bi bi-search"></i>
             </a>
 
-<!-- NOTIFICATIONS -->
 
-<a
-    href="{% url 'customer_notifications' %}"
-    class="nafi-action notification-action"
-    title="Notifications"
-    aria-label="Notifications"
->
-    <i class="bi bi-bell"></i>
+            <!-- NOTIFICATIONS -->
 
-    <span
-        class="cart-count notification-count"
-        id="navbarNotificationBadge"
-        data-poll-url="{% url 'notification_poll' %}"
-        {% if navbar_notification_count <= 0 %}hidden{% endif %}
-    >
-        {% if navbar_notification_count > 99 %}
-            99+
-        {% else %}
-            {{ navbar_notification_count }}
-        {% endif %}
-    </span>
-</a>
+            <a
+                href="{% url 'customer_notifications' %}"
+                class="nafi-action notification-action"
+                title="Notifications"
+                aria-label="Notifications"
+            >
+
+                <i class="bi bi-bell"></i>
+
+                <span
+                    class="cart-count notification-count"
+                    id="navbarNotificationBadge"
+                    data-poll-url="{% url 'notification_poll' %}"
+                    {% if navbar_notification_count <= 0 %}hidden{% endif %}
+                >
+                    {% if navbar_notification_count > 99 %}
+                        99+
+                    {% else %}
+                        {{ navbar_notification_count }}
+                    {% endif %}
+                </span>
+
+            </a>
+
 
             <!-- WISHLIST -->
 
@@ -246,10 +244,13 @@
                 title="Wishlist"
                 aria-label="Wishlist"
             >
+
                 <i class="bi bi-heart"></i>
+
                 <span class="cart-count navbar-wishlist-count">
                     {{ navbar_wishlist_count }}
                 </span>
+
             </a>
 
 
@@ -264,17 +265,14 @@
 
                 <i class="bi bi-bag"></i>
 
-
-                    <span class="cart-count">
-                        {{ navbar_cart_count }}
-                    </span>
+                <span class="cart-count">
+                    {{ navbar_cart_count }}
+                </span>
 
             </a>
 
 
-            <!-- =================================================
-                 ACCOUNT
-            ================================================== -->
+            <!-- ACCOUNT -->
 
             <div class="navbar-account">
 
@@ -328,7 +326,6 @@
 
             </div>
 
-
         </div>
 
     </div>
@@ -356,10 +353,7 @@
     aria-hidden="true"
 >
 
-
-    <!-- =================================================
-         MOBILE HEADER
-    ================================================== -->
+    <!-- MOBILE HEADER -->
 
     <div class="mobile-menu-header">
 
@@ -370,11 +364,11 @@
                 alt="SAFALOOM"
                 class="mobile-logo-brand"
             >
+
             <img
                 src="{% static 'customer/images/nafi_title.png' %}"
                 alt="SAFALOOM"
                 class="mobile-logo-title"
-
             >
 
         </a>
@@ -400,12 +394,14 @@
 
         <ul class="mobile-nav-list">
 
-
             <!-- HOME -->
 
             <li>
 
-                <a href="{% url 'home_page' %}">
+                <a
+                    href="{% url 'home_page' %}"
+                    class="{% if request.resolver_match.url_name == 'home_page' %}active{% endif %}"
+                >
 
                     <span>HOME</span>
 
@@ -416,7 +412,7 @@
             </li>
 
 
-            <!-- SHOP categorie wise-->
+            <!-- SHOP -->
 
             <li class="mobile-nav-dropdown">
 
@@ -433,30 +429,28 @@
                 </button>
 
 
-                <div class="mobile-dropdown">                
-                            <a href="#" class="dropdown-item">
-                                All Products
-                            </a>
-                    
-                        {% for category in navbar_categories %}
+                <div class="mobile-dropdown">
 
-                    
-                            <a
-                                href="{% url 'category_products' category.slug %}"
-                                class="dropdown-item"
-                            >
-                                {{ category.name }}
-                            </a>
-                        
-                        {% empty %}
-                        
-                            <span class="dropdown-item">
-                                No Categories
-                            </span>
-                        
-                        {% endfor %}
-                        
-                
+                    <a href="/shop/" class="dropdown-item">
+                        All Products
+                    </a>
+
+                    {% for category in navbar_categories %}
+
+                        <a
+                            href="{% url 'category_products' category.slug %}"
+                            class="dropdown-item"
+                        >
+                            {{ category.name }}
+                        </a>
+
+                    {% empty %}
+
+                        <span class="dropdown-item">
+                            No Categories
+                        </span>
+
+                    {% endfor %}
 
                 </div>
 
@@ -467,7 +461,10 @@
 
             <li>
 
-                <a href="#">
+                <a
+                    href="{% url 'new_arrivals_page' %}"
+                    class="{% if request.resolver_match.url_name == 'new_arrivals_page' %}active{% endif %}"
+                >
 
                     <span>NEW ARRIVALS</span>
 
@@ -482,7 +479,10 @@
 
             <li>
 
-                <a href="{% url 'about' %}">
+                <a
+                    href="{% url 'about' %}"
+                    class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}"
+                >
 
                     <span>ABOUT</span>
 
@@ -497,9 +497,45 @@
 
             <li>
 
-                <a href="{% url 'contact_page' %}">
+                <a
+                    href="{% url 'contact_page' %}"
+                    class="{% if request.resolver_match.url_name == 'contact_page' %}active{% endif %}"
+                >
 
                     <span>CONTACT</span>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+
+            </li>
+
+
+            <!-- HELP CENTER -->
+
+            <li>
+
+                <a
+                    href="{% url 'support_center' %}"
+                    class="{% if request.resolver_match.url_name == 'support_center' %}active{% endif %}"
+                >
+
+                    <span>HELP CENTER</span>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+
+            </li>
+
+
+            <!-- TRACK ORDER -->
+
+            <li>
+
+                <a href="{% url 'track_order' %}">
+
+                    <span>TRACK ORDER</span>
 
                     <i class="bi bi-chevron-right"></i>
 
@@ -542,18 +578,49 @@
             {% endif %}
 
 
+            <!-- NOTIFICATIONS -->
+
+            <a
+                href="{% url 'customer_notifications' %}"
+                class="mobile-notification-action"
+                aria-label="Notifications"
+            >
+
+                <i class="bi bi-bell"></i>
+
+                <span>Notifications</span>
+
+                <span
+                    class="cart-count notification-count"
+                    {% if navbar_notification_count <= 0 %}hidden{% endif %}
+                >
+                    {% if navbar_notification_count > 99 %}
+                        99+
+                    {% else %}
+                        {{ navbar_notification_count }}
+                    {% endif %}
+                </span>
+
+            </a>
+
+
             <!-- WISHLIST -->
 
             <a
                 href="{% url 'wishlist_page' %}"
-                class="nafi-action wishlist-action"
+                class="mobile-wishlist-action"
                 title="Wishlist"
                 aria-label="Wishlist"
             >
+
                 <i class="bi bi-heart"></i>
+
+                <span>Wishlist</span>
+
                 <span class="cart-count navbar-wishlist-count">
                     {{ navbar_wishlist_count }}
                 </span>
+
             </a>
 
 
@@ -561,20 +628,19 @@
 
             <a
                 href="{% url 'cart_page' %}"
-                class="nafi-action cart-action"
-                title="Shopping Bag"
+                class="mobile-cart-action"
                 aria-label="Shopping Bag"
             >
 
                 <i class="bi bi-bag"></i>
 
+                <span>Shopping Bag</span>
 
-                    <span class="cart-count">
-                        {{ navbar_cart_count }}
-                    </span>
+                <span class="cart-count">
+                    {{ navbar_cart_count }}
+                </span>
 
             </a>
-
 
         </div>
 

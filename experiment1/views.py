@@ -2009,13 +2009,18 @@ def clear_cart(request):
 # WISHLIST
 # =========================================================
 
+
 def add_to_wishlist(request, product_id):
 
     if not request.user.is_authenticated:
-        return JsonResponse({
-            "success": False,
-            "message": "Login required"
-        }, status=401)
+
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            return JsonResponse({
+                "success": False,
+                "message": "Login required"
+            }, status=401)
+
+        return redirect("customer_login")
 
     product = get_object_or_404(
         ProductsModel,
@@ -2044,11 +2049,16 @@ def add_to_wishlist(request, product_id):
 
     wishlist_count = wishlist.items.count()
 
-    return JsonResponse({
-        "success": True,
-        "is_wishlisted": is_wishlisted,
-        "wishlist_count": wishlist_count
-    })
+    # AJAX request: Return JSON for homepage buttons.
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return JsonResponse({
+            "success": True,
+            "is_wishlisted": is_wishlisted,
+            "wishlist_count": wishlist_count
+        })
+
+    # Normal form submission: Return to wishlist page.
+    return redirect("wishlist_page")
 
 # =========================================================
 # WISHLIST PAGE

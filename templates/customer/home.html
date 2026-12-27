@@ -64,7 +64,7 @@
 document.addEventListener("click", async function (event) {
 
     const button = event.target.closest(
-        ".new-arrival-wishlist-btn, .mobile-all-product-wishlist-btn"
+        ".new-arrival-wishlist-btn, .mobile-all-product-wishlist-btn, .featured-wishlist-btn"
     );
 
     if (!button) {
@@ -74,6 +74,7 @@ document.addEventListener("click", async function (event) {
     /*
        Login link হলে AJAX চালাব না
     */
+
     if (button.tagName === "A") {
         return;
     }
@@ -91,8 +92,10 @@ document.addEventListener("click", async function (event) {
     /*
        CSRF token
     */
-    const csrfInput =
-        document.querySelector("[name=csrfmiddlewaretoken]");
+
+    const csrfInput = document.querySelector(
+        "[name=csrfmiddlewaretoken]"
+    );
 
     if (!csrfInput) {
         console.error("CSRF token not found.");
@@ -102,27 +105,27 @@ document.addEventListener("click", async function (event) {
     try {
 
         const response = await fetch(url, {
+
             method: "POST",
 
             headers: {
                 "X-CSRFToken": csrfInput.value,
                 "X-Requested-With": "XMLHttpRequest"
             }
+
         });
 
-
         const data = await response.json();
-
 
         /*
            Update navbar wishlist count
         */
+
         document
             .querySelectorAll(".navbar-wishlist-count")
             .forEach(element => {
 
-                element.textContent =
-                    data.wishlist_count;
+                element.textContent = data.wishlist_count;
 
             });
 
@@ -130,6 +133,7 @@ document.addEventListener("click", async function (event) {
         /*
            Wishlist failed
         */
+
         if (!data.success) {
             return;
         }
@@ -138,6 +142,7 @@ document.addEventListener("click", async function (event) {
         /*
            Wishlist added
         */
+
         if (data.is_wishlisted) {
 
             button.classList.add("active");
@@ -149,9 +154,11 @@ document.addEventListener("click", async function (event) {
 
         }
 
+
         /*
            Wishlist removed
         */
+
         else {
 
             button.classList.remove("active");

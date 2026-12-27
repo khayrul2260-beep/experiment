@@ -1333,3 +1333,138 @@ body.nafi-menu-open {
     font-weight: 700;
     line-height: 1;
 }
+
+/* =====================================================
+   MOBILE SIDEBAR — LINK & BUTTON INTERACTION FIX
+===================================================== */
+
+/* Ensure sidebar controls remain clickable */
+
+.nafi-mobile-menu,
+.nafi-mobile-menu * {
+    pointer-events: auto;
+}
+
+.nafi-mobile-menu {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
+
+
+/* Normal navigation links */
+
+.mobile-nav-list > li > a {
+    position: relative;
+    width: 100%;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+.mobile-nav-list > li > a.active {
+    color: var(--nafi-blue);
+}
+
+.mobile-nav-list > li > a.active i {
+    color: var(--nafi-blue);
+}
+
+
+/* Navigation button */
+
+.mobile-dropdown-trigger {
+    position: relative;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    text-align: left;
+}
+
+.mobile-dropdown-trigger:hover,
+.mobile-nav-dropdown.dropdown-open > .mobile-dropdown-trigger {
+    color: var(--nafi-blue);
+}
+
+
+/* Dropdown items */
+
+.mobile-dropdown {
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
+
+.mobile-dropdown a {
+    position: relative;
+    width: 100%;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+.mobile-dropdown a:active {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+
+/* Mobile action links */
+
+.mobile-actions a {
+    position: relative;
+    width: 100%;
+    min-height: 50px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+.mobile-actions a:active {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+
+/* Notification, wishlist and cart counters */
+
+.mobile-actions .cart-count {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    margin-left: 0;
+}
+
+
+/* Keyboard focus */
+
+.mobile-nav-list a:focus-visible,
+.mobile-nav-list button:focus-visible,
+.mobile-actions a:focus-visible {
+    outline: 2px solid var(--nafi-blue);
+    outline-offset: -2px;
+}
+
+
+/* Close button interaction */
+
+.mobile-menu-close {
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+
+/* Prevent hidden desktop wishlist rule from affecting mobile sidebar */
+
+@media (max-width: 991px) {
+
+    .mobile-actions .mobile-wishlist-action {
+        display: flex;
+    }
+
+    .mobile-actions .mobile-notification-action,
+    .mobile-actions .mobile-cart-action {
+        display: flex;
+    }
+
+}
