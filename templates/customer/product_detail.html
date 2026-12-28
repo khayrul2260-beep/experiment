@@ -12,6 +12,11 @@
 
 <link
     rel="stylesheet"
+    href="{% static 'customer/css/new_arrivals.css' %}"
+>
+
+<link
+    rel="stylesheet"
     href="{% static 'customer/css/product_detail.css' %}"
 >
 
@@ -452,19 +457,250 @@
          DESCRIPTION
     ====================================================== -->
 
-    <div class="product-description">
 
-        <h3>
-            Description
-        </h3>
+<!-- =========================================
+     PRODUCT DESCRIPTION
+========================================= -->
 
-        <p>
+<div class="product-policies">
+
+    <!-- DESCRIPTION -->
+    <details class="product-policy-item">
+
+        <summary>
+            <span class="policy-title">
+                <i class="bi bi-card-text"></i>
+                Description
+            </span>
+
+            <i class="bi bi-plus-lg policy-toggle-icon"></i>
+        </summary>
+
+        <div class="policy-content description-content">
             {{ product.description|safe }}
-        </p>
+        </div>
+
+    </details>
+
+
+    <!-- DELIVERY RULES -->
+    <details class="product-policy-item">
+
+        <summary>
+            <span class="policy-title">
+                <i class="bi bi-truck"></i>
+                Delivery Rules
+            </span>
+
+            <i class="bi bi-plus-lg policy-toggle-icon"></i>
+        </summary>
+
+        <div class="policy-content">
+
+            <div class="policy-row">
+                <span>Inside Dhaka City</span>
+                <strong>৳{{ order_settings.inside_dhaka_charge }}</strong>
+            </div>
+
+            <div class="policy-row">
+                <span>Outside Dhaka City</span>
+                <strong>৳{{ order_settings.outside_dhaka_charge }}</strong>
+            </div>
+
+            <div class="policy-divider"></div>
+
+            <div class="policy-row">
+                <span>Estimated Delivery Time</span>
+                <strong>
+                    {{ order_settings.delivery_min_days }}–{{ order_settings.delivery_max_days }} Business Days
+                </strong>
+            </div>
+
+            <p class="policy-note">
+                Delivery time may vary depending on your location
+                and courier service availability.
+            </p>
+
+        </div>
+
+    </details>
+
+
+    <!-- RETURN & EXCHANGE RULES -->
+    <details class="product-policy-item">
+
+        <summary>
+            <span class="policy-title">
+                <i class="bi bi-arrow-repeat"></i>
+                Return & Exchange Rules
+            </span>
+
+            <i class="bi bi-plus-lg policy-toggle-icon"></i>
+        </summary>
+
+        <div class="policy-content">
+
+            {% if order_settings.return_exchange_policy %}
+
+                <div class="return-policy-text">
+                    {{ order_settings.return_exchange_policy|linebreaksbr }}
+                </div>
+
+            {% else %}
+
+                <p class="policy-note">
+                    Return and exchange policy information
+                    is currently unavailable.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </details>
+
+</div>
+
+<!-- =====================================================
+     YOU MAY ALSO LIKE
+====================================================== -->
+
+{% if related_products %}
+<section class="suggested-products-section">
+
+    <div class="suggested-products-header">
+        <div>
+            <span class="suggested-products-eyebrow">DISCOVER MORE</span>
+            <h2>YOU MAY ALSO LIKE</h2>
+        </div>
+    </div>
+
+    <div class="suggested-products-grid">
+
+        {% for item in related_products %}
+        <article class="suggested-product-card">
+
+            <div class="suggested-product-image">
+
+                <a href="{% url 'product_detail_page' item.slug %}">
+                    {% if item.image %}
+                        <img
+                            src="{{ item.image.url }}"
+                            alt="{{ item.name }}"
+                            loading="lazy"
+                        >
+                    {% else %}
+                        <div class="suggested-product-no-image">
+                            <i class="bi bi-image"></i>
+                        </div>
+                    {% endif %}
+                </a>
+
+                <!-- WISHLIST -->
+
+                <!-- WISHLIST BUTTON -->
+{% if user.is_authenticated %}
+    <form
+        method="POST"
+        action="{% url 'add_to_wishlist' item.id %}"
+        class="new-arrival-wishlist-form"
+    >
+        {% csrf_token %}
+
+        <button
+            type="button"
+            class="new-arrival-wishlist-btn {% if item.id in wishlist_product_ids %}active{% endif %}"
+            data-product-id="{{ item.id }}"
+            data-url="{% url 'add_to_wishlist' item.id %}"
+            aria-label="Add {{ item.name }} to wishlist"
+            title="Add to wishlist"
+        >
+            <i class="bi bi-heart-fill"></i>
+        </button>
+    </form>
+{% else %}
+    <div class="new-arrival-wishlist-form">
+        <a
+            href="{% url 'customer_login' %}"
+            class="new-arrival-wishlist-btn"
+            aria-label="Login to add {{ item.name }} to wishlist"
+            title="Add to wishlist"
+        >
+            <i class="bi bi-heart-fill"></i>
+        </a>
+    </div>
+{% endif %}
+
+            </div>
+
+            <div class="suggested-product-info">
+
+                <a
+                    href="{% url 'product_detail_page' item.slug %}"
+                    class="suggested-product-name"
+                >
+                    {{ item.name }}
+                </a>
+
+                <div class="suggested-product-price">
+                    {% if item.discount_price %}
+                        <span class="suggested-old-price">
+                            ৳{{ item.price }}
+                        </span>
+                        <span class="suggested-current-price">
+                            ৳{{ item.discount_price }}
+                        </span>
+                    {% else %}
+                        <span class="suggested-current-price">
+                            ৳{{ item.price }}
+                        </span>
+                    {% endif %}
+                </div>
+
+                <!-- ADD TO CART -->
+                {% if item.suggested_first_size %}
+                    <form
+                        method="POST"
+                        action="{% url 'add_to_cart' item.id %}"
+                        class="suggested-cart-form"
+                    >
+                        {% csrf_token %}
+
+                        <input
+                            type="hidden"
+                            name="size_id"
+                            value="{{ item.suggested_first_size.id }}"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="quantity"
+                            value="1"
+                        >
+
+                        <button type="submit" class="suggested-cart-btn">
+                            <i class="bi bi-bag"></i>
+                            Add to Cart
+                        </button>
+                    </form>
+                {% else %}
+                    <a
+                        href="{% url 'product_detail_page' item.slug %}"
+                        class="suggested-cart-btn suggested-select-size-btn"
+                    >
+                        View Product
+                    </a>
+                {% endif %}
+
+            </div>
+
+        </article>
+        {% endfor %}
 
     </div>
 
-
+</section>
+{% endif %}
 </div>
 
 {% endblock %}
@@ -867,10 +1103,123 @@ addToCartBtn.addEventListener(
             form.submit();
         }
     );
+// ==========================================
+// PRODUCT DESCRIPTION — READ MORE / LESS
+// ==========================================
+const descriptionContent = document.getElementById("descriptionContent");
+const descriptionToggle = document.getElementById("descriptionToggle");
+
+if (descriptionContent && descriptionToggle) {
+    descriptionContent.style.maxHeight = "0px";
+
+    descriptionToggle.addEventListener("click", function () {
+        const isExpanded = this.getAttribute("aria-expanded") === "true";
+
+        this.setAttribute("aria-expanded", String(!isExpanded));
+
+        if (isExpanded) {
+            descriptionContent.style.maxHeight = "0px";
+            descriptionContent.classList.remove("is-expanded");
+            this.textContent = "Read More";
+        } else {
+            descriptionContent.style.maxHeight =
+                descriptionContent.scrollHeight + "px";
+
+            descriptionContent.classList.add("is-expanded");
+            this.textContent = "Read Less";
+        }
+    });
+
+    window.addEventListener("resize", function () {
+        if (descriptionToggle.getAttribute("aria-expanded") === "true") {
+            descriptionContent.style.maxHeight =
+                descriptionContent.scrollHeight + "px";
+        }
+    });
+}
 
 });
 
 </script>
+<script>
 
+/* =====================================================
+   SUGGESTED PRODUCTS WISHLIST
+===================================================== */
+
+document.addEventListener("click", async function (event) {
+
+    const button = event.target.closest(
+        ".suggested-wishlist-btn.new-arrival-wishlist-btn"
+    );
+
+    if (!button) return;
+
+    const url = button.dataset.url;
+
+    if (!url) return;
+
+    const icon = button.querySelector("i");
+
+    const csrfInput = document.querySelector(
+        "[name=csrfmiddlewaretoken]"
+    );
+
+    if (!csrfInput) return;
+
+    button.disabled = true;
+
+    try {
+
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": csrfInput.value,
+                "X-Requested-With": "XMLHttpRequest"
+            }
+        });
+
+        const data = await response.json();
+
+        if (!data.success) return;
+
+        document
+            .querySelectorAll(".navbar-wishlist-count")
+            .forEach(element => {
+                element.textContent = data.wishlist_count;
+            });
+
+        if (data.is_wishlisted) {
+
+            button.classList.add("active");
+
+            if (icon) {
+                icon.classList.remove("bi-heart");
+                icon.classList.add("bi-heart-fill");
+            }
+
+        } else {
+
+            button.classList.remove("active");
+
+            if (icon) {
+                icon.classList.remove("bi-heart-fill");
+                icon.classList.add("bi-heart");
+            }
+
+        }
+
+    } catch (error) {
+
+        console.error("Wishlist request failed:", error);
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+
+});
+</script>
 {% endblock %}
 

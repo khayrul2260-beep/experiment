@@ -486,14 +486,17 @@ def product_detail_page(request, slug):
         slug=slug,
         is_available=True
     )
+    # ==================================================
+    # GET ORDER SETTINGS
+    # ==================================================
 
+    order_settings = OrderSettings.get_settings()
 
     # ==================================================
     # GET PRODUCT SIZES
     # ==================================================
 
     sizes = product.sizes.all()
-
 
     # ==================================================
     # CHECK STOCK
@@ -504,7 +507,6 @@ def product_detail_page(request, slug):
         stock__gt=0
     ).exists()
 
-
     # ==================================================
     # GET PRODUCT IMAGES
     # ==================================================
@@ -514,24 +516,82 @@ def product_detail_page(request, slug):
         "created_at"
     )
 
-
-    # ==================================================
-    # SECONDARY IMAGE
-    # ==================================================
-
     secondary_image = product_images.filter(
         image_type="secondary"
     ).first()
-
-
-    # ==================================================
-    # GALLERY IMAGES
-    # ==================================================
 
     gallery_images = product_images.filter(
         image_type="gallery"
     )
 
+    # ==================================================
+    # SUGGESTED PRODUCTS
+    # ==================================================
+
+    related_products = []
+
+    if product.category_id:
+        related_products = list(
+            ProductsModel.objects.filter(
+                category_id=product.category_id,
+                is_available=True,
+                stock__gt=0
+            )
+            .exclude(id=product.id)
+            .prefetch_related("sizes")
+            .order_by("-is_featured", "-created_at")[:8]
+        )
+
+    # ==================================================
+    # FALLBACK PRODUCTS
+    # ==================================================
+
+    if len(related_products) < 8:
+
+        existing_ids = [product.id] + [
+            item.id for item in related_products
+        ]
+
+        remaining_products = ProductsModel.objects.filter(
+            is_available=True,
+            stock__gt=0
+        ).exclude(
+            id__in=existing_ids
+        ).prefetch_related(
+            "sizes"
+        ).order_by(
+            "-is_featured",
+            "-created_at"
+        )[:8 - len(related_products)]
+
+        related_products.extend(remaining_products)
+
+    # ==================================================
+    # FIRST AVAILABLE SIZE
+    # ==================================================
+
+    for item in related_products:
+        item.suggested_first_size = item.sizes.filter(
+            is_available=True,
+            stock__gt=0
+        ).first()
+
+    # ==================================================
+    # WISHLIST PRODUCTS
+    # ==================================================
+
+    wishlist_product_ids = set()
+
+    if request.user.is_authenticated:
+        wishlist_product_ids = set(
+            WishlistItem.objects.filter(
+                wishlist__user=request.user,
+                product__in=related_products
+            ).values_list(
+                "product_id",
+                flat=True
+            )
+        )
 
     # ==================================================
     # CONTEXT
@@ -539,19 +599,16 @@ def product_detail_page(request, slug):
 
     context = {
         "product": product,
+        "order_settings": order_settings,
         "sizes": sizes,
         "has_stock": has_stock,
-
-        # Main image
         "main_image": product.image,
-
-        # Secondary image
         "secondary_image": secondary_image,
-
-        # Gallery images
         "gallery_images": gallery_images,
-    }
+        "related_products": related_products,
+        "wishlist_product_ids": wishlist_product_ids,
 
+    }
 
     # ==================================================
     # RENDER
@@ -562,7 +619,7 @@ def product_detail_page(request, slug):
         "customer/product_detail.html",
         context
     )
-
+    
 def category_products_page(request, slug):
 
     # ==================================================
