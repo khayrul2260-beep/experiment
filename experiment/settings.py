@@ -34,8 +34,7 @@ CLOUDINARY_STORAGE = {
 
 SECRET_KEY = config("SECRET_KEY")
 
-DEBUG = config("DEBUG", default=False, cast=bool)
-
+DEBUG=False
 # ==========================================
 # SAFALOOM EMAIL CONFIGURATION
 # ==========================================
@@ -89,8 +88,14 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'experiment.middleware.AdminAccessMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    "experiment.middleware.MaintenanceModeMiddleware",
+    "experiment.middleware.Custom405Middleware",
+    "django_ratelimit.middleware.RatelimitMiddleware",
 ]
 
 ROOT_URLCONF = 'experiment.urls'
@@ -229,7 +234,6 @@ SOCIAL_AUTH_PIPELINE = (
     "account.social_pipeline.complete_admin_google_verification",
 )
 
-
 CSRF_TRUSTED_ORIGINS = [
     "https://nafi-libas.vercel.app",
 ]
@@ -264,3 +268,7 @@ BULKSMSBD_SENDER_ID = config(
     default="8809648911538"
 )
 
+CSRF_FAILURE_VIEW = "experiment.error_views.csrf_failure"
+
+MAINTENANCE_MODE = False
+RATELIMIT_VIEW = "experiment.error_views.too_many_requests"

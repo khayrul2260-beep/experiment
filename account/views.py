@@ -7,7 +7,7 @@ guest cart merging, password management, and secure admin verification.
 """
 
 import uuid
-
+from django_ratelimit.decorators import ratelimit
 from django.contrib import messages
 from django.contrib.auth import (
     authenticate,
@@ -96,7 +96,7 @@ def merge_guest_cart_into_user_cart(request, user):
     request.session.pop("guest_cart", None)
     request.session.modified = True
 
-
+@ratelimit(key="ip", rate="5/h", method="POST", block=True)
 def customer_register(request):
     """Register a new customer account."""
 
@@ -150,9 +150,9 @@ def customer_register(request):
     )
 
 
+@ratelimit(key="ip", rate="5/m", method="POST", block=True)
 def customer_login(request):
     """Authenticate customers using their email and password."""
-
     if request.method == "POST":
         form = CustomerLoginForm(request.POST)
 
@@ -221,6 +221,7 @@ def customer_profile(request):
 
 
 @login_required(login_url="login")
+@ratelimit(key="ip", rate="5/m", method="POST", block=True)
 def admin_password_verify(request):
     """Verify the current password before granting admin dashboard access."""
 

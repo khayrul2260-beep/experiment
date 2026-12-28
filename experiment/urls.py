@@ -47,3 +47,8 @@ if settings.DEBUG:
         settings.MEDIA_URL,
         document_root=settings.MEDIA_ROOT
     )
+
+handler400 = "experiment.error_views.bad_request"
+handler403 = "experiment.error_views.permission_denied"
+handler404 = "experiment.error_views.page_not_found"
+handler500 = "experiment.error_views.server_error"

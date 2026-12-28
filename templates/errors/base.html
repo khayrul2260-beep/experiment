@@ -1,0 +1,67 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>{% block page_title %}Something went wrong{% endblock %} | SAFALOOM</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'errors/css/error_pages.css' %}">
+</head>
+
+<body>
+    <main class="error-page">
+
+        <section class="error-main">
+
+            <div class="error-illustration">
+                <img
+                    src="{% static 'errors/images/mascot_without_signboard.webp' %}"
+                    alt="Confused mascot"
+                    class="mascot-image"
+                    fetchpriority="high"
+                >
+            </div>
+
+            <div class="error-content">
+
+                <div class="error-code">
+                    {% block error_code %}404{% endblock %}
+                </div>
+
+                <div class="error-divider"></div>
+
+                <h1>
+                    {% block error_title %}Something went wrong{% endblock %}
+                </h1>
+
+                <p class="error-description">
+                    {% block error_message %}
+                        We couldn't complete your request.
+                        Please try again.
+                    {% endblock %}
+                </p>
+
+                {% block error_extra %}{% endblock %}
+
+                <div class="error-actions">
+                    <a href="javascript:history.back()" class="error-button error-button-primary">
+                        <span aria-hidden="true">←</span>
+                        <span>Go Back</span>
+                    </a>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+</body>
+</html>

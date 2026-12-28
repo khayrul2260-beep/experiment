@@ -1,0 +1,13 @@
+
+{% extends "errors/base.html" %}
+
+{% block page_title %}Method Not Allowed{% endblock %}
+
+{% block sign_code %}405{% endblock %}
+{% block error_code %}405{% endblock %}
+
+{% block error_title %}Method Not Allowed{% endblock %}
+
+{% block error_message %}
+This request method isn't supported for this page. Please try accessing it another way.
+{% endblock %}

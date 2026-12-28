@@ -1,0 +1,13 @@
+
+{% extends "errors/base.html" %}
+
+{% block page_title %}Too Many Requests{% endblock %}
+
+{% block sign_code %}429{% endblock %}
+{% block error_code %}429{% endblock %}
+
+{% block error_title %}Slow Down a Little{% endblock %}
+
+{% block error_message %}
+You've made too many requests in a short time. Please wait a moment before trying again.
+{% endblock %}

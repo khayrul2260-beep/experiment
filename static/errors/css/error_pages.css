@@ -1,0 +1,552 @@
+
+/* ==========================================
+   SAFALOOM — RESPONSIVE ERROR PAGE
+   Desktop: Image Left | Content Right
+   Mobile: Content First | Image Last
+========================================== */
+
+/* ==========================================
+   ROOT & RESET
+========================================== */
+
+:root {
+    --error-bg: #02050b;
+    --error-white: #ffffff;
+    --error-muted: #aab8ce;
+    --error-blue: #079fe8;
+    --error-blue-light: #1e9bff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+    background: var(--error-bg);
+}
+
+body {
+    min-width: 280px;
+    min-height: 100vh;
+    min-height: 100svh;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 45%,
+            rgba(7, 159, 232, 0.075),
+            transparent 55%
+        ),
+        var(--error-bg);
+
+    color: var(--error-white);
+    font-family: "Manrope", sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================
+   MAIN LAYOUT — DESKTOP
+========================================== */
+
+.error-page {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 32px;
+    overflow: hidden;
+}
+
+.error-main {
+    width: 100%;
+    max-width: 1080px;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
+    align-items: center;
+    justify-items: center;
+
+    gap: 30px;
+    margin: auto;
+}
+
+/* ==========================================
+   MASCOT IMAGE
+========================================== */
+
+.error-illustration {
+    width: 100%;
+    max-width: 470px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mascot-image {
+    display: block;
+
+    width: 100%;
+    height: auto;
+    max-height: 540px;
+
+    object-fit: contain;
+    background: transparent;
+}
+
+/* ==========================================
+   ERROR CONTENT
+========================================== */
+
+.error-content {
+    width: 100%;
+    max-width: 410px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.error-code {
+    max-width: 100%;
+
+    font-size: clamp(64px, 7vw, 104px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -5px;
+
+    color: var(--error-white);
+    overflow-wrap: anywhere;
+}
+
+.error-divider {
+    width: 42px;
+    height: 3px;
+
+    margin: 18px 0;
+
+    border-radius: 10px;
+    background: var(--error-blue);
+}
+
+.error-content h1 {
+    max-width: 100%;
+
+    font-size: clamp(19px, 2.2vw, 27px);
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -0.7px;
+
+    color: var(--error-white);
+    overflow-wrap: anywhere;
+}
+
+.error-description {
+    max-width: 350px;
+
+    margin-top: 10px;
+
+    color: var(--error-muted);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.8;
+}
+
+/* ==========================================
+   GO BACK BUTTON
+========================================== */
+
+.error-actions {
+    display: flex;
+    width: 100%;
+
+    margin-top: 24px;
+}
+
+.error-button {
+    min-width: 125px;
+    min-height: 43px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+    padding: 10px 20px;
+
+    border: 1px solid var(--error-blue);
+    border-radius: 6px;
+
+    background: var(--error-blue);
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+
+    text-decoration: none;
+
+    transition:
+        background 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.25s ease;
+}
+
+.error-button:hover {
+    background: var(--error-blue-light);
+    border-color: var(--error-blue-light);
+    transform: translateY(-2px);
+}
+
+.error-button:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 4px;
+}
+
+/* ==========================================
+   TABLET — 851px TO 1100px
+========================================== */
+
+@media (max-width: 1100px) and (min-width: 651px) {
+
+    .error-page {
+        padding: 25px;
+    }
+
+    .error-main {
+        gap: 22px;
+    }
+
+    .error-illustration {
+        max-width: 420px;
+    }
+
+    .error-content {
+        max-width: 380px;
+    }
+
+    .error-code {
+        font-size: clamp(60px, 8vw, 88px);
+    }
+}
+
+/* ==========================================
+   MOBILE — CONTENT FIRST, IMAGE LAST
+   All widths up to 650px
+========================================== */
+
+@media (max-width: 650px) {
+
+    .error-page {
+        padding: 28px 22px;
+    }
+
+    .error-main {
+        width: 100%;
+        max-width: 440px;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+
+        gap: 18px;
+    }
+
+    /* Content comes first */
+
+    .error-content {
+        order: 1;
+
+        width: 100%;
+        max-width: 340px;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+
+        text-align: center;
+    }
+
+    .error-code {
+        font-size: clamp(58px, 13vw, 76px);
+        letter-spacing: -3px;
+        line-height: 0.95;
+    }
+
+    .error-divider {
+        width: 38px;
+        height: 3px;
+
+        margin: 13px 0;
+    }
+
+    .error-content h1 {
+        font-size: 22px;
+        line-height: 1.35;
+    }
+
+    .error-description {
+        width: 100%;
+        max-width: 100%;
+
+        margin-top: 8px;
+
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    /* Button stays below description */
+
+    .error-actions {
+        width: 100%;
+
+        justify-content: center;
+
+        margin-top: 19px;
+    }
+
+    /* Image comes after all text */
+
+    .error-illustration {
+        order: 2;
+
+        width: 100%;
+        max-width: 310px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .mascot-image {
+        display: block;
+
+        width: 100%;
+        height: auto;
+        max-height: 310px;
+
+        object-fit: contain;
+    }
+}
+
+/* ==========================================
+   MOBILE — 501px TO 650px
+========================================== */
+
+@media (max-width: 650px) and (min-width: 501px) {
+
+    .error-main {
+        max-width: 460px;
+        gap: 20px;
+    }
+
+    .error-illustration {
+        max-width: 300px;
+    }
+
+    .mascot-image {
+        max-height: 300px;
+    }
+}
+
+/* ==========================================
+   MOBILE — 401px TO 500px
+========================================== */
+
+@media (max-width: 500px) and (min-width: 401px) {
+
+    .error-page {
+        padding: 24px 18px;
+    }
+
+    .error-main {
+        gap: 14px;
+    }
+
+    .error-illustration {
+        max-width: 280px;
+    }
+
+    .mascot-image {
+        max-height: 280px;
+    }
+
+    .error-code {
+        font-size: 64px;
+    }
+
+    .error-content h1 {
+        font-size: 21px;
+    }
+
+    .error-description {
+        font-size: 12px;
+    }
+}
+
+/* ==========================================
+   SMALL MOBILE — 341px TO 400px
+========================================== */
+
+@media (max-width: 400px) {
+
+    .error-page {
+        padding: 22px 17px;
+    }
+
+    .error-main {
+        gap: 12px;
+    }
+
+    .error-content {
+        max-width: 320px;
+    }
+
+    .error-illustration {
+        max-width: 260px;
+    }
+
+    .mascot-image {
+        max-height: 260px;
+    }
+
+    .error-code {
+        font-size: 58px;
+    }
+
+    .error-divider {
+        margin: 11px 0;
+    }
+
+    .error-content h1 {
+        font-size: 19px;
+    }
+
+    .error-description {
+        font-size: 11px;
+        line-height: 1.7;
+    }
+
+    .error-actions {
+        margin-top: 16px;
+    }
+
+    .error-button {
+        min-height: 40px;
+        font-size: 11px;
+    }
+}
+
+/* ==========================================
+   EXTRA SMALL MOBILE — 280px TO 340px
+========================================== */
+
+@media (max-width: 340px) {
+
+    .error-page {
+        padding: 18px 12px;
+    }
+
+    .error-main {
+        gap: 10px;
+    }
+
+    .error-content {
+        max-width: 290px;
+    }
+
+    .error-illustration {
+        max-width: 225px;
+    }
+
+    .mascot-image {
+        max-height: 225px;
+    }
+
+    .error-code {
+        font-size: 52px;
+        letter-spacing: -2px;
+    }
+
+    .error-divider {
+        margin: 10px 0;
+    }
+
+    .error-content h1 {
+        font-size: 17px;
+    }
+
+    .error-description {
+        font-size: 10px;
+        line-height: 1.7;
+    }
+
+    .error-actions {
+        margin-top: 14px;
+    }
+
+    .error-button {
+        min-width: 115px;
+        min-height: 38px;
+        padding: 9px 16px;
+        font-size: 10px;
+    }
+}
+
+/* ==========================================
+   SHORT DESKTOP SCREENS
+========================================== */
+
+@media (max-height: 600px) and (min-width: 651px) {
+
+    .error-page {
+        padding-top: 15px;
+        padding-bottom: 15px;
+    }
+
+    .error-main {
+        gap: 20px;
+    }
+
+    .error-illustration {
+        max-width: 350px;
+    }
+
+    .mascot-image {
+        max-height: 390px;
+    }
+
+    .error-code {
+        font-size: 65px;
+    }
+
+    .error-divider {
+        margin: 12px 0;
+    }
+
+    .error-actions {
+        margin-top: 16px;
+    }
+}
+
+/* ==========================================
+   REDUCED MOTION
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .error-button {
+        transition: none;
+    }
+
+    .error-button:hover {
+        transform: none;
+    }
+}
