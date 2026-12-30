@@ -4,9 +4,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // EDIT PRODUCT - IMAGE MANAGEMENT
     // ==========================================================
 
-    const productForm = document.querySelector(
-        ".product-form-card form"
-    );
+    const productForm = document.getElementById("productForm");
 
 
     // ==========================================================
@@ -1182,199 +1180,387 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // ==========================================================
-    // SIZE & STOCK MANAGEMENT
+    // DYNAMIC CATEGORY SIZE & STOCK MANAGEMENT
     // ==========================================================
 
-    const sizeToggles =
-        document.querySelectorAll(
-            ".size-toggle"
-        );
+    const categorySelect = document.getElementById("category");
 
+    const sizeSection = document.getElementById("sizeInventorySection");
+    const generalStockSection = document.getElementById("generalStockSection");
+    const sizeGrid = document.getElementById("sizeInventoryGrid");
 
-    const totalStockElement =
-        document.getElementById(
-            "totalStock"
-        );
+    const totalStockElement = document.getElementById("totalStock");
+    const totalStockInput = document.getElementById("ProductStock");
 
+    const categorySizesElement = document.getElementById("categorySizesData");
+    const existingStockElement = document.getElementById("existingSizeStockData");
 
-    const totalStockInput =
-        document.getElementById(
-            "ProductStock"
-        );
+    const categorySizes = categorySizesElement
+        ? JSON.parse(categorySizesElement.textContent)
+        : {};
 
+    const existingSizeStock = existingStockElement
+        ? JSON.parse(existingStockElement.textContent)
+        : {};
 
+    const initialCategoryId = categorySelect
+        ? categorySelect.value
+        : "";
+
+    const categoryStockState = {};
 
     // ==========================================================
-    // UPDATE TOTAL STOCK
+    // CALCULATE TOTAL SIZE STOCK
     // ==========================================================
 
     function updateTotalStock() {
 
         let total = 0;
 
+        document.querySelectorAll(".size-stock-input").forEach(function (input) {
 
-        document
-            .querySelectorAll(
-                ".size-stock-input"
-            )
-            .forEach(
-                function (input) {
+            if (!input.disabled) {
+                total += parseInt(input.value, 10) || 0;
+            }
 
-                    if (!input.disabled) {
-
-                        total +=
-                            parseInt(
-                                input.value,
-                                10
-                            ) || 0;
-
-                    }
-
-                }
-            );
-
+        });
 
         if (totalStockElement) {
+            totalStockElement.textContent = total;
+        }
 
-            totalStockElement.textContent =
-                total;
+        if (totalStockInput) {
+            totalStockInput.value = total;
+        }
+
+    }
+
+    // ==========================================================
+    // SAVE CURRENT CATEGORY SIZE STATE
+    // ==========================================================
+
+    function saveCategoryStockState(categoryId) {
+
+        if (!categoryId || !sizeGrid) {
+            return;
+        }
+
+        const state = {};
+
+        sizeGrid.querySelectorAll(".size-stock-row").forEach(function (row) {
+
+            const checkbox = row.querySelector(".size-toggle");
+            const stockInput = row.querySelector(".size-stock-input");
+
+            if (checkbox && stockInput) {
+
+                state[checkbox.value] = {
+                    checked: checkbox.checked,
+                    stock: stockInput.value
+                };
+
+            }
+
+        });
+
+        categoryStockState[categoryId] = state;
+
+    }
+
+    // ==========================================================
+    // RENDER CATEGORY SIZES
+    // ==========================================================
+
+    function renderCategorySizes(categoryId) {
+
+        if (!sizeGrid) {
+            return;
+        }
+
+        sizeGrid.innerHTML = "";
+
+        const sizes = categorySizes[categoryId] || [];
+
+        const savedState = categoryStockState[categoryId] || {};
+
+        sizes.forEach(function (size) {
+
+            const sizeId = String(size.id);
+            const sizeName = size.name;
+
+            let checked = false;
+            let stockValue = 0;
+
+            if (savedState[sizeId]) {
+
+                checked = savedState[sizeId].checked;
+                stockValue = savedState[sizeId].stock;
+
+            }
+
+            else if (categoryId === initialCategoryId &&
+                     Object.prototype.hasOwnProperty.call(existingSizeStock, sizeName)) {
+
+                checked = true;
+                stockValue = existingSizeStock[sizeName];
+
+            }
+
+            const row = document.createElement("div");
+
+            row.className = "size-stock-row";
+
+            row.innerHTML = `
+                <label class="size-checkbox">
+
+                    <input
+                        type="checkbox"
+                        name="size_ids"
+                        value="${sizeId}"
+                        class="size-toggle"
+                        ${checked ? "checked" : ""}
+                    >
+
+                    <span>${sizeName}</span>
+
+                </label>
+
+                <input
+                    type="number"
+                    name="stock_${sizeId}"
+                    min="0"
+                    value="${stockValue}"
+                    class="size-stock-input"
+                    placeholder="Stock"
+                    ${checked ? "" : "disabled"}
+                >
+
+            `;
+
+            const checkbox = row.querySelector(".size-toggle");
+            const stockInput = row.querySelector(".size-stock-input");
+
+            checkbox.addEventListener("change", function () {
+
+                stockInput.disabled = !this.checked;
+
+                if (!this.checked) {
+                    stockInput.value = 0;
+                }
+
+                updateTotalStock();
+                saveCategoryStockState(categoryId);
+
+            });
+
+            stockInput.addEventListener("input", function () {
+
+                updateTotalStock();
+                saveCategoryStockState(categoryId);
+
+            });
+
+            sizeGrid.appendChild(row);
+
+        });
+
+        if (sizes.length === 0) {
+
+            sizeGrid.innerHTML = `
+                <p class="field-help">
+                    No sizes are configured for this category.
+                </p>
+            `;
 
         }
 
+        updateTotalStock();
 
-        /*
-         * ProductStock is readonly,
-         * but it must contain the calculated
-         * value when form is submitted.
-         */
+    }
 
-        if (totalStockInput) {
+    // ==========================================================
+    // CATEGORY CHANGE
+    // ==========================================================
 
-            totalStockInput.value =
-                total;
+    function updateCategoryInventory() {
+
+        if (!categorySelect) {
+            return;
+        }
+
+        const categoryId = categorySelect.value;
+
+        const selectedOption = categorySelect.options[
+            categorySelect.selectedIndex
+        ];
+
+        const hasSizes = selectedOption
+            ? selectedOption.dataset.hasSizes === "true"
+            : false;
+
+        if (hasSizes) {
+
+            if (generalStockSection) {
+                generalStockSection.hidden = true;
+            }
+
+            if (sizeSection) {
+                sizeSection.hidden = false;
+            }
+
+            if (totalStockInput) {
+                totalStockInput.readOnly = true;
+                totalStockInput.required = false;
+            }
+
+            renderCategorySizes(categoryId);
+
+        }
+
+        else {
+
+            if (sizeSection) {
+                sizeSection.hidden = true;
+            }
+
+            if (generalStockSection) {
+                generalStockSection.hidden = false;
+            }
+
+            if (totalStockInput) {
+                totalStockInput.readOnly = false;
+                totalStockInput.required = true;
+            }
 
         }
 
     }
 
-
-
     // ==========================================================
-    // SIZE CHECKBOX
+    // CATEGORY CHANGE EVENT
     // ==========================================================
 
-    sizeToggles.forEach(
-        function (checkbox) {
+    let previousCategoryId = initialCategoryId;
 
-            checkbox.addEventListener(
-                "change",
-                function () {
+    if (categorySelect) {
+        categorySelect.addEventListener("change", function () {
 
-                    const size =
-                        this.dataset.size;
+            // Save previous category's size stock state.
+            saveCategoryStockState(previousCategoryId);
 
+            // Load newly selected category inventory.
+            updateCategoryInventory();
 
-                    const stockInput =
-                        document.querySelector(
-                            `[data-stock="${size}"]`
-                        );
-
-
-                    if (!stockInput) {
-                        return;
-                    }
-
-
-                    if (this.checked) {
-
-                        stockInput.disabled =
-                            false;
-
-                    }
-
-                    else {
-
-                        stockInput.disabled =
-                            true;
-
-                        stockInput.value =
-                            0;
-
-                    }
-
-
-                    updateTotalStock();
-
-                }
-            );
-
-        }
-    );
-
-
+            // Update previous category ID.
+            previousCategoryId = this.value;
+        });
+    }
 
     // ==========================================================
-    // STOCK INPUT CHANGE
+    // INITIAL CATEGORY INVENTORY
     // ==========================================================
-
-    document
-        .querySelectorAll(
-            ".size-stock-input"
-        )
-        .forEach(
-            function (input) {
-
-                input.addEventListener(
-                    "input",
-                    updateTotalStock
-                );
-
-            }
-        );
-
-
-
-    // ==========================================================
-    // INITIAL STOCK
-    // ==========================================================
-
-    updateTotalStock();
-
-
-
+    updateCategoryInventory();
     // ==========================================================
     // FORM SUBMIT
     // ==========================================================
 
     if (productForm) {
 
-        productForm.addEventListener(
-            "submit",
-            function () {
+        productForm.addEventListener("submit", function (event) {
 
-                /*
-                 * Make absolutely sure the current
-                 * DataTransfer files are attached
-                 * to the real form input.
-                 */
+            const categoryId = categorySelect
+                ? categorySelect.value
+                : "";
 
-                if (galleryInput) {
+            const selectedOption = categorySelect
+                ? categorySelect.options[categorySelect.selectedIndex]
+                : null;
 
-                    galleryInput.files =
-                        galleryFiles.files;
+            const hasSizes = selectedOption
+                ? selectedOption.dataset.hasSizes === "true"
+                : false;
+
+            if (!categoryId) {
+
+                event.preventDefault();
+
+                alert("Please select a category.");
+
+                return;
+
+            }
+
+            if (hasSizes) {
+
+                const selectedSizes = document.querySelectorAll(
+                    '#sizeInventoryGrid input[name="size_ids"]:checked'
+                );
+
+                if (selectedSizes.length === 0) {
+
+                    event.preventDefault();
+
+                    alert("Please select at least one size.");
+
+                    return;
 
                 }
 
+                let invalidStock = false;
 
-                /*
-                 * Update total stock one last time
-                 * before Django receives the form.
-                 */
+                selectedSizes.forEach(function (checkbox) {
+
+                    const stockInput = checkbox
+                        .closest(".size-stock-row")
+                        .querySelector(".size-stock-input");
+
+                    const stock = parseInt(stockInput.value, 10);
+
+                    if (isNaN(stock) || stock < 0) {
+                        invalidStock = true;
+                    }
+
+                });
+
+                if (invalidStock) {
+
+                    event.preventDefault();
+
+                    alert("Please enter a valid stock quantity for every selected size.");
+
+                    return;
+
+                }
 
                 updateTotalStock();
 
             }
-        );
+
+            else {
+
+                const stock = parseInt(totalStockInput.value, 10);
+
+                if (isNaN(stock) || stock < 0) {
+
+                    event.preventDefault();
+
+                    alert("Please enter a valid stock quantity.");
+
+                    return;
+
+                }
+
+            }
+
+            // Preserve existing gallery upload functionality.
+
+            if (galleryInput) {
+
+                galleryInput.files = galleryFiles.files;
+
+            }
+
+        });
 
     }
 

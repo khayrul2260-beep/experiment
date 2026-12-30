@@ -7,14 +7,12 @@
 {% endblock %}
 
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'customer/css/category_product.css' %}">
+<link rel="stylesheet" href="{% static 'customer/css/category_product.css' %}">
+<link rel="stylesheet" href="{% static 'customer/css/new_arrivals.css' %}">
 {% endblock %}
 
 {% block content %}
 
-<!-- =====================================================
-     HEADER - it's css in customer base.css
-====================================================== -->
 <div class="all-pages-header">
     <span class="all-pages-eyebrow">
         SAFALOOM COLLECTION
@@ -31,103 +29,146 @@
 
 <section class="nafi-category-page">
 
-    <!-- =====================================================
-         CATEGORY PRODUCTS
-    ====================================================== -->
-
     <div class="category-products-grid">
 
         {% for product in products %}
 
             <article class="category-product">
 
+                <!-- PRODUCT IMAGE -->
+                <div class="category-product-image-wrapper">
 
-                <!-- =================================================
-                     PRODUCT IMAGE
-                ================================================== -->
-
-                <a
-                    href="{% url 'product_detail_page' product.slug %}"
-                    class="category-product-image-link"
-                >
-
-                    <div class="category-product-image-wrapper">
-
-
-                        <!-- MAIN IMAGE -->
+                    <a
+                        href="{% url 'product_detail_page' product.slug %}"
+                        class="category-product-image-link"
+                    >
 
                         {% if product.image %}
-
                             <img
                                 src="{{ product.image.url }}"
                                 alt="{{ product.name }}"
                                 class="category-product-image main-product-image"
                                 loading="lazy"
                             >
-
                         {% endif %}
 
-
-
-                        <!-- SECONDARY IMAGE -->
-
                         {% for product_image in product.images.all %}
-
                             {% if product_image.image_type == "secondary" %}
-
                                 <img
                                     src="{{ product_image.image.url }}"
                                     alt="{{ product.name }}"
                                     class="category-product-image secondary-product-image"
                                     loading="lazy"
                                 >
-
                             {% endif %}
-
                         {% endfor %}
 
-
-
-                        <!-- NO IMAGE FALLBACK -->
-
                         {% if not product.image %}
-
                             <div class="category-product-no-image">
-
                                 <i class="bi bi-image"></i>
-
                             </div>
-
                         {% endif %}
 
+                    </a>
 
-                    </div>
+                    <!-- OUT OF STOCK -->
+                    {% if product.is_out_of_stock %}
+                        <div class="category-out-of-stock-overlay">
+                            <span>OUT OF STOCK</span>
+                        </div>
+                    {% endif %}
 
-                </a>
 
+                    <!-- ADD TO CART -->
+                    {% if not product.is_out_of_stock %}
 
+                        <form
+                            method="POST"
+                            action="{% url 'add_to_cart' product.id %}"
+                            class="new-arrival-cart-form"
+                        >
 
-                <!-- =================================================
-                     PRODUCT INFORMATION
-                ================================================== -->
+                            {% csrf_token %}
 
+                            {% if product.category.has_sizes %}
+                                <input
+                                    type="hidden"
+                                    name="size_id"
+                                    value="{{ product.first_available_size.id }}"
+                                >
+                            {% endif %}
+
+                            <input
+                                type="hidden"
+                                name="quantity"
+                                value="1"
+                            >
+
+                            <button
+                                type="submit"
+                                class="new-arrival-cart-btn"
+                                aria-label="Add {{ product.name }} to cart"
+                                title="Add to cart"
+                            >
+                                <i class="bi bi-cart3"></i>
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                    <!-- WISHLIST -->
+                    {% if user.is_authenticated %}
+
+                        <form
+                            method="POST"
+                            action="{% url 'add_to_wishlist' product.id %}"
+                            class="new-arrival-wishlist-form"
+                        >
+
+                            {% csrf_token %}
+
+                            <button
+                                type="button"
+                                class="new-arrival-wishlist-btn {% if product.id in wishlist_product_ids %}active{% endif %}"
+                                data-product-id="{{ product.id }}"
+                                data-url="{% url 'add_to_wishlist' product.id %}"
+                                aria-label="Add {{ product.name }} to wishlist"
+                                title="Add to wishlist"
+                            >
+                                <i class="bi bi-heart-fill"></i>
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        <div class="new-arrival-wishlist-form">
+
+                            <a
+                                href="{% url 'customer_login' %}"
+                                class="new-arrival-wishlist-btn"
+                                aria-label="Login to add {{ product.name }} to wishlist"
+                                title="Add to wishlist"
+                            >
+                                <i class="bi bi-heart-fill"></i>
+                            </a>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+                <!-- PRODUCT INFORMATION -->
                 <div class="category-product-info">
-
-
-                    <!-- PRODUCT NAME -->
 
                     <a
                         href="{% url 'product_detail_page' product.slug %}"
                         class="category-product-name"
                     >
-
                         {{ product.name }}
-
                     </a>
-
-
-
-                    <!-- PRICE -->
 
                     <div class="category-product-price">
 
@@ -151,19 +192,11 @@
 
                     </div>
 
-
                 </div>
-
 
             </article>
 
-
         {% empty %}
-
-
-            <!-- =================================================
-                 NO PRODUCTS
-            ================================================== -->
 
             <div class="category-products-empty">
 
@@ -180,11 +213,86 @@
 
             </div>
 
-
         {% endfor %}
 
     </div>
 
 </section>
+
+{% endblock %}
+{% block extra_js %}
+
+<script>
+document.addEventListener("click", async function (event) {
+
+    const button = event.target.closest(
+        ".new-arrival-wishlist-btn"
+    );
+
+    if (!button) return;
+
+    const url = button.dataset.url;
+
+    if (!url) return;
+
+    const icon = button.querySelector("i");
+
+    const csrfInput = document.querySelector(
+        "[name=csrfmiddlewaretoken]"
+    );
+
+    if (!csrfInput) return;
+
+    try {
+
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": csrfInput.value,
+                "X-Requested-With": "XMLHttpRequest"
+            }
+        });
+
+        const data = await response.json();
+
+        document
+            .querySelectorAll(".navbar-wishlist-count")
+            .forEach(element => {
+                element.textContent = data.wishlist_count;
+            });
+
+        if (!data.success) return;
+
+        if (data.is_wishlisted) {
+
+            button.classList.add("active");
+
+            if (icon) {
+                icon.classList.remove("bi-heart");
+                icon.classList.add("bi-heart-fill");
+            }
+
+        } else {
+
+            button.classList.remove("active");
+
+            if (icon) {
+                icon.classList.remove("bi-heart-fill");
+                icon.classList.add("bi-heart");
+            }
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Wishlist request failed:",
+            error
+        );
+
+    }
+
+});
+</script>
 
 {% endblock %}

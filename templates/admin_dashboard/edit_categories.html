@@ -142,7 +142,69 @@
 
             </div>
 
+<!-- CATEGORY SIZE SETTINGS -->
+<div class="form-section">
 
+    <div class="section-header">
+        <div class="section-icon">
+            <i class="bi bi-rulers"></i>
+        </div>
+
+        <div>
+            <h3>Product Size Settings</h3>
+            <p>Configure the sizes available for this category.</p>
+        </div>
+    </div>
+
+    <label class="status-toggle">
+        {{ form.has_sizes }}
+
+        <div class="toggle-content">
+            <strong>Requires Sizes</strong>
+            <span>Enable this for products that need size selection.</span>
+        </div>
+    </label>
+
+    {% if form.has_sizes.errors %}
+        <div class="form-error">
+            {{ form.has_sizes.errors }}
+        </div>
+    {% endif %}
+
+    <div class="category-sizes-container" id="categorySizesContainer" hidden>
+
+        <div class="category-sizes-header">
+            <strong>Available Sizes</strong>
+            <p>Add or remove custom sizes for this category.</p>
+        </div>
+
+        <div id="categorySizesList">
+            {% for size in category.available_sizes.all %}
+                <div class="category-size-row">
+                    <input
+                        type="text"
+                        name="sizes"
+                        value="{{ size.name }}"
+                        maxlength="30"
+                        placeholder="Enter size name"
+                        required
+                    >
+
+                    <button type="button" class="remove-category-size" aria-label="Remove size">
+                        <i class="bi bi-trash3"></i>
+                    </button>
+                </div>
+            {% endfor %}
+        </div>
+
+        <button type="button" id="addCategorySize">
+            <i class="bi bi-plus-lg"></i>
+            Add Size
+        </button>
+
+    </div>
+
+</div>
 
             <!-- ======================================
                  IMAGE SECTION
@@ -417,4 +479,5 @@
 {% block js %}
     <script src="{% static 'admin_panel/js/categories.js' %}"></script>
     <script src="{% static 'admin_panel/js/edit_categories.js' %}"></script>
+    <script src="{% static 'admin_panel/js/category_sizes.js' %}"></script>
 {% endblock  %}

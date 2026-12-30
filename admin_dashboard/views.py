@@ -65,12 +65,11 @@ def products_page(request):
         is_available=True
     ).count()
 
-
     # ==========================================
     # ALL PRODUCTS
     # ==========================================
     product_data = ProductsModel.objects.prefetch_related("sizes").all()
-    
+
     for product in product_data:
         total_stock = sum(
             size.stock
@@ -276,73 +275,69 @@ def add_product_page(request):
                 "add_product_page"
             )
         # ==========================================
-        # SIZE-WISE STOCK
+        # CATEGORY-BASED STOCK
         # ==========================================
-        
+
+        category = Category.objects.filter(
+            id=category_id,
+            is_active=True
+        ).first()
+
+        if not category:
+            messages.error(request, "Please select a valid category.")
+            return redirect("add_product_page")
+
         size_stock = {}
-        
-        for size in [
-            "M",
-            "L",
-            "XL",
-            "XXL"
-        ]:
-        
-            # Check whether this size was selected
-            size_selected = (
-                f"size_{size}" in request.POST
-            )
-        
-            if not size_selected:
-                continue
-            
-            
-            # Get stock value
-            stock_value = request.POST.get(
-                f"stock_{size}",
-                "0"
-            )
-        
-        
-            # Convert to integer
+
+        if category.has_sizes:
+
+            available_sizes = category.available_sizes.all()
+
+            selected_size_ids = request.POST.getlist("size_ids")
+
+            if not selected_size_ids:
+                messages.error(request, "Please select at least one size.")
+                return redirect("add_product_page")
+
+            for size in available_sizes:
+
+                if str(size.id) not in selected_size_ids:
+                    continue
+
+                try:
+                    stock_value = int(
+                        request.POST.get(f"stock_{size.id}", "0")
+                    )
+                except (ValueError, TypeError):
+                    messages.error(request, f"Invalid stock for size {size.name}.")
+                    return redirect("add_product_page")
+
+                if stock_value < 0:
+                    messages.error(
+                        request,
+                        f"Stock cannot be negative for size {size.name}."
+                    )
+                    return redirect("add_product_page")
+
+                size_stock[size.name] = stock_value
+
+            if not size_stock:
+                messages.error(request, "Please select a valid size.")
+                return redirect("add_product_page")
+
+            total_stock = sum(size_stock.values())
+
+        else:
+
             try:
-            
-                stock_value = int(
-                    stock_value or 0
-                )
-        
-            except (
-                ValueError,
-                TypeError
-            ):
-        
-                stock_value = 0
-        
-        
-            # Stock cannot be negative
-            if stock_value < 0:
-            
-                messages.error(
-                    request,
-                    f"Stock cannot be negative for size {size}."
-                )
-        
-                return redirect(
-                    "add_product_page"
-                )
-        
-        
-            # Store size even when stock is 0
-            size_stock[size] = stock_value
-        
-        
-        # ==========================================
-        # TOTAL STOCK
-        # ==========================================
-        
-        total_stock = sum(
-            size_stock.values()
-        )
+                total_stock = int(request.POST.get("stock", "0"))
+            except (ValueError, TypeError):
+                messages.error(request, "Please enter a valid stock quantity.")
+                return redirect("add_product_page")
+
+            if total_stock < 0:
+                messages.error(request, "Stock cannot be negative.")
+                return redirect("add_product_page")
 
         # ==========================================
         # CREATE PRODUCT + IMAGES + SIZES
@@ -489,6 +484,13 @@ def add_product_page(request):
                 product.id
             )
 
+    category_sizes = {
+        category.id: list(
+            category.available_sizes.values("id", "name")
+        )
+        for category in categories
+        if category.has_sizes
+    }
 
     # ==========================================
     # CONTEXT
@@ -501,6 +503,8 @@ def add_product_page(request):
         "page_title": "Products",
 
         "categories": categories,
+
+        "category_sizes": category_sizes,
     }
 
 
@@ -743,99 +747,135 @@ def edit_product_page(request, id):
         delete_image_ids = request.POST.getlist(
             "delete_image_ids"
         )
-        
+
         # ======================================================
-        # SIZE-WISE STOCK
+        # CATEGORY-BASED STOCK VALIDATION
         # ======================================================
-        
+
+        category = categories.filter(
+            id=category_id
+        ).first()
+
+        if not category:
+            messages.error(
+                request,
+                "Please select a valid category."
+            )
+            return redirect(
+                "edit_product_page",
+                id=product.id
+            )
+
         size_stock = {}
-        
-        
-        for size in [
-            "M",
-            "L",
-            "XL",
-            "XXL"
-        ]:
-        
-            # --------------------------------------------------
-            # Check whether size is selected
-            # --------------------------------------------------
-        
-            size_selected = (
-                f"size_{size}" in request.POST
+
+        if category.has_sizes:
+
+            available_sizes = list(
+                category.available_sizes.all()
             )
-        
-        
-            # --------------------------------------------------
-            # If size is not selected
-            # --------------------------------------------------
-        
-            if not size_selected:
-                continue
-            
-            
-            # --------------------------------------------------
-            # Get stock value
-            # --------------------------------------------------
-        
-            stock_value = request.POST.get(
-                f"stock_{size}",
-                "0"
+
+            selected_size_ids = set(
+                request.POST.getlist("size_ids")
             )
-        
-        
-            try:
-            
-                stock_value = int(
-                    stock_value or 0
-                )
-        
-            except (
-                ValueError,
-                TypeError
-            ):
-        
-                stock_value = 0
-        
-        
-            # --------------------------------------------------
-            # Selected size with 0 stock
-            #
-            # This is allowed.
-            # It means this size is currently out of stock.
-            # --------------------------------------------------
-        
-            if stock_value < 0:
-            
+
+            valid_size_ids = {
+                str(size.id)
+                for size in available_sizes
+            }
+
+            if not selected_size_ids:
                 messages.error(
                     request,
-                    f"Stock cannot be negative for size {size}."
+                    "Please select at least one size."
                 )
-        
                 return redirect(
                     "edit_product_page",
                     id=product.id
                 )
-        
-        
-            # --------------------------------------------------
-            # Save selected size
-            # --------------------------------------------------
-        
-            size_stock[size] = stock_value
-        
-        
-        # ======================================================
-        # TOTAL STOCK
-        #
-        # If no size is selected OR all selected sizes have
-        # 0 stock, product becomes Out of Stock.
-        # ======================================================
-        
-        total_stock = sum(
-            size_stock.values()
-        )
+
+            if not selected_size_ids.issubset(valid_size_ids):
+                messages.error(
+                    request,
+                    "Invalid size selection."
+                )
+                return redirect(
+                    "edit_product_page",
+                    id=product.id
+                )
+
+            for size in available_sizes:
+
+                if str(size.id) not in selected_size_ids:
+                    continue
+
+                try:
+                    stock_value = int(
+                        request.POST.get(
+                            f"stock_{size.id}",
+                            "0"
+                        )
+                    )
+                except (ValueError, TypeError):
+                    messages.error(
+                        request,
+                        f"Invalid stock for size {size.name}."
+                    )
+                    return redirect(
+                        "edit_product_page",
+                        id=product.id
+                    )
+
+                if stock_value < 0:
+                    messages.error(
+                        request,
+                        f"Stock cannot be negative for size {size.name}."
+                    )
+                    return redirect(
+                        "edit_product_page",
+                        id=product.id
+                    )
+
+                size_stock[size.name] = stock_value
+
+            if not size_stock:
+                messages.error(
+                    request,
+                    "Please select a valid size."
+                )
+                return redirect(
+                    "edit_product_page",
+                    id=product.id
+                )
+
+            total_stock = sum(
+                size_stock.values()
+            )
+
+        else:
+
+            try:
+                total_stock = int(
+                    request.POST.get("stock", "0")
+                )
+            except (ValueError, TypeError):
+                messages.error(
+                    request,
+                    "Please enter a valid stock quantity."
+                )
+                return redirect(
+                    "edit_product_page",
+                    id=product.id
+                )
+
+            if total_stock < 0:
+                messages.error(
+                    request,
+                    "Stock cannot be negative."
+                )
+                return redirect(
+                    "edit_product_page",
+                    id=product.id
+                )
 
         # ======================================================
         # UPDATE BASIC PRODUCT DATA
@@ -1315,40 +1355,34 @@ def edit_product_page(request, id):
         # ======================================================
         # UPDATE PRODUCT SIZES
         # ======================================================
+        if category.has_sizes:
 
-        for size in [
-            "M",
-            "L",
-            "XL",
-            "XXL"
-        ]:
+            selected_size_names = list(
+                size_stock.keys()
+            )
 
-            # --------------------------------------------------
-            # Selected size
-            # --------------------------------------------------
+            for size, stock in size_stock.items():
 
-            if size in size_stock:
-            
                 ProductSize.objects.update_or_create(
                     product=product,
                     size=size,
                     defaults={
-                        "stock": size_stock[size],
-                        "is_available": size_stock[size] > 0,
+                        "stock": stock,
+                        "is_available": stock > 0,
                     }
                 )
 
+            ProductSize.objects.filter(
+                product=product
+            ).exclude(
+                size__in=selected_size_names
+            ).delete()
 
-            # --------------------------------------------------
-            # Unselected size
-            # --------------------------------------------------
+        else:
 
-            else:
-
-                ProductSize.objects.filter(
-                    product=product,
-                    size=size
-                ).delete()
+            ProductSize.objects.filter(
+                product=product
+            ).delete()
 
 
         # ======================================================
@@ -1454,32 +1488,40 @@ def edit_product_page(request, id):
     # REFRESH EXISTING SIZES
     # ==========================================================
 
+    # ======================================================
+    # EXISTING PRODUCT SIZE STOCK
+    # ======================================================
     existing_sizes = {
         item.size: item
         for item in product.sizes.all()
     }
-
-
-    # ==========================================================
-    # CONTEXT
-    # ==========================================================
-
-    context = {
-
-        "product": product,
-
-        "page_title": "Products",
-
-        "categories": categories,
-
-        "existing_sizes": existing_sizes,
-
-        "secondary_image": secondary_image,
-
-        "gallery_images": gallery_images,
-
+    existing_size_stock = {
+        item.size: item.stock
+        for item in product.sizes.all()
     }
-
+    # ======================================================
+    # CATEGORY AVAILABLE SIZES
+    # ======================================================
+    category_sizes = {
+        category.id: list(
+            category.available_sizes.values("id", "name")
+        )
+        for category in categories
+        if category.has_sizes
+    }
+    # ======================================================
+    # PAGE CONTEXT
+    # ======================================================
+    context = {
+        "product": product,
+        "page_title": "Products",
+        "categories": categories,
+        "existing_sizes": existing_sizes,
+        "existing_size_stock": existing_size_stock,
+        "category_sizes": category_sizes,
+        "secondary_image": secondary_image,
+        "gallery_images": gallery_images,
+    }
 
     # ==========================================================
     # RENDER
@@ -1582,31 +1624,112 @@ def categories_page(request):
         context
     )
 
+
+
+def save_category_with_sizes(form, request, category=None):
+
+    has_sizes = form.cleaned_data.get("has_sizes", False)
+
+    sizes = [
+        size.strip()
+        for size in request.POST.getlist("sizes")
+        if size.strip()
+    ]
+
+    # Require at least one size
+    if has_sizes and not sizes:
+        form.add_error(None, "Please add at least one size.")
+        return False
+
+    # Validate size length
+    if any(len(size) > 30 for size in sizes):
+        form.add_error(None, "Each size must be within 30 characters.")
+        return False
+
+    # Prevent duplicate sizes (case-insensitive)
+    normalized_sizes = [size.casefold() for size in sizes]
+
+    if len(normalized_sizes) != len(set(normalized_sizes)):
+        form.add_error(None, "Duplicate sizes are not allowed.")
+        return False
+
+    if category:
+
+        product_sizes = ProductSize.objects.filter(
+            product__category=category
+        )
+
+        # Prevent disabling sizes when products have size stock
+        if not has_sizes and product_sizes.exists():
+            form.add_error(
+                "has_sizes",
+                "Sizes cannot be disabled because products in this category already have size stock."
+            )
+            return False
+
+        existing_sizes = set(
+            category.available_sizes.values_list("name", flat=True)
+        )
+
+        removed_sizes = existing_sizes - set(sizes)
+
+        # Prevent deleting sizes used by existing products
+        if removed_sizes and product_sizes.filter(
+            size__in=removed_sizes
+        ).exists():
+            form.add_error(
+                None,
+                "Some sizes are already used by products and cannot be removed."
+            )
+            return False
+
+    with transaction.atomic():
+
+        category = form.save()
+
+        if has_sizes:
+
+            category.available_sizes.exclude(
+                name__in=sizes
+            ).delete()
+
+            for size in sizes:
+                CategorySize.objects.get_or_create(
+                    category=category,
+                    name=size
+                )
+
+        else:
+            category.available_sizes.all().delete()
+
+    return True
+
+
 def add_category(request):
 
-    if request.method == 'POST':
+    if request.method == "POST":
 
         form = CategoryForm(request.POST, request.FILES)
 
         if form.is_valid():
-            form.save()
 
-            return redirect('categories_page')
+            if save_category_with_sizes(form, request):
+                return redirect("categories_page")
 
     else:
         form = CategoryForm()
 
-
     context = {
-        'form': form,
-        'page_title' : "Categories"
+        "form": form,
+        "page_title": "Categories"
     }
 
     return render(
         request,
-        'admin_dashboard/add_categories.html',
+        "admin_dashboard/add_categories.html",
         context
     )
+
 
 def edit_category(request, id):
 
@@ -1621,14 +1744,14 @@ def edit_category(request, id):
         )
 
         if form.is_valid():
-            form.save()
 
-            messages.success(
-                request,
-                "Category updated successfully."
-            )
+            if save_category_with_sizes(form, request, category):
+                messages.success(
+                    request,
+                    "Category updated successfully."
+                )
 
-            return redirect("categories_page")
+                return redirect("categories_page")
 
     else:
         form = CategoryForm(instance=category)
@@ -1644,7 +1767,6 @@ def edit_category(request, id):
         "admin_dashboard/edit_categories.html",
         context
     )
-
 
 @require_POST
 def delete_category(request, id):
@@ -2615,6 +2737,7 @@ def complete_return_exchange(request, request_id):
     )
 
 
+
 def inventory_page(request):
 
     search_query = request.GET.get("search", "").strip()
@@ -2624,7 +2747,10 @@ def inventory_page(request):
     products = (
         ProductsModel.objects
         .select_related("category")
-        .prefetch_related("sizes")
+        .prefetch_related(
+            "sizes",
+            "category__available_sizes"
+        )
         .order_by("-updated_at")
     )
 
@@ -2632,22 +2758,42 @@ def inventory_page(request):
 
     for product in products:
 
-        size_stock = {
-            "M": 0,
-            "L": 0,
-            "XL": 0,
-            "XXL": 0,
-        }
+        # -----------------------------------------
+        # DYNAMIC SIZE STOCK
+        # -----------------------------------------
 
-        for size in product.sizes.all():
+        product_sizes = []
+        size_stock_map = {}
 
-            if size.size in size_stock:
-                size_stock[size.size] = size.stock
+        if product.category and product.category.has_sizes:
 
-        total_stock = sum(size_stock.values())
+            existing_stock = {
+                item.size: item.stock
+                for item in product.sizes.all()
+            }
+
+            for category_size in product.category.available_sizes.all():
+
+                size_name = category_size.name
+                stock_value = existing_stock.get(size_name, 0)
+
+                product_sizes.append({
+                    "id": category_size.id,
+                    "name": size_name,
+                    "stock": stock_value,
+                })
+
+                size_stock_map[size_name] = stock_value
+
+            total_stock = sum(
+                item["stock"] for item in product_sizes
+            )
+
+        else:
+            total_stock = product.stock
 
         # -----------------------------------------
-        # Inventory status
+        # INVENTORY STATUS
         # -----------------------------------------
 
         if total_stock == 0:
@@ -2660,6 +2806,7 @@ def inventory_page(request):
             inventory_status = "in-stock"
 
         inventory_products.append({
+
             "id": product.id,
             "name": product.name,
             "product_code": product.product_code,
@@ -2676,44 +2823,88 @@ def inventory_page(request):
                 else ""
             ),
 
-            "M": size_stock["M"],
-            "L": size_stock["L"],
-            "XL": size_stock["XL"],
-            "XXL": size_stock["XXL"],
+            "has_sizes": (
+                product.category.has_sizes
+                if product.category
+                else False
+            ),
+
+            "sizes": product_sizes,
+
+            "general_stock": (
+                product.stock
+                if not (
+                    product.category
+                    and product.category.has_sizes
+                )
+                else 0
+            ),
+
+            # Temporary compatibility with old template
+            "M": size_stock_map.get("M", 0),
+            "L": size_stock_map.get("L", 0),
+            "XL": size_stock_map.get("XL", 0),
+            "XXL": size_stock_map.get("XXL", 0),
 
             "total": total_stock,
-
             "status": inventory_status,
-
             "updated_at": product.updated_at,
         })
 
     all_inventory_products = inventory_products
 
+    # -----------------------------------------
+    # SEARCH FILTER
+    # -----------------------------------------
+
     if search_query:
+
         search_value = search_query.lower()
+
         inventory_products = [
             product
             for product in inventory_products
             if (
                 search_value in (product["name"] or "").lower()
-                or search_value in (product["product_code"] or "").lower()
+                or search_value in (
+                    product["product_code"] or ""
+                ).lower()
             )
         ]
 
-    if status_filter in ["in-stock", "low-stock", "out-of-stock"]:
+    # -----------------------------------------
+    # STOCK STATUS FILTER
+    # -----------------------------------------
+
+    if status_filter in [
+        "in-stock",
+        "low-stock",
+        "out-of-stock"
+    ]:
+
         inventory_products = [
             product
             for product in inventory_products
             if product["status"] == status_filter
         ]
 
+    # -----------------------------------------
+    # CATEGORY FILTER
+    # -----------------------------------------
+
     if category_filter and category_filter != "all":
+
         inventory_products = [
             product
             for product in inventory_products
-            if (product["category"] or "").lower() == category_filter.lower()
+            if (
+                product["category"] or ""
+            ).lower() == category_filter.lower()
         ]
+
+    # -----------------------------------------
+    # PAGINATION
+    # -----------------------------------------
 
     pagination = paginate_queryset(
         request,
@@ -2724,20 +2915,18 @@ def inventory_page(request):
     inventory_products = pagination["page_obj"].object_list
 
     # -----------------------------------------
-    # Unique Inventory Categories
+    # INVENTORY CATEGORIES
     # -----------------------------------------
-    
+
     categories = (
         Category.objects
-        .filter(
-            products__isnull=False
-        )
+        .filter(products__isnull=False)
         .distinct()
         .order_by("name")
     )
 
     # -----------------------------------------
-    # Summary
+    # SUMMARY
     # -----------------------------------------
 
     total_products = len(all_inventory_products)
@@ -2768,6 +2957,7 @@ def inventory_page(request):
         "page_obj": pagination["page_obj"],
         "query_string": pagination["query_string"],
         "page_numbers": pagination["page_numbers"],
+
         "search_query": search_query,
         "status_filter": status_filter,
         "category_filter": category_filter,
@@ -2786,7 +2976,6 @@ def inventory_page(request):
         context
     )
 
-
 # =========================================================
 # INVENTORY - UPDATE STOCK
 # =========================================================
@@ -2795,73 +2984,18 @@ def inventory_page(request):
 def update_inventory_stock(request):
 
     if request.method != "POST":
-        return JsonResponse(
-            {
-                "success": False,
-                "message": "Invalid request method."
-            },
-            status=405
-        )
+        return JsonResponse({
+            "success": False,
+            "message": "Invalid request method."
+        }, status=405)
 
     product_id = request.POST.get("product_id")
 
     if not product_id:
-        return JsonResponse(
-            {
-                "success": False,
-                "message": "Product ID is required."
-            },
-            status=400
-        )
-
-    # -----------------------------------------------------
-    # STOCK VALUES
-    # -----------------------------------------------------
-
-    sizes = ["M", "L", "XL", "XXL"]
-    size_stock = {}
-
-    for size in sizes:
-
-        raw_value = request.POST.get(
-            f"stock_{size}"
-        )
-
-        if raw_value in (None, ""):
-            raw_value = "0"
-
-        try:
-            value = int(raw_value)
-
-        except (ValueError, TypeError):
-
-            return JsonResponse(
-                {
-                    "success": False,
-                    "message": f"Invalid stock value for size {size}."
-                },
-                status=400
-            )
-
-        if value < 0:
-
-            return JsonResponse(
-                {
-                    "success": False,
-                    "message": f"Stock cannot be negative for size {size}."
-                },
-                status=400
-            )
-
-        size_stock[size] = value
-
-    total_stock = sum(
-        size_stock.values()
-    )
-
-    # -----------------------------------------------------
-    # DATABASE UPDATE
-    # -----------------------------------------------------
+        return JsonResponse({
+            "success": False,
+            "message": "Product ID is required."
+        }, status=400)
 
     try:
 
@@ -2870,119 +3004,200 @@ def update_inventory_stock(request):
             product = (
                 ProductsModel.objects
                 .select_for_update()
+                .select_related("category")
                 .get(id=product_id)
             )
 
-            # ---------------------------------------------
-            # UPDATE PRODUCT SIZE STOCK
-            # ---------------------------------------------
+            # -----------------------------------------
+            # SIZE-BASED PRODUCT
+            # -----------------------------------------
 
-            for size in sizes:
+            if product.category and product.category.has_sizes:
 
-                stock_value = size_stock[size]
-
-                product_size, created = (
-                    ProductSize.objects.get_or_create(
-                        product=product,
-                        size=size,
-                        defaults={
-                            "stock": stock_value,
-                            "is_available": stock_value > 0,
-                        }
-                    )
+                category_sizes = list(
+                    CategorySize.objects.filter(
+                        category=product.category
+                    ).order_by("id")
                 )
 
-                if not created:
+                if not category_sizes:
+                    return JsonResponse({
+                        "success": False,
+                        "message": "No sizes configured for this category."
+                    }, status=400)
 
-                    product_size.stock = stock_value
-                    product_size.is_available = (
-                        stock_value > 0
+                existing_sizes = {
+                    item.size: item
+                    for item in ProductSize.objects.filter(
+                        product=product
+                    )
+                }
+
+                size_data = []
+                total_stock = 0
+
+                for category_size in category_sizes:
+
+                    size_name = category_size.name
+
+                    raw_value = request.POST.get(
+                        f"stock_{category_size.id}"
                     )
 
-                    product_size.save(
-                        update_fields=[
+                    if raw_value in (None, ""):
+                        raw_value = "0"
+
+                    try:
+                        stock_value = int(raw_value)
+                    except (ValueError, TypeError):
+                        return JsonResponse({
+                            "success": False,
+                            "message": f"Invalid stock value for size {size_name}."
+                        }, status=400)
+
+                    if stock_value < 0:
+                        return JsonResponse({
+                            "success": False,
+                            "message": f"Stock cannot be negative for size {size_name}."
+                        }, status=400)
+
+                    product_size = existing_sizes.get(size_name)
+
+                    if product_size:
+
+                        product_size.stock = stock_value
+                        product_size.is_available = stock_value > 0
+
+                        product_size.save(update_fields=[
                             "stock",
                             "is_available",
-                            "updated_at",
-                        ]
-                    )
+                            "updated_at"
+                        ])
 
-            # ---------------------------------------------
-            # UPDATE PRODUCT TOTAL STOCK
-            # ---------------------------------------------
+                    else:
 
-            product.stock = total_stock
+                        ProductSize.objects.create(
+                            product=product,
+                            size=size_name,
+                            stock=stock_value,
+                            is_available=stock_value > 0
+                        )
 
-            product.save()
+                    size_data.append({
+                        "id": category_size.id,
+                        "name": size_name,
+                        "stock": stock_value,
+                    })
+
+                    total_stock += stock_value
+
+                # Remove sizes no longer configured in category
+                valid_size_names = {
+                    item.name for item in category_sizes
+                }
+
+                ProductSize.objects.filter(
+                    product=product
+                ).exclude(
+                    size__in=valid_size_names
+                ).delete()
+
+                product.stock = total_stock
+                product.save(update_fields=[
+                    "stock",
+                    "updated_at"
+                ])
+
+                has_sizes = True
+                general_stock = 0
+
+            # -----------------------------------------
+            # NO-SIZE PRODUCT
+            # -----------------------------------------
+
+            else:
+
+                raw_value = request.POST.get("general_stock")
+
+                if raw_value in (None, ""):
+                    return JsonResponse({
+                        "success": False,
+                        "message": "General stock is required."
+                    }, status=400)
+
+                try:
+                    total_stock = int(raw_value)
+                except (ValueError, TypeError):
+                    return JsonResponse({
+                        "success": False,
+                        "message": "Invalid general stock value."
+                    }, status=400)
+
+                if total_stock < 0:
+                    return JsonResponse({
+                        "success": False,
+                        "message": "Stock cannot be negative."
+                    }, status=400)
+
+                product.stock = total_stock
+                product.save(update_fields=[
+                    "stock",
+                    "updated_at"
+                ])
+
+                size_data = []
+                has_sizes = False
+                general_stock = total_stock
+
+            # -----------------------------------------
+            # STATUS
+            # -----------------------------------------
+
+            if total_stock == 0:
+                inventory_status = "out-of-stock"
+
+            elif total_stock <= 5:
+                inventory_status = "low-stock"
+
+            else:
+                inventory_status = "in-stock"
 
     except ProductsModel.DoesNotExist:
 
-        return JsonResponse(
-            {
-                "success": False,
-                "message": "Product not found."
-            },
-            status=404
-        )
+        return JsonResponse({
+            "success": False,
+            "message": "Product not found."
+        }, status=404)
 
     except Exception as error:
 
-        print(
-            "Inventory update error:",
-            error
-        )
+        print("Inventory update error:", error)
 
-        return JsonResponse(
-            {
-                "success": False,
-                "message": "Unable to update inventory."
-            },
-            status=500
-        )
+        return JsonResponse({
+            "success": False,
+            "message": "Unable to update inventory."
+        }, status=500)
 
-    # -----------------------------------------------------
-    # INVENTORY STATUS
-    # -----------------------------------------------------
-
-    if total_stock == 0:
-
-        inventory_status = "out-of-stock"
-
-    elif total_stock <= 5:
-
-        inventory_status = "low-stock"
-
-    else:
-
-        inventory_status = "in-stock"
-
-    # -----------------------------------------------------
+    # -----------------------------------------
     # RESPONSE
-    # -----------------------------------------------------
+    # -----------------------------------------
 
-    return JsonResponse(
-        {
-            "success": True,
-            "message": "Stock updated successfully.",
+    return JsonResponse({
+        "success": True,
+        "message": "Stock updated successfully.",
 
-            "product_id": product.id,
-            "product_name": product.name,
+        "product_id": product.id,
+        "product_name": product.name,
 
-            "M": size_stock["M"],
-            "L": size_stock["L"],
-            "XL": size_stock["XL"],
-            "XXL": size_stock["XXL"],
+        "has_sizes": has_sizes,
+        "sizes": size_data,
+        "general_stock": general_stock,
 
-            "total": total_stock,
+        "total": total_stock,
+        "status": inventory_status,
 
-            "status": inventory_status,
-
-            "updated_at": product.updated_at.strftime(
-                "%d %b %Y"
-            ),
-        }
-    )
-
+        "updated_at": product.updated_at.strftime("%d %b %Y"),
+    })
 # =========================================================
 # COUPON MANAGEMENT
 # =========================================================

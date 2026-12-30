@@ -225,8 +225,9 @@ class CartItem(models.Model):
     )
 
     size = models.CharField(
-        max_length=10,
-        choices=ProductSize.SIZE_CHOICES
+        max_length=30,
+        blank=True,
+        default=""
     )
 
     quantity = models.PositiveIntegerField(
@@ -603,7 +604,9 @@ class OrderItem(models.Model):
     )
 
     size = models.CharField(
-        max_length=10
+        max_length=30,
+        blank=True,
+        default=""
     )
 
     quantity = models.PositiveIntegerField(

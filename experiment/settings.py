@@ -34,7 +34,7 @@ CLOUDINARY_STORAGE = {
 
 SECRET_KEY = config("SECRET_KEY")
 
-DEBUG=False
+DEBUG=True
 # ==========================================
 # SAFALOOM EMAIL CONFIGURATION
 # ==========================================

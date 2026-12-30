@@ -399,7 +399,11 @@
 
 
 .size-btn:hover {
-    border-color: #111;
+    background: var(--cart-button);
+
+    border-color: var(--background-color);
+
+    color: var(--opposite-text);
 }
 
 
@@ -413,11 +417,11 @@
 
 
 .size-btn.size-disabled {
-    color: var(--small-text);
+    color: #ff87874b;
 
     background: var(--size-box);
 
-    border-color: #ddd;
+    border-color: #ff87874b;
 
     text-decoration: line-through;
 
@@ -1237,4 +1241,35 @@
     .policy-row {
         gap: 10px;
     }
+}
+
+/* =========================================
+   QUANTITY STOCK VALIDATION
+========================================= */
+
+.quantity-stock-error {
+    margin: 12px 0 0;
+    padding: 11px 14px;
+
+    color: #ff7777;
+    background: rgba(220, 38, 38, 0.08);
+
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    border-left: 3px solid #ef4444;
+
+    border-radius: 6px;
+
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.6;
+}
+
+.quantity-stock-error[style*="display: none"] {
+    display: none !important;
+}
+
+.add-cart-btn:disabled,
+.buy-now-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }

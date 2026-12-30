@@ -9,11 +9,6 @@ class ProductForm(forms.ModelForm):
         model = ProductsModel
         fields = "__all__"
 
-
-
-
-
-
 class CategoryForm(forms.ModelForm):
 
     class Meta:
@@ -23,6 +18,7 @@ class CategoryForm(forms.ModelForm):
             'name',
             'description',
             'image',
+            'has_sizes',
             'is_active',
         ]
 
@@ -38,6 +34,9 @@ class CategoryForm(forms.ModelForm):
                 'rows': 4,
             }),
 
+            'has_sizes': forms.CheckboxInput(attrs={
+                'class': 'form-check-input',
+            }),
 
             'image': forms.FileInput(
                 attrs={

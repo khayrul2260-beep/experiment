@@ -130,147 +130,95 @@
                             <span class="cart-product-code">
                                 {{ item.product.product_code }}
                             </span>
-
-
-                            <div class="cart-product-meta">
-
-                                <div class="meta-item">
-
-                                    <!-- SIZE SELECTOR -->
-
-                                    <div class="cart-size-selector">
-
-                                        <span class="cart-size-label">
-                                            SIZE
-                                        </span>
-
-                                        <form
-                                            method="POST"
-                                            action="{% if is_guest_cart %}{% url 'guest_update_cart_size' item.key %}{% else %}{% url 'update_cart_size' item.id %}{% endif %}"
-                                            class="cart-size-form"
-                                        >
-
-                                            {% csrf_token %}
-
-                                            <select
-                                                name="size_id"
-                                                class="cart-size-select"
-                                                onchange="this.form.submit()"
+                            <div class="cart-product-meta {% if not item.product.category.has_sizes %}cart-product-meta-no-size{% endif %}">
+                                {% if item.product.category.has_sizes %}
+                                    <div class="meta-item">
+                                        <!-- SIZE SELECTOR -->
+                                        <div class="cart-size-selector">
+                                            <span class="cart-size-label">SIZE</span>
+                                            <form
+                                                method="POST"
+                                                action="{% if is_guest_cart %}{% url 'guest_update_cart_size' item.key %}{% else %}{% url 'update_cart_size' item.id %}{% endif %}"
+                                                class="cart-size-form"
                                             >
-
-                                                {% for product_size in item.product.sizes.all %}
-
-                                                    {% if product_size.is_available and product_size.stock > 0 %}
-
-                                                        <option
-                                                            value="{{ product_size.id }}"
-                                                            {% if product_size.size == item.size %}
-                                                                selected
-                                                            {% endif %}
-                                                        >
-                                                            {{ product_size.size }}
-                                                        </option>
-
-                                                    {% endif %}
-
-                                                {% endfor %}
-
-                                            </select>
-
-                                        </form>
-
-                                    </div>
-
-
-                                    <!-- ADD ANOTHER SIZE -->
-
-                                    <div class="add-another-size">
-
-                                        <button
-                                            type="button"
-                                            class="add-another-size-btn"
-                                            onclick="toggleAnotherSize('{% if is_guest_cart %}{{ item.key }}{% else %}{{ item.id }}{% endif %}')"
-                                        >
-                                            + ANOTHER
-                                        </button>
-
-
-                                        <form
-                                            method="POST"
-                                            action="{% if is_guest_cart %}{% url 'guest_add_another_size' item.key %}{% else %}{% url 'add_another_size' item.id %}{% endif %}"
-                                            class="another-size-form"
-                                            id="another-size-form-{% if is_guest_cart %}{{ item.key }}{% else %}{{ item.id }}{% endif %}"
-                                        >
-
-                                            {% csrf_token %}
-
-                                            <select
-                                                name="size_id"
-                                                class="another-size-select"
-                                                required
-                                            >
-
-                                                <option value="">
-                                                    SELECT SIZE
-                                                </option>
-
-                                                {% for product_size in item.product.sizes.all %}
-
-                                                    {% if product_size.is_available and product_size.stock > 0 %}
-
-                                                        <option
-                                                            value="{{ product_size.id }}"
-                                                        >
-                                                            {{ product_size.size }}
-                                                        </option>
-
-                                                    {% endif %}
-
-                                                {% endfor %}
-
-                                            </select>
-
-
-                                            <input
-                                                type="number"
-                                                name="quantity"
-                                                value="1"
-                                                min="1"
-                                                class="another-size-quantity"
-                                            >
-
-
+                                                {% csrf_token %}
+                                                <select
+                                                    name="size_id"
+                                                    class="cart-size-select"
+                                                    onchange="this.form.submit()"
+                                                >
+                                                    {% for product_size in item.product.sizes.all %}
+                                                        {% if product_size.is_available and product_size.stock > 0 %}
+                                                            <option
+                                                                value="{{ product_size.id }}"
+                                                                {% if product_size.size == item.size %}selected{% endif %}
+                                                            >
+                                                                {{ product_size.size }}
+                                                            </option>
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                </select>
+                                            </form>
+                                        
+                                        </div>
+                                    
+                                        <!-- ADD ANOTHER SIZE -->
+                                    
+                                        <div class="add-another-size">
+                                        
                                             <button
-                                                type="submit"
-                                                class="another-size-submit"
+                                                type="button"
+                                                class="add-another-size-btn"
+                                                onclick="toggleAnotherSize('{% if is_guest_cart %}{{ item.key }}{% else %}{{ item.id }}{% endif %}')"
                                             >
-                                                ADD
+                                                + ANOTHER
                                             </button>
-
-                                        </form>
-
+                                        
+                                            <form
+                                                method="POST"
+                                                action="{% if is_guest_cart %}{% url 'guest_add_another_size' item.key %}{% else %}{% url 'add_another_size' item.id %}{% endif %}"
+                                                class="another-size-form"
+                                                id="another-size-form-{% if is_guest_cart %}{{ item.key }}{% else %}{{ item.id }}{% endif %}"
+                                            >
+                                                {% csrf_token %}
+                                        
+                                                <select name="size_id" class="another-size-select" required>
+                                                    <option value="">SELECT SIZE</option>
+                                                
+                                                    {% for product_size in item.product.sizes.all %}
+                                                        {% if product_size.is_available and product_size.stock > 0 %}
+                                                            <option value="{{ product_size.id }}">
+                                                                {{ product_size.size }}
+                                                            </option>
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                </select>
+                                            
+                                                <input
+                                                    type="number"
+                                                    name="quantity"
+                                                    value="1"
+                                                    min="1"
+                                                    class="another-size-quantity"
+                                                >
+                                            
+                                                <button type="submit" class="another-size-submit">
+                                                    ADD
+                                                </button>
+                                            </form>
+                                        
+                                        </div>
+                                    
                                     </div>
-
-                                </div>
-
-
-                                <div class="meta-divider"></div>
-
-
+                                
+                                {% endif %}
+                                
                                 <div class="meta-item">
-
-                                    <span>
-                                        UNIT PRICE
-                                    </span>
-
-                                    <strong>
-                                        ৳{{ item.unit_price|floatformat:0 }}
-                                    </strong>
-
+                                    <span>UNIT PRICE</span>
+                                    <strong>৳{{ item.unit_price|floatformat:0 }}</strong>
                                 </div>
-
+                            
                             </div>
-
 
                             <!-- MOBILE / DESKTOP PRICE -->
 

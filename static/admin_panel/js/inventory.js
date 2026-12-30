@@ -1,3 +1,4 @@
+
 document.addEventListener("DOMContentLoaded", () => {
   "use strict";
 
@@ -7,88 +8,41 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const searchInput = document.getElementById("inventorySearch");
   const stockFilter = document.getElementById("stockStatusFilter");
-  const categoryFilter = document.getElementById(
-    "inventoryCategoryFilter"
-  );
+  const categoryFilter = document.getElementById("inventoryCategoryFilter");
+  const filterForm = document.getElementById("inventoryFilters");
+  const refreshButton = document.getElementById("inventoryRefreshBtn");
 
-  const refreshButton = document.getElementById(
-    "inventoryRefreshBtn"
-  );
+  const modal = document.getElementById("inventoryStockModal");
+  const modalOverlay = modal?.querySelector(".inventory-modal-overlay");
+  const modalClose = document.getElementById("inventoryModalClose");
+  const modalCancel = document.getElementById("inventoryModalCancel");
+  const modalSave = document.getElementById("inventoryModalSave");
 
-  const modal = document.getElementById(
-    "inventoryStockModal"
-  );
+  const modalProductName = document.getElementById("inventoryModalProductName");
+  const modalTotal = document.getElementById("inventoryModalTotal");
 
-  const modalOverlay = modal
-    ? modal.querySelector(".inventory-modal-overlay")
-    : null;
+  const stockInputGrid = document.getElementById("inventoryStockInputGrid");
+  const generalStockField = document.getElementById("inventoryGeneralStockField");
+  const generalStockInput = document.getElementById("inventoryGeneralStockInput");
+  const modalNote = document.getElementById("inventoryModalNote");
 
-  const modalClose = document.getElementById(
-    "inventoryModalClose"
-  );
-
-  const modalCancel = document.getElementById(
-    "inventoryModalCancel"
-  );
-
-  const modalSave = document.getElementById(
-    "inventoryModalSave"
-  );
-
-  const modalProductName = document.getElementById(
-    "inventoryModalProductName"
-  );
-
-  const modalTotal = document.getElementById(
-    "inventoryModalTotal"
-  );
-
-  const stockM = document.getElementById(
-    "stockSizeM"
-  );
-
-  const stockL = document.getElementById(
-    "stockSizeL"
-  );
-
-  const stockXL = document.getElementById(
-    "stockSizeXL"
-  );
-
-  const stockXXL = document.getElementById(
-    "stockSizeXXL"
-  );
-
-  const tableBody = document.getElementById(
-    "inventoryTableBody"
-  );
-
-  const emptyState = document.getElementById(
-    "inventoryEmptyState"
-  );
-
-  const mobileList = document.getElementById(
-    "inventoryMobileList"
-  );
-
+  const emptyState = document.getElementById("inventoryEmptyState");
 
   /* =========================================================
      STATE
   ========================================================= */
 
   let activeProductId = null;
-
   let activeProductRow = null;
-
   let activeMobileCard = null;
-
+  let activeStockData = null;
+  let searchTimer = null;
 
   /* =========================================================
      CSRF
   ========================================================= */
 
   function getCSRFToken() {
-
     const csrfInput = document.querySelector(
       "#inventoryCsrfForm input[name='csrfmiddlewaretoken']"
     );
@@ -100,86 +54,80 @@ document.addEventListener("DOMContentLoaded", () => {
     const cookies = document.cookie.split(";");
 
     for (let cookie of cookies) {
-
       cookie = cookie.trim();
 
       if (cookie.startsWith("csrftoken=")) {
-
         return decodeURIComponent(
           cookie.substring("csrftoken=".length)
         );
-
       }
     }
 
     return "";
   }
 
-
   /* =========================================================
-     STATUS
+     STOCK STATUS
   ========================================================= */
 
   function getStockStatus(total) {
-
     total = Number(total) || 0;
 
-    if (total === 0) {
-      return "out-of-stock";
-    }
-
-    if (total <= 5) {
-      return "low-stock";
-    }
+    if (total === 0) return "out-of-stock";
+    if (total <= 5) return "low-stock";
 
     return "in-stock";
   }
 
-
   function getStatusLabel(status) {
-
-    if (status === "in-stock") {
-      return "In Stock";
-    }
-
-    if (status === "low-stock") {
-      return "Low Stock";
-    }
+    if (status === "in-stock") return "In Stock";
+    if (status === "low-stock") return "Low Stock";
 
     return "Out of Stock";
   }
 
+  function updateStatusElement(element, status) {
+    if (!element) return;
+
+    element.className = "inventory-status";
+    element.classList.add(`status-${status}`);
+    element.textContent = getStatusLabel(status);
+  }
 
   /* =========================================================
-     MODAL TOTAL
+     STOCK INPUT HELPERS
   ========================================================= */
 
   function getInputValue(input) {
+    if (!input) return 0;
 
-    if (!input) {
+    const value = Number.parseInt(input.value, 10);
+
+    if (Number.isNaN(value) || value < 0) {
       return 0;
     }
 
-    const value = parseInt(
-      input.value,
-      10
-    );
-
-    if (Number.isNaN(value)) {
-      return 0;
-    }
-
-    return Math.max(0, value);
+    return value;
   }
 
+  function getDynamicStockInputs() {
+    if (!stockInputGrid) return [];
+
+    return Array.from(
+      stockInputGrid.querySelectorAll(".inventory-dynamic-stock-input")
+    );
+  }
 
   function calculateModalTotal() {
+    let total = 0;
 
-    const total =
-      getInputValue(stockM) +
-      getInputValue(stockL) +
-      getInputValue(stockXL) +
-      getInputValue(stockXXL);
+    if (generalStockField && generalStockField.style.display !== "none") {
+      total = getInputValue(generalStockInput);
+    } else {
+      getDynamicStockInputs().forEach((input) => {
+        total += getInputValue(input);
+      });
+    }
 
     if (modalTotal) {
       modalTotal.textContent = total;
@@ -188,777 +136,485 @@ document.addEventListener("DOMContentLoaded", () => {
     return total;
   }
 
-
-  /* =========================================================
-     INPUT VALIDATION
-  ========================================================= */
-
   function normalizeStockInput(input) {
+    if (!input) return;
 
-    if (!input) {
-      return;
-    }
-
-    let value = parseInt(
-      input.value,
-      10
-    );
+    let value = Number.parseInt(input.value, 10);
 
     if (Number.isNaN(value) || value < 0) {
       value = 0;
     }
 
     input.value = value;
-
     calculateModalTotal();
   }
 
+  /* =========================================================
+     CREATE DYNAMIC SIZE INPUT
+  ========================================================= */
 
-  [stockM, stockL, stockXL, stockXXL]
-    .forEach((input) => {
+  function createSizeInput(size) {
+    const field = document.createElement("div");
+    field.className = "inventory-stock-field";
 
-      if (!input) {
-        return;
+    const label = document.createElement("label");
+    label.textContent = `Size ${size.name}`;
+
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = "0";
+    input.step = "1";
+    input.inputMode = "numeric";
+    input.value = Number(size.stock) || 0;
+    input.name = `stock_${size.id}`;
+    input.dataset.sizeId = size.id;
+    input.className = "inventory-dynamic-stock-input";
+    input.setAttribute("aria-label", `Stock for size ${size.name}`);
+
+    label.htmlFor = `inventoryStockSize${size.id}`;
+    input.id = `inventoryStockSize${size.id}`;
+
+    field.appendChild(label);
+    field.appendChild(input);
+
+    return field;
+  }
+
+  /* =========================================================
+     GET PRODUCT STOCK DATA
+  ========================================================= */
+
+  function getProductStockData(button) {
+    let dataElement = null;
+
+    if (button.closest(".inventory-mobile-card")) {
+      const card = button.closest(".inventory-mobile-card");
+      dataElement = card.querySelector(".inventory-stock-data");
+    } else {
+      const row = button.closest(".inventory-row");
+      const dataRow = row?.nextElementSibling;
+
+      if (dataRow?.classList.contains("inventory-stock-data-row")) {
+        dataElement = dataRow.querySelector(".inventory-stock-data");
       }
+    }
 
-      input.addEventListener(
-        "input",
-        () => {
-          normalizeStockInput(input);
-        }
-      );
+    if (!dataElement) {
+      return null;
+    }
 
-      input.addEventListener(
-        "change",
-        () => {
-          normalizeStockInput(input);
-        }
-      );
+    const hasSizes = dataElement.dataset.hasSizes === "true";
 
-    });
+    const sizes = Array.from(
+      dataElement.querySelectorAll("[data-size-id]")
+    ).map((element) => ({
+      id: element.dataset.sizeId,
+      name: element.dataset.sizeName,
+      stock: Number(element.dataset.stock) || 0
+    }));
 
+    return {
+      hasSizes,
+      sizes,
+      generalStock: Number(dataElement.dataset.generalStock) || 0
+    };
+  }
 
   /* =========================================================
      OPEN MODAL
   ========================================================= */
 
   function openStockModal(button) {
+    if (!button || !modal) return;
 
-    if (!button || !modal) {
+    activeProductId = button.dataset.productId || null;
+
+    activeProductRow = document.querySelector(
+      `.inventory-row[data-product-id="${activeProductId}"]`
+    );
+
+    activeMobileCard = document.querySelector(
+      `.inventory-mobile-card[data-product-id="${activeProductId}"]`
+    );
+
+    activeStockData = getProductStockData(button);
+
+    if (!activeProductId || !activeStockData) {
+      showInventoryMessage(
+        "Unable to load product stock information.",
+        "error"
+      );
       return;
     }
 
-    activeProductId =
-      button.dataset.productId || null;
-
-
-    activeProductRow =
-      document.querySelector(
-        `.inventory-row[data-product-id="${activeProductId}"]`
-      );
-
-
-    activeMobileCard =
-      document.querySelector(
-        `.inventory-mobile-card[data-product-id="${activeProductId}"]`
-      );
-
-
-    const productName =
+    modalProductName.textContent =
       button.dataset.productName || "Product";
 
+    stockInputGrid.innerHTML = "";
 
-    const valueM =
-      parseInt(
-        button.dataset.stockM || "0",
-        10
-      ) || 0;
+    if (activeStockData.hasSizes) {
+      generalStockField.style.display = "none";
+      stockInputGrid.style.display = "grid";
 
-    const valueL =
-      parseInt(
-        button.dataset.stockL || "0",
-        10
-      ) || 0;
+      if (activeStockData.sizes.length === 0) {
+        const message = document.createElement("p");
+        message.className = "inventory-no-stock-config";
+        message.textContent = "No sizes are configured for this category.";
+        stockInputGrid.appendChild(message);
+      } else {
+        activeStockData.sizes.forEach((size) => {
+          stockInputGrid.appendChild(createSizeInput(size));
+        });
+      }
 
-    const valueXL =
-      parseInt(
-        button.dataset.stockXl || "0",
-        10
-      ) || 0;
+      modalNote.textContent =
+        "Stock is managed separately for each configured size. Total stock is calculated automatically.";
+    } else {
+      stockInputGrid.style.display = "none";
+      generalStockField.style.display = "block";
 
-    const valueXXL =
-      parseInt(
-        button.dataset.stockXxl || "0",
-        10
-      ) || 0;
+      generalStockInput.value = activeStockData.generalStock;
 
-
-    modalProductName.textContent =
-      productName;
-
-
-    stockM.value = valueM;
-    stockL.value = valueL;
-    stockXL.value = valueXL;
-    stockXXL.value = valueXXL;
-
+      modalNote.textContent =
+        "This product does not use sizes. Update its total available stock.";
+    }
 
     calculateModalTotal();
 
-
     modal.classList.add("is-open");
-
-    modal.setAttribute(
-      "aria-hidden",
-      "false"
-    );
-
-    document.body.classList.add(
-      "inventory-modal-open"
-    );
-
+    modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("inventory-modal-open");
 
     setTimeout(() => {
+      const firstInput = activeStockData.hasSizes
+        ? stockInputGrid.querySelector("input")
+        : generalStockInput;
 
-      if (stockM) {
-        stockM.focus();
-      }
-
+      firstInput?.focus();
     }, 100);
-
   }
-
 
   /* =========================================================
      CLOSE MODAL
   ========================================================= */
 
   function closeStockModal() {
+    if (!modal) return;
 
-    if (!modal) {
-      return;
-    }
-
-    modal.classList.remove(
-      "is-open"
-    );
-
-    modal.setAttribute(
-      "aria-hidden",
-      "true"
-    );
-
-    document.body.classList.remove(
-      "inventory-modal-open"
-    );
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("inventory-modal-open");
 
     activeProductId = null;
     activeProductRow = null;
     activeMobileCard = null;
-
+    activeStockData = null;
   }
-
 
   /* =========================================================
      MANAGE BUTTONS
   ========================================================= */
 
-  function bindManageButtons() {
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest(".inventory-manage-btn");
 
-    const buttons =
-      document.querySelectorAll(
-        ".inventory-manage-btn"
-      );
+    if (button) {
+      openStockModal(button);
+    }
+  });
 
+  /* =========================================================
+     MODAL INPUT EVENTS
+  ========================================================= */
 
-    buttons.forEach((button) => {
-
-      button.addEventListener(
-        "click",
-        () => {
-          openStockModal(button);
-        }
-      );
-
+  if (stockInputGrid) {
+    stockInputGrid.addEventListener("input", (event) => {
+      if (event.target.matches(".inventory-dynamic-stock-input")) {
+        normalizeStockInput(event.target);
+      }
     });
 
+    stockInputGrid.addEventListener("change", (event) => {
+      if (event.target.matches(".inventory-dynamic-stock-input")) {
+        normalizeStockInput(event.target);
+      }
+    });
   }
 
+  if (generalStockInput) {
+    generalStockInput.addEventListener("input", () => {
+      normalizeStockInput(generalStockInput);
+    });
 
-  bindManageButtons();
+    generalStockInput.addEventListener("change", () => {
+      normalizeStockInput(generalStockInput);
+    });
+  }
 
+  /* =========================================================
+     UPDATE STOCK DISPLAY
+  ========================================================= */
+
+  function updateStockDisplay(container, data) {
+    if (!container) return;
+
+    if (data.has_sizes) {
+      data.sizes.forEach((size) => {
+        const chip = container.querySelector(
+          `[data-size-id="${size.id}"]`
+        );
+
+        const stockElement = chip?.querySelector("[data-size-stock]");
+
+        if (stockElement) {
+          stockElement.textContent = size.stock;
+        }
+      });
+    } else {
+      const generalElement = container.querySelector("[data-general-stock]");
+
+      if (generalElement) {
+        generalElement.textContent = data.general_stock;
+      }
+    }
+
+    const totalElement = container.querySelector("[data-total]");
+
+    if (totalElement) {
+      totalElement.textContent = data.total;
+    }
+  }
+
+  /* =========================================================
+     UPDATE STOCK DATA SOURCE
+  ========================================================= */
+
+  function updateStockDataSource(container, data) {
+    if (!container) return;
+
+    container.dataset.hasSizes = data.has_sizes ? "true" : "false";
+    container.dataset.generalStock = data.general_stock;
+
+    container.querySelectorAll("[data-size-id]").forEach((element) => {
+      element.remove();
+    });
+
+    data.sizes.forEach((size) => {
+      const element = document.createElement("span");
+
+      element.dataset.sizeId = size.id;
+      element.dataset.sizeName = size.name;
+      element.dataset.stock = size.stock;
+
+      container.appendChild(element);
+    });
+  }
 
   /* =========================================================
      UPDATE TABLE ROW
   ========================================================= */
 
-  function updateTableRow(
-    row,
-    data
-  ) {
+  function updateTableRow(row, data) {
+    if (!row) return;
 
-    if (!row) {
-      return;
-    }
+    updateStockDisplay(row, data);
 
+    const statusElement = row.querySelector("[data-status-element]");
+    updateStatusElement(statusElement, data.status);
 
-    const sizeM =
-      row.querySelector(
-        '[data-size="M"]'
-      );
-
-    const sizeL =
-      row.querySelector(
-        '[data-size="L"]'
-      );
-
-    const sizeXL =
-      row.querySelector(
-        '[data-size="XL"]'
-      );
-
-    const sizeXXL =
-      row.querySelector(
-        '[data-size="XXL"]'
-      );
-
-    const totalElement =
-      row.querySelector(
-        "[data-total]"
-      );
-
-    const statusElement =
-      row.querySelector(
-        ".inventory-status"
-      );
-
-    const updatedElement =
-      row.querySelector(
-        ".inventory-updated"
-      );
-
-
-    if (sizeM) {
-      sizeM.textContent = data.M;
-    }
-
-    if (sizeL) {
-      sizeL.textContent = data.L;
-    }
-
-    if (sizeXL) {
-      sizeXL.textContent = data.XL;
-    }
-
-    if (sizeXXL) {
-      sizeXXL.textContent = data.XXL;
-    }
-
-
-    if (totalElement) {
-      totalElement.textContent =
-        data.total;
-    }
-
-
-    if (statusElement) {
-
-      statusElement.className =
-        "inventory-status";
-
-      statusElement.classList.add(
-        `status-${data.status}`
-      );
-
-      statusElement.textContent =
-        getStatusLabel(
-          data.status
-        );
-
-    }
-
+    const updatedElement = row.querySelector("[data-updated-element]");
 
     if (updatedElement) {
-
-      updatedElement.textContent =
-        data.updated_at;
-
+      updatedElement.textContent = data.updated_at;
     }
 
+    row.dataset.status = data.status;
+    row.dataset.total = data.total;
 
-    row.dataset.status =
-      data.status;
+    const dataRow = row.nextElementSibling;
 
-    row.dataset.total =
-      data.total;
-
-
-    /* -------------------------------------------------------
-       Update manage button
-    ------------------------------------------------------- */
-
-    const manageButton =
-      row.querySelector(
-        ".inventory-manage-btn"
-      );
-
-    if (manageButton) {
-
-      manageButton.dataset.stockM =
-        data.M;
-
-      manageButton.dataset.stockL =
-        data.L;
-
-      manageButton.dataset.stockXl =
-        data.XL;
-
-      manageButton.dataset.stockXxl =
-        data.XXL;
-
+    if (dataRow?.classList.contains("inventory-stock-data-row")) {
+      const stockDataElement = dataRow.querySelector(".inventory-stock-data");
+      updateStockDataSource(stockDataElement, data);
     }
-
   }
-
 
   /* =========================================================
      UPDATE MOBILE CARD
   ========================================================= */
 
-  function updateMobileCard(
-    card,
-    data
-  ) {
+  function updateMobileCard(card, data) {
+    if (!card) return;
 
-    if (!card) {
-      return;
+    updateStockDisplay(card, data);
+
+    const statusElement = card.querySelector("[data-status-element]");
+    updateStatusElement(statusElement, data.status);
+
+    const updatedElement = card.querySelector("[data-updated-element]");
+
+    if (updatedElement) {
+      updatedElement.textContent = `Updated ${data.updated_at}`;
     }
 
+    const stockDataElement = card.querySelector(".inventory-stock-data");
+    updateStockDataSource(stockDataElement, data);
 
-    const stockItems =
-      card.querySelectorAll(
-        ".mobile-stock-item"
-      );
-
-
-    /*
-      Order:
-
-      0 = M
-      1 = L
-      2 = XL
-      3 = XXL
-      4 = Total
-    */
-
-    if (stockItems.length >= 5) {
-
-      const values = [
-        data.M,
-        data.L,
-        data.XL,
-        data.XXL,
-        data.total
-      ];
-
-
-      values.forEach(
-        (value, index) => {
-
-          const strong =
-            stockItems[index]
-              .querySelector("strong");
-
-          if (strong) {
-            strong.textContent =
-              value;
-          }
-
-        }
-      );
-
-    }
-
-
-    /* -------------------------------------------------------
-       Status
-    ------------------------------------------------------- */
-
-    const statusElement =
-      card.querySelector(
-        ".inventory-status"
-      );
-
-    if (statusElement) {
-
-      statusElement.className =
-        "inventory-status";
-
-      statusElement.classList.add(
-        `status-${data.status}`
-      );
-
-      statusElement.textContent =
-        getStatusLabel(
-          data.status
-        );
-
-    }
-
-
-    /* -------------------------------------------------------
-       Update button
-    ------------------------------------------------------- */
-
-    const manageButton =
-      card.querySelector(
-        ".inventory-manage-btn"
-      );
-
-    if (manageButton) {
-
-      manageButton.dataset.stockM =
-        data.M;
-
-      manageButton.dataset.stockL =
-        data.L;
-
-      manageButton.dataset.stockXl =
-        data.XL;
-
-      manageButton.dataset.stockXxl =
-        data.XXL;
-
-    }
-
-
-    card.dataset.status =
-      data.status;
-
-    card.dataset.total =
-      data.total;
-
+    card.dataset.status = data.status;
+    card.dataset.total = data.total;
   }
-
 
   /* =========================================================
      UPDATE SUMMARY COUNTS
   ========================================================= */
 
   function updateSummaryCounts(previousStatus, newStatus) {
-
-    const totalElement =
-      document.getElementById(
-        "totalProductsCount"
-      );
-
-    const inStockElement =
-      document.getElementById(
-        "inStockCount"
-      );
-
-    const lowStockElement =
-      document.getElementById(
-        "lowStockCount"
-      );
-
-    const outOfStockElement =
-      document.getElementById(
-        "outOfStockCount"
-      );
-
-    if (
-      !previousStatus ||
-      !newStatus ||
-      previousStatus === newStatus
-    ) {
+    if (!previousStatus || !newStatus || previousStatus === newStatus) {
       return;
     }
 
     const statusElements = {
-      "in-stock": inStockElement,
-      "low-stock": lowStockElement,
-      "out-of-stock": outOfStockElement
+      "in-stock": document.getElementById("inStockCount"),
+      "low-stock": document.getElementById("lowStockCount"),
+      "out-of-stock": document.getElementById("outOfStockCount")
     };
 
     if (statusElements[previousStatus]) {
-      statusElements[previousStatus].textContent =
-        Math.max(
-          0,
-          Number(statusElements[previousStatus].textContent || 0) - 1
-        );
+      statusElements[previousStatus].textContent = Math.max(
+        0,
+        Number(statusElements[previousStatus].textContent || 0) - 1
+      );
     }
 
     if (statusElements[newStatus]) {
       statusElements[newStatus].textContent =
         Number(statusElements[newStatus].textContent || 0) + 1;
     }
-
   }
 
-
   /* =========================================================
-     SEARCH EVENTS
+     SEARCH AND FILTER
   ========================================================= */
 
-  const filterForm =
-    document.getElementById(
-      "inventoryFilters"
-    );
-
-  let searchTimer;
-
   if (searchInput) {
-    searchInput.addEventListener("input", function () {
+    searchInput.addEventListener("input", () => {
       window.clearTimeout(searchTimer);
-      searchTimer = window.setTimeout(function () {
-        if (filterForm) {
-          filterForm.submit();
-        }
+
+      searchTimer = window.setTimeout(() => {
+        filterForm?.submit();
       }, 350);
     });
   }
 
-
   if (stockFilter) {
-    stockFilter.addEventListener(
-      "change",
-      function () {
-        if (filterForm) {
-          filterForm.submit();
-        }
-      }
-    );
+    stockFilter.addEventListener("change", () => {
+      filterForm?.submit();
+    });
   }
-
 
   if (categoryFilter) {
-    categoryFilter.addEventListener(
-      "change",
-      function () {
-        if (filterForm) {
-          filterForm.submit();
-        }
-      }
-    );
+    categoryFilter.addEventListener("change", () => {
+      filterForm?.submit();
+    });
   }
 
-
   /* =========================================================
-     SAVE STOCK TO DATABASE
+     SAVE STOCK
   ========================================================= */
 
   async function saveStock() {
-
-    if (!activeProductId) {
-
-      alert(
-        "No product selected."
-      );
-
+    if (!activeProductId || !activeStockData) {
+      showInventoryMessage("No product selected.", "error");
       return;
-
     }
 
+    if (activeStockData.hasSizes && activeStockData.sizes.length === 0) {
+      showInventoryMessage("No sizes are configured for this product.", "error");
+      return;
+    }
 
-    /* -------------------------------------------------------
-       Get values
-    ------------------------------------------------------- */
+    const total = calculateModalTotal();
 
-    const valueM =
-      getInputValue(stockM);
+    const formData = new FormData();
 
-    const valueL =
-      getInputValue(stockL);
+    formData.append("product_id", activeProductId);
 
-    const valueXL =
-      getInputValue(stockXL);
+    if (activeStockData.hasSizes) {
+      getDynamicStockInputs().forEach((input) => {
+        const value = Number.parseInt(input.value, 10);
 
-    const valueXXL =
-      getInputValue(stockXXL);
+        if (Number.isNaN(value) || value < 0) {
+          return;
+        }
 
+        formData.append(
+          `stock_${input.dataset.sizeId}`,
+          value
+        );
+      });
+    } else {
+      const value = Number.parseInt(generalStockInput.value, 10);
 
-    const total =
-      valueM +
-      valueL +
-      valueXL +
-      valueXXL;
+      if (Number.isNaN(value) || value < 0) {
+        showInventoryMessage("Enter a valid stock quantity.", "error");
+        return;
+      }
 
-
-    /* -------------------------------------------------------
-       Disable button
-    ------------------------------------------------------- */
+      formData.append("general_stock", value);
+    }
 
     if (modalSave) {
-
       modalSave.disabled = true;
-
-      modalSave.dataset.originalText =
-        modalSave.innerHTML;
-
+      modalSave.dataset.originalText = modalSave.innerHTML;
       modalSave.innerHTML = `
         <i class="bi bi-arrow-repeat"></i>
         <span>Saving...</span>
       `;
-
     }
 
-
-    /* -------------------------------------------------------
-       Form Data
-    ------------------------------------------------------- */
-
-    const formData =
-      new FormData();
-
-
-    formData.append(
-      "product_id",
-      activeProductId
-    );
-
-    formData.append(
-      "stock_M",
-      valueM
-    );
-
-    formData.append(
-      "stock_L",
-      valueL
-    );
-
-    formData.append(
-      "stock_XL",
-      valueXL
-    );
-
-    formData.append(
-      "stock_XXL",
-      valueXXL
-    );
-
-
-    /* -------------------------------------------------------
-       Send request
-    ------------------------------------------------------- */
-
     try {
-
-        const response =
-            await fetch(
-                inventoryUpdateUrl,
-                {
-            method: "POST",
-
-            headers: {
-              "X-CSRFToken":
-                getCSRFToken(),
-
-              "X-Requested-With":
-                "XMLHttpRequest"
-            },
-
-            body: formData
-          }
-        );
-
+      const response = await fetch(inventoryUpdateUrl, {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": getCSRFToken(),
+          "X-Requested-With": "XMLHttpRequest"
+        },
+        body: formData
+      });
 
       let data;
 
-
       try {
-
-        data =
-          await response.json();
-
+        data = await response.json();
+      } catch {
+        throw new Error("Invalid server response.");
       }
 
-      catch (error) {
-
-        throw new Error(
-          "Invalid server response."
-        );
-
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to update stock.");
       }
 
+      const previousStatus = activeProductRow
+        ? activeProductRow.dataset.status
+        : activeMobileCard?.dataset.status;
 
-      /* -----------------------------------------------------
-         Backend error
-      ----------------------------------------------------- */
-
-      if (
-        !response.ok ||
-        !data.success
-      ) {
-
-        throw new Error(
-          data.message ||
-          "Unable to update stock."
-        );
-
-      }
-
-
-      /* -----------------------------------------------------
-         Update table
-      ----------------------------------------------------- */
-
-      const previousStatus =
-        activeProductRow
-          ? activeProductRow.dataset.status
-          : (
-              activeMobileCard
-                ? activeMobileCard.dataset.status
-                : ""
-            );
-
-      updateTableRow(
-        activeProductRow,
-        data
-      );
-
-
-      /* -----------------------------------------------------
-         Update mobile
-      ----------------------------------------------------- */
-
-      updateMobileCard(
-        activeMobileCard,
-        data
-      );
-
-
-      /* -----------------------------------------------------
-         Update modal total
-      ----------------------------------------------------- */
+      updateTableRow(activeProductRow, data);
+      updateMobileCard(activeMobileCard, data);
 
       if (modalTotal) {
-
-        modalTotal.textContent =
-          data.total;
-
+        modalTotal.textContent = data.total;
       }
-
-
-      /* -----------------------------------------------------
-         Update summary
-      ----------------------------------------------------- */
 
       updateSummaryCounts(previousStatus, data.status);
 
-      const selectedStatus =
-        stockFilter
-          ? stockFilter.value
-          : "all";
+      const selectedStatus = stockFilter?.value || "all";
 
-      if (
-        selectedStatus !== "all" &&
-        selectedStatus !== data.status
-      ) {
+      if (selectedStatus !== "all" && selectedStatus !== data.status) {
         sessionStorage.setItem(
           "inventorySuccessMessage",
           "Stock updated successfully."
         );
+
         closeStockModal();
         window.location.reload();
         return;
@@ -971,244 +627,108 @@ document.addEventListener("DOMContentLoaded", () => {
         "success"
       );
 
-    }
-
-    catch (error) {
-
-      console.error(
-        "Inventory update error:",
-        error
-      );
-
+    } catch (error) {
+      console.error("Inventory update error:", error);
 
       showInventoryMessage(
-        error.message ||
-          "Failed to update stock.",
+        error.message || "Failed to update stock.",
         "error"
       );
 
-    }
-
-    finally {
-
+    } finally {
       if (modalSave) {
-
         modalSave.disabled = false;
 
         modalSave.innerHTML =
           modalSave.dataset.originalText ||
-          `
-            <i class="bi bi-check2"></i>
-            <span>Save Stock</span>
-          `;
-
+          '<i class="bi bi-check2"></i><span>Save Changes</span>';
       }
-
     }
-
   }
-
-
-  /* =========================================================
-     SAVE BUTTON
-  ========================================================= */
 
   if (modalSave) {
-
-    modalSave.addEventListener(
-      "click",
-      saveStock
-    );
-
+    modalSave.addEventListener("click", saveStock);
   }
-
 
   /* =========================================================
      CLOSE EVENTS
   ========================================================= */
 
-  if (modalClose) {
+  modalClose?.addEventListener("click", closeStockModal);
+  modalCancel?.addEventListener("click", closeStockModal);
+  modalOverlay?.addEventListener("click", closeStockModal);
 
-    modalClose.addEventListener(
-      "click",
-      closeStockModal
-    );
-
-  }
-
-
-  if (modalCancel) {
-
-    modalCancel.addEventListener(
-      "click",
-      closeStockModal
-    );
-
-  }
-
-
-  if (modalOverlay) {
-
-    modalOverlay.addEventListener(
-      "click",
-      closeStockModal
-    );
-
-  }
-
-
-  /* =========================================================
-     ESC KEY
-  ========================================================= */
-
-  document.addEventListener(
-    "keydown",
-    (event) => {
-
-      if (
-        event.key === "Escape" &&
-        modal &&
-        modal.classList.contains(
-          "is-open"
-        )
-      ) {
-
-        closeStockModal();
-
-      }
-
+  document.addEventListener("keydown", (event) => {
+    if (
+      event.key === "Escape" &&
+      modal?.classList.contains("is-open")
+    ) {
+      closeStockModal();
     }
-  );
-
+  });
 
   /* =========================================================
      REFRESH
   ========================================================= */
 
   if (refreshButton) {
+    refreshButton.addEventListener("click", () => {
+      refreshButton.classList.add("is-loading");
+      refreshButton.disabled = true;
 
-    refreshButton.addEventListener(
-      "click",
-      () => {
-
-        refreshButton.classList.add(
-          "is-loading"
-        );
-
-        refreshButton.disabled = true;
-
-
-        /*
-          Reload page so inventory data
-          comes directly from database.
-        */
-
-        setTimeout(() => {
-
-          window.location.reload();
-
-        }, 350);
-
-      }
-    );
-
+      window.location.reload();
+    });
   }
 
-
   /* =========================================================
-     MESSAGE
+     TOAST MESSAGE
   ========================================================= */
 
-  function showInventoryMessage(
-    message,
-    type = "success"
-  ) {
-
-    /*
-      Remove previous message.
-    */
-
-    const existing =
-      document.querySelector(
-        ".inventory-toast"
-      );
+  function showInventoryMessage(message, type = "success") {
+    const existing = document.querySelector(".inventory-toast");
 
     if (existing) {
       existing.remove();
     }
 
-
-    const toast =
-      document.createElement(
-        "div"
-      );
-
-
-    toast.className =
-      "inventory-toast";
-
+    const toast = document.createElement("div");
+    toast.className = "inventory-toast";
 
     if (type === "error") {
-
-      toast.classList.add(
-        "inventory-toast-error"
-      );
-
+      toast.classList.add("inventory-toast-error");
     }
 
+    const icon = document.createElement("i");
+    icon.className = type === "error"
+      ? "bi bi-x-circle"
+      : "bi bi-check-circle";
 
-    toast.innerHTML = `
-      <i class="bi ${
-        type === "error"
-          ? "bi-x-circle"
-          : "bi-check-circle"
-      }"></i>
+    const text = document.createElement("span");
+    text.textContent = message;
 
-      <span>${message}</span>
-    `;
+    toast.appendChild(icon);
+    toast.appendChild(text);
 
-
-    document.body.appendChild(
-      toast
-    );
-
+    document.body.appendChild(toast);
 
     requestAnimationFrame(() => {
-
-      toast.classList.add(
-        "show"
-      );
-
+      toast.classList.add("show");
     });
 
-
     setTimeout(() => {
-
-      toast.classList.remove(
-        "show"
-      );
-
+      toast.classList.remove("show");
 
       setTimeout(() => {
-
         toast.remove();
-
       }, 250);
-
     }, 2500);
-
   }
 
-
   /* =========================================================
-     TOAST CSS
+     TOAST STYLES
   ========================================================= */
 
-  const toastStyle =
-    document.createElement(
-      "style"
-    );
-
+  const toastStyle = document.createElement("style");
 
   toastStyle.textContent = `
     .inventory-toast {
@@ -1216,35 +736,22 @@ document.addEventListener("DOMContentLoaded", () => {
       right: 20px;
       bottom: 20px;
       z-index: 10001;
-
-      min-height: 38px;
-      max-width: 300px;
-
-      padding: 0 13px;
-
+      min-height: 42px;
+      max-width: 340px;
+      padding: 0 16px;
       display: flex;
       align-items: center;
-      gap: 8px;
-
-      border: 1px solid #2d2d2d;
-      border-radius: 6px;
-
-      background: #111111;
-      color: #cfcfcf;
-
-      font-family: "Poppins", sans-serif;
-      font-size: 9px;
-      font-weight: 400;
-
-      box-shadow:
-        0 12px 35px rgba(0, 0, 0, 0.45);
-
+      gap: 10px;
+      border: 1px solid #30394b;
+      border-radius: 8px;
+      background: #101522;
+      color: #e3e9f5;
+      font-family: "Manrope", sans-serif;
+      font-size: 12px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
       opacity: 0;
       transform: translateY(8px);
-
-      transition:
-        opacity 0.2s ease,
-        transform 0.2s ease;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
     .inventory-toast.show {
@@ -1253,12 +760,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     .inventory-toast i {
-      font-size: 11px;
-      color: #bdbdbd;
+      font-size: 15px;
+      color: #55aaff;
     }
 
     .inventory-toast-error i {
-      color: #858585;
+      color: #ff7777;
     }
 
     @media (max-width: 500px) {
@@ -1271,21 +778,19 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   `;
 
+  document.head.appendChild(toastStyle);
 
-  document.head.appendChild(
-    toastStyle
+  /* =========================================================
+     RESTORE SUCCESS MESSAGE AFTER RELOAD
+  ========================================================= */
+
+  const inventorySuccessMessage = sessionStorage.getItem(
+    "inventorySuccessMessage"
   );
 
-
-  const inventorySuccessMessage =
-    sessionStorage.getItem(
-      "inventorySuccessMessage"
-    );
-
   if (inventorySuccessMessage) {
-    sessionStorage.removeItem(
-      "inventorySuccessMessage"
-    );
+    sessionStorage.removeItem("inventorySuccessMessage");
+
     showInventoryMessage(
       inventorySuccessMessage,
       "success"

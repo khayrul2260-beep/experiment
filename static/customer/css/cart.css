@@ -2096,6 +2096,32 @@
     }
 }
 
+/* =========================================
+   NO-SIZE PRODUCT CART LAYOUT
+========================================= */
 
+.cart-product-meta-no-size {
+    margin-top: 14px;
+    gap: 0;
+}
+
+.cart-product-meta-no-size .meta-item {
+    min-width: 0;
+    align-items: flex-start;
+}
+
+.cart-product-meta-no-size .meta-item span {
+    margin-bottom: 6px;
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+
+    .cart-product-meta-no-size {
+        margin-top: 12px;
+        gap: 0;
+    }
+
+}
 
 

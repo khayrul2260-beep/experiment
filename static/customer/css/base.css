@@ -12,7 +12,7 @@
     --icon: rgb(0, 251, 255);
     --size-box: rgb(5, 5, 5);
     --available: green;
-    --unavailable: rgb(255, 115, 115);
+    --unavailable: rgba(255, 120, 120, 0.6);
 
     --max-width: 2000px;
 }

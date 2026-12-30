@@ -101,11 +101,13 @@
                         </option>
                       
                         {% for category in categories %}
-                      
-                            <option value="{{ category.id }}">
+
+                            <option
+                                value="{{ category.id }}"
+                                data-has-sizes="{{ category.has_sizes|yesno:'true,false' }}"
+                            >
                                 {{ category.name }}
                             </option>
-                          
                         {% endfor %}
                           
                     </select>
@@ -218,10 +220,9 @@
                     </div>
                     <br>
 
-                    <!-- Stock -->
-                    <!-- Size & Inventory -->
-                    <div class="form-group size-inventory-group">
-                    
+                    <!-- SIZE & INVENTORY -->
+                    <div class="form-group size-inventory-group" id="sizeInventorySection" hidden>
+
                         <label>
                             Size & Inventory
                             <span>*</span>
@@ -231,129 +232,32 @@
                             Select available sizes and enter stock quantity for each size.
                         </p>
                     
-                        <div class="size-inventory-grid">
-                        
-                            <!-- M -->
-                            <div class="size-stock-row">
-                            
-                                <label class="size-checkbox">
-                                    <input
-                                        type="checkbox"
-                                        name="size_M"
-                                        value="M"
-                                        class="size-toggle"
-                                        data-size="M"
-                                    >
-                                
-                                    <span>M</span>
-                                </label>
-                            
-                                <input
-                                    type="number"
-                                    name="stock_M"
-                                    min="0"
-                                    value="0"
-                                    class="size-stock-input"
-                                    data-stock="M"
-                                    placeholder="Stock"
-                                    disabled
-                                >
-                            
-                            </div>
-                        
-                        
-                            <!-- L -->
-                            <div class="size-stock-row">
-                            
-                                <label class="size-checkbox">
-                                    <input
-                                        type="checkbox"
-                                        name="size_L"
-                                        value="L"
-                                        class="size-toggle"
-                                        data-size="L"
-                                    >
-                                
-                                    <span>L</span>
-                                </label>
-                            
-                                <input
-                                    type="number"
-                                    name="stock_L"
-                                    min="0"
-                                    value="0"
-                                    class="size-stock-input"
-                                    data-stock="L"
-                                    placeholder="Stock"
-                                    disabled
-                                >
-                            
-                            </div>
-                        
-                        
-                            <!-- XL -->
-                            <div class="size-stock-row">
-                            
-                                <label class="size-checkbox">
-                                    <input
-                                        type="checkbox"
-                                        name="size_XL"
-                                        value="XL"
-                                        class="size-toggle"
-                                        data-size="XL"
-                                    >
-                                
-                                    <span>XL</span>
-                                </label>
-                            
-                                <input
-                                    type="number"
-                                    name="stock_XL"
-                                    min="0"
-                                    value="0"
-                                    class="size-stock-input"
-                                    data-stock="XL"
-                                    placeholder="Stock"
-                                    disabled
-                                >
-                            
-                            </div>
-                        
-                        
-                            <!-- XXL -->
-                            <div class="size-stock-row">
-                            
-                                <label class="size-checkbox">
-                                    <input
-                                        type="checkbox"
-                                        name="size_XXL"
-                                        value="XXL"
-                                        class="size-toggle"
-                                        data-size="XXL"
-                                    >
-                                
-                                    <span>XXL</span>
-                                </label>
-                            
-                                <input
-                                    type="number"
-                                    name="stock_XXL"
-                                    min="0"
-                                    value="0"
-                                    class="size-stock-input"
-                                    data-stock="XXL"
-                                    placeholder="Stock"
-                                    disabled
-                                >
-                            
-                            </div>
-                        
-                        </div>
+                        <div class="size-inventory-grid" id="sizeInventoryGrid"></div>
                     
                         <div class="total-stock-display">
                             Total Stock:
                             <strong id="totalStock">0</strong>
                         </div>
+                    
+                    </div>
+                    
+                    <!-- GENERAL STOCK -->
+                    <div class="form-group" id="generalStockSection" hidden>
+                    
+                        <label for="ProductStock">
+                            Stock Quantity
+                            <span>*</span>
+                        </label>
+                    
+                        <input
+                            type="number"
+                            name="stock"
+                            id="ProductStock"
+                            min="0"
+                            value="0"
+                            class="form-control"
+                            placeholder="Enter stock quantity"
+                        >
                     
                     </div>
 
@@ -721,7 +625,7 @@
 <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
 
 <script src="{% static 'admin_panel/js/product_description.js' %}"></script>
-
+{{ category_sizes|json_script:"categorySizesData" }}
 <script src="{% static 'admin_panel/js/add_product.js' %}"></script>
 
 {% endblock  %}

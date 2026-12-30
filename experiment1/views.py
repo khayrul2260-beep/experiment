@@ -71,7 +71,6 @@ def _clear_guest_cart(request):
 # =========================================================
 # BUILD GUEST CART ITEMS
 # =========================================================
-
 def _get_guest_cart_items(request):
 
     guest_cart = _get_guest_cart(request)
@@ -90,45 +89,70 @@ def _get_guest_cart_items(request):
         if not product:
             continue
 
+        # ==========================================
+        # SIZE-BASED PRODUCT
+        # ==========================================
 
-        product_size = ProductSize.objects.filter(
-            id=data.get("size_id"),
-            product=product,
-            is_available=True,
-            stock__gt=0
-        ).first()
+        if product.category.has_sizes:
 
-        if not product_size:
-            continue
+            product_size = ProductSize.objects.filter(
+                id=data.get("size_id"),
+                product=product,
+                is_available=True,
+                stock__gt=0
+            ).first()
 
+            if not product_size:
+                continue
 
-        quantity = int(
-            data.get(
-                "quantity",
-                1
-            )
-        )
+            stock = product_size.stock
+            size = product_size.size
 
+            valid_cart[cart_key] = {
+                "product_id": product.id,
+                "size_id": product_size.id,
+                "quantity": data.get("quantity", 1),
+            }
 
-        if quantity > product_size.stock:
+        # ==========================================
+        # NO-SIZE PRODUCT
+        # ==========================================
 
-            quantity = product_size.stock
+        else:
 
+            product_size = None
+            stock = product.stock
+            size = ""
+
+            if stock <= 0:
+                continue
+
+            valid_cart[cart_key] = {
+                "product_id": product.id,
+                "size_id": None,
+                "quantity": data.get("quantity", 1),
+            }
+
+        # ==========================================
+        # QUANTITY VALIDATION
+        # ==========================================
+
+        try:
+            quantity = int(data.get("quantity", 1))
+        except (TypeError, ValueError):
+            quantity = 1
 
         if quantity < 1:
             continue
 
+        if quantity > stock:
+            quantity = stock
 
-        valid_cart[cart_key] = {
+        valid_cart[cart_key]["quantity"] = quantity
 
-            "product_id": product.id,
-
-            "size_id": product_size.id,
-
-            "quantity": quantity,
-
-        }
-
+        # ==========================================
+        # PRICE CALCULATION
+        # ==========================================
 
         unit_price = (
             product.discount_price
@@ -136,46 +160,30 @@ def _get_guest_cart_items(request):
             else product.price
         )
 
-
-        total_price = (
-            unit_price *
-            quantity
-        )
-
+        total_price = unit_price * quantity
 
         cart_item = SimpleNamespace(
-
             key=cart_key,
-
             product=product,
-
             product_size=product_size,
-
-            size=product_size.size,
-
+            size=size,
             quantity=quantity,
-
             unit_price=unit_price,
-
             total_price=total_price,
-
         )
 
+        cart_items.append(cart_item)
 
-        cart_items.append(
-            cart_item
-        )
+    # ==========================================
+    # SAVE VALID CART
+    # ==========================================
 
-
-    # Remove invalid/out-of-stock items
     _save_guest_cart(
         request,
         valid_cart
     )
 
-
     return cart_items
-
 
 # =========================================================
 # GUEST CART SUMMARY
@@ -222,22 +230,38 @@ def _get_buy_now_cart_items(request):
     if not product:
         return []
 
-    product_size = ProductSize.objects.filter(
-        id=data.get("size_id"),
-        product=product,
-        is_available=True,
-        stock__gt=0
-    ).first()
+    product_size = None
 
-    if not product_size:
-        return []
+    # SIZE-BASED PRODUCT
+    if product.category.has_sizes:
+
+        product_size = ProductSize.objects.filter(
+            id=data.get("size_id"),
+            product=product,
+            is_available=True,
+            stock__gt=0
+        ).first()
+
+        if not product_size:
+            return []
+
+        stock = product_size.stock
+        size = product_size.size
+        key = f"{product.id}_{product_size.id}"
+
+    # NO-SIZE PRODUCT
+    else:
+
+        stock = product.stock
+        size = ""
+        key = f"{product.id}_no_size"
 
     try:
         quantity = int(data.get("quantity", 1))
     except (TypeError, ValueError):
         return []
 
-    if quantity < 1 or quantity > product_size.stock:
+    if quantity < 1 or quantity > stock:
         return []
 
     unit_price = (
@@ -250,10 +274,10 @@ def _get_buy_now_cart_items(request):
 
     return [
         SimpleNamespace(
-            key=f"{product.id}_{product_size.id}",
+            key=key,
             product=product,
             product_size=product_size,
-            size=product_size.size,
+            size=size,
             quantity=quantity,
             unit_price=unit_price,
             total_price=total_price,
@@ -435,27 +459,65 @@ def home_page(request):
     ).order_by("-created_at")[:15]
 
     for product in new_arrivals:
-        product.is_out_of_stock = not product.sizes.filter(
-            is_available=True,
-            stock__gt=0
-        ).exists()
 
+        if product.category and product.category.has_sizes:
+
+            product.first_available_size = product.sizes.filter(
+                is_available=True,
+                stock__gt=0
+            ).order_by("id").first()
+
+            product.is_out_of_stock = (
+                product.first_available_size is None
+            )
+
+        else:
+            product.first_available_size = None
+            product.is_out_of_stock = product.stock <= 0
 
     all_products = ProductsModel.objects.filter(
         is_available=True
     ).order_by("-created_at")[:15]
 
     for product in all_products:
-        product.is_out_of_stock = not product.sizes.filter(
-            is_available=True,
-            stock__gt=0
-        ).exists()
 
+        if product.category and product.category.has_sizes:
+
+            product.first_available_size = product.sizes.filter(
+                is_available=True,
+                stock__gt=0
+            ).order_by("id").first()
+
+            product.is_out_of_stock = (
+                product.first_available_size is None
+            )
+
+        else:
+
+            product.first_available_size = None
+            product.is_out_of_stock = product.stock <= 0
     featured_products = ProductsModel.objects.filter(
         is_available=True,
-        is_featured=True,
-        stock__gt=0
+        is_featured=True
     ).order_by("-created_at")[:10]
+
+    for product in featured_products:
+
+        if product.category and product.category.has_sizes:
+
+            product.first_available_size = product.sizes.filter(
+                is_available=True,
+                stock__gt=0
+            ).order_by("id").first()
+
+            product.is_out_of_stock = (
+                product.first_available_size is None
+            )
+
+        else:
+
+            product.first_available_size = None
+            product.is_out_of_stock = product.stock <= 0
 
     categories = Category.objects.all()
 
@@ -501,12 +563,20 @@ def product_detail_page(request, slug):
     # ==================================================
     # CHECK STOCK
     # ==================================================
+    # ==================================================
+    # CHECK STOCK
+    # ==================================================
 
-    has_stock = product.sizes.filter(
-        is_available=True,
-        stock__gt=0
-    ).exists()
+    if product.category.has_sizes:
 
+        has_stock = product.sizes.filter(
+            is_available=True,
+            stock__gt=0
+        ).exists()
+
+    else:
+
+        has_stock = product.stock > 0
     # ==================================================
     # GET PRODUCT IMAGES
     # ==================================================
@@ -638,9 +708,50 @@ def category_products_page(request, slug):
     # ==================================================
 
     products = category.products.filter(
-        is_available=True,
-        stock__gt=0
+        is_available=True
     ).order_by('-created_at')
+
+
+    # ==================================================
+    # CHECK PRODUCT STOCK
+    # ==================================================
+
+    for product in products:
+
+        if category.has_sizes:
+
+            product.first_available_size = product.sizes.filter(
+                is_available=True,
+                stock__gt=0
+            ).order_by("id").first()
+
+            product.is_out_of_stock = (
+                product.first_available_size is None
+            )
+
+        else:
+
+            product.first_available_size = None
+            product.is_out_of_stock = product.stock <= 0
+
+
+
+    # ==================================================
+    # WISHLIST PRODUCTS
+    # ==================================================
+
+    wishlist_product_ids = set()
+
+    if request.user.is_authenticated:
+        wishlist_product_ids = set(
+            WishlistItem.objects.filter(
+                wishlist__user=request.user,
+                product__in=products
+            ).values_list(
+                "product_id",
+                flat=True
+            )
+        )
 
 
     # ==================================================
@@ -650,9 +761,8 @@ def category_products_page(request, slug):
     context = {
         'category': category,
         'products': products,
+        'wishlist_product_ids': wishlist_product_ids,
     }
-
-
     # ==================================================
     # RENDER
     # ==================================================
@@ -967,99 +1077,61 @@ def guest_update_cart(request, item_key):
 
     guest_cart = _get_guest_cart(request)
 
-
     if item_key not in guest_cart:
-
         return redirect("cart_page")
 
-
     data = guest_cart[item_key]
-
 
     product = ProductsModel.objects.filter(
         id=data.get("product_id"),
         is_available=True
     ).first()
 
-
     if not product:
-
-        guest_cart.pop(
-            item_key,
-            None
-        )
-
-        _save_guest_cart(
-            request,
-            guest_cart
-        )
-
+        guest_cart.pop(item_key, None)
+        _save_guest_cart(request, guest_cart)
         return redirect("cart_page")
 
+    # SIZE-BASED PRODUCT
+    if product.category.has_sizes:
 
-    product_size = ProductSize.objects.filter(
-        id=data.get("size_id"),
-        product=product,
-        is_available=True
-    ).first()
+        product_size = ProductSize.objects.filter(
+            id=data.get("size_id"),
+            product=product,
+            is_available=True
+        ).first()
 
+        if not product_size:
+            guest_cart.pop(item_key, None)
+            _save_guest_cart(request, guest_cart)
+            return redirect("cart_page")
 
-    if not product_size:
+        stock = product_size.stock
 
-        guest_cart.pop(
-            item_key,
-            None
-        )
+    # NO-SIZE PRODUCT
+    else:
 
-        _save_guest_cart(
-            request,
-            guest_cart
-        )
-
-        return redirect("cart_page")
-
+        stock = product.stock
 
     try:
-
-        quantity = int(
-            request.POST.get(
-                "quantity",
-                1
-            )
-        )
-
+        quantity = int(request.POST.get("quantity", 1))
     except (TypeError, ValueError):
-
         quantity = 1
 
+    if quantity <= 0 or stock <= 0:
 
-    if quantity <= 0:
-
-        guest_cart.pop(
-            item_key,
-            None
-        )
+        guest_cart.pop(item_key, None)
 
     else:
 
-        if quantity > product_size.stock:
+        if quantity > stock:
+            quantity = stock
 
-            quantity = product_size.stock
+        guest_cart[item_key]["quantity"] = quantity
 
-
-        guest_cart[item_key]["quantity"] = (
-            quantity
-        )
-
-
-    _save_guest_cart(
-        request,
-        guest_cart
-    )
-
+    _save_guest_cart(request, guest_cart)
 
     return redirect("cart_page")
-
 
 # =========================================================
 # GUEST REMOVE
@@ -1332,20 +1404,37 @@ def buy_now_checkout(request, product_id):
     )
 
     size_id = request.POST.get("size_id")
+    product_size = None
 
-    product_size = get_object_or_404(
-        ProductSize,
-        id=size_id,
-        product=product,
-        is_available=True
-    )
+    # SIZE-BASED PRODUCT
+    if product.category.has_sizes:
+
+        if not size_id:
+            return redirect(
+                "product_detail_page",
+                slug=product.slug
+            )
+
+        product_size = get_object_or_404(
+            ProductSize,
+            id=size_id,
+            product=product,
+            is_available=True
+        )
+
+        stock = product_size.stock
+
+    # NO-SIZE PRODUCT
+    else:
+
+        stock = product.stock
 
     try:
         quantity = int(request.POST.get("quantity", 1))
     except (TypeError, ValueError):
         quantity = 1
 
-    if quantity < 1 or product_size.stock < quantity:
+    if quantity < 1 or stock < quantity:
         return redirect(
             "product_detail_page",
             slug=product.slug
@@ -1353,7 +1442,7 @@ def buy_now_checkout(request, product_id):
 
     request.session["buy_now_checkout"] = {
         "product_id": product.id,
-        "size_id": product_size.id,
+        "size_id": product_size.id if product_size else None,
         "quantity": quantity,
     }
 
@@ -1361,15 +1450,12 @@ def buy_now_checkout(request, product_id):
 
     return redirect("checkout_page")
 
+
 # =========================================================
 # SAFALOOM CART
 # =========================================================
 
 def add_to_cart(request, product_id):
-
-    # -----------------------------------------------------
-    # GET PRODUCT
-    # -----------------------------------------------------
 
     product = get_object_or_404(
         ProductsModel,
@@ -1377,75 +1463,67 @@ def add_to_cart(request, product_id):
         is_available=True
     )
 
-
-    # -----------------------------------------------------
-    # GET SIZE ID
-    # -----------------------------------------------------
-
     size_id = request.POST.get("size_id")
 
-    if not size_id:
-        return redirect(
-            "product_detail_page",
-            slug=product.slug
+    # ==========================================
+    # SIZE-BASED PRODUCT
+    # ==========================================
+
+    if product.category.has_sizes:
+
+        if not size_id:
+            return redirect(
+                "product_detail_page",
+                slug=product.slug
+            )
+
+        product_size = get_object_or_404(
+            ProductSize,
+            id=size_id,
+            product=product,
+            is_available=True
         )
 
+        stock = product_size.stock
+        cart_size = product_size.size
 
-    # -----------------------------------------------------
-    # GET PRODUCT SIZE
-    # -----------------------------------------------------
+        if stock <= 0:
+            return redirect("cart_page")
 
-    product_size = get_object_or_404(
-        ProductSize,
-        id=size_id,
-        product=product,
-        is_available=True
-    )
+        guest_size_id = product_size.id
 
+    # ==========================================
+    # NO-SIZE PRODUCT
+    # ==========================================
 
-    # -----------------------------------------------------
-    # GET QUANTITY
-    # -----------------------------------------------------
+    else:
+
+        product_size = None
+        cart_size = ""
+        stock = product.stock
+        guest_size_id = None
+
+        if stock <= 0:
+            return redirect("cart_page")
+
+    # ==========================================
+    # QUANTITY VALIDATION
+    # ==========================================
 
     try:
-
-        quantity = int(
-            request.POST.get(
-                "quantity",
-                1
-            )
-        )
-
+        quantity = int(request.POST.get("quantity", 1))
     except (TypeError, ValueError):
-
         quantity = 1
-
 
     if quantity < 1:
-
         quantity = 1
 
+    if quantity > stock:
+        quantity = stock
 
-    # -----------------------------------------------------
-    # STOCK VALIDATION
-    # -----------------------------------------------------
-
-    if product_size.stock <= 0:
-
-        return redirect(
-            "product_detail_page",
-            slug=product.slug
-        )
-
-
-    if quantity > product_size.stock:
-
-        quantity = product_size.stock
-
-
-    # =====================================================
-    # LOGGED-IN USER
-    # =====================================================
+    # ==========================================
+    # LOGGED-IN USER CART
+    # ==========================================
 
     if request.user.is_authenticated:
 
@@ -1453,105 +1531,57 @@ def add_to_cart(request, product_id):
             user=request.user
         )
 
-
         cart_item, created = CartItem.objects.get_or_create(
-
             cart=cart,
-
             product=product,
-
-            size=product_size.size,
-
-            defaults={
-                "quantity": quantity
-            }
-
+            size=cart_size,
+            defaults={"quantity": quantity}
         )
-
 
         if not created:
 
-            new_quantity = (
-                cart_item.quantity +
-                quantity
-            )
+            new_quantity = cart_item.quantity + quantity
 
-
-            if new_quantity > product_size.stock:
-
-                new_quantity = product_size.stock
-
+            if new_quantity > stock:
+                new_quantity = stock
 
             cart_item.quantity = new_quantity
-
             cart_item.save()
-
 
         return redirect("cart_page")
 
-
-    # =====================================================
-    # GUEST USER
-    # =====================================================
+    # ==========================================
+    # GUEST CART
+    # ==========================================
 
     guest_cart = _get_guest_cart(request)
 
-
-    # -----------------------------------------------------
-    # UNIQUE CART KEY
-    # -----------------------------------------------------
-
-    cart_key = f"{product.id}_{product_size.id}"
-
-
-    # -----------------------------------------------------
-    # EXISTING GUEST ITEM
-    # -----------------------------------------------------
+    cart_key = (
+        f"{product.id}_{guest_size_id}"
+        if guest_size_id
+        else f"{product.id}_no_size"
+    )
 
     if cart_key in guest_cart:
 
         new_quantity = (
-            guest_cart[cart_key]["quantity"] +
-            quantity
+            guest_cart[cart_key]["quantity"] + quantity
         )
 
+        if new_quantity > stock:
+            new_quantity = stock
 
-        if new_quantity > product_size.stock:
-
-            new_quantity = product_size.stock
-
-
-        guest_cart[cart_key]["quantity"] = (
-            new_quantity
-        )
-
-
-    # -----------------------------------------------------
-    # NEW GUEST ITEM
-    # -----------------------------------------------------
+        guest_cart[cart_key]["quantity"] = new_quantity
 
     else:
 
         guest_cart[cart_key] = {
-
             "product_id": product.id,
-
-            "size_id": product_size.id,
-
+            "size_id": guest_size_id,
             "quantity": quantity,
-
         }
 
-
-    # -----------------------------------------------------
-    # SAVE SESSION
-    # -----------------------------------------------------
-
-    _save_guest_cart(
-        request,
-        guest_cart
-    )
-
+    _save_guest_cart(request, guest_cart)
 
     return redirect("cart_page")
 # =========================================================
@@ -1692,26 +1722,14 @@ def cart_page(request):
 # UPDATE CART
 # =========================================================
 
-
 def update_cart(request, item_id):
-
     if not request.user.is_authenticated:
         return redirect("customer_login")
-
-
-    # -----------------------------------------------------
-    # GET CART
-    # -----------------------------------------------------
 
     cart = get_object_or_404(
         Cart,
         user=request.user
     )
-
-
-    # -----------------------------------------------------
-    # GET CART ITEM
-    # -----------------------------------------------------
 
     cart_item = get_object_or_404(
         CartItem,
@@ -1719,76 +1737,54 @@ def update_cart(request, item_id):
         cart=cart
     )
 
-
-    # -----------------------------------------------------
-    # GET QUANTITY
-    # -----------------------------------------------------
-
     try:
-        quantity = int(
-            request.POST.get("quantity", 1)
-        )
-
+        quantity = int(request.POST.get("quantity", 1))
     except (TypeError, ValueError):
         quantity = 1
 
-
-    # -----------------------------------------------------
-    # DELETE IF ZERO / NEGATIVE
-    # -----------------------------------------------------
-
     if quantity <= 0:
-
         cart_item.delete()
-
         return redirect("cart_page")
 
+    product = cart_item.product
 
-    # -----------------------------------------------------
-    # GET CURRENT PRODUCT SIZE
-    # -----------------------------------------------------
+    # ==========================================
+    # SIZE-BASED PRODUCT
+    # ==========================================
 
-    product_size = get_object_or_404(
-        ProductSize,
-        product=cart_item.product,
-        size=cart_item.size
-    )
+    if product.category.has_sizes:
 
+        product_size = ProductSize.objects.filter(
+            product=product,
+            size=cart_item.size,
+            is_available=True
+        ).first()
 
-    # -----------------------------------------------------
-    # STOCK VALIDATION
-    # -----------------------------------------------------
+        if not product_size or product_size.stock <= 0:
+            cart_item.delete()
+            return redirect("cart_page")
 
-    if (
-        not product_size.is_available
-        or product_size.stock <= 0
-    ):
+        stock = product_size.stock
 
-        cart_item.delete()
+    # ==========================================
+    # NO-SIZE PRODUCT
+    # ==========================================
 
-        return redirect("cart_page")
+    else:
 
+        stock = product.stock
 
-    if quantity > product_size.stock:
-        quantity = product_size.stock
+        if stock <= 0:
+            cart_item.delete()
+            return redirect("cart_page")
 
-
-    # -----------------------------------------------------
-    # UPDATE QUANTITY
-    # -----------------------------------------------------
+    if quantity > stock:
+        quantity = stock
 
     cart_item.quantity = quantity
-
     cart_item.save()
 
-
-    # -----------------------------------------------------
-    # REDIRECT
-    # -----------------------------------------------------
-
     return redirect("cart_page")
-
-
 # =========================================================
 # UPDATE CART SIZE
 # =========================================================
@@ -2169,15 +2165,28 @@ def wishlist_page(request):
     )
 
 def new_arrivals_page(request):
+
     new_arrivals = ProductsModel.objects.filter(
         is_available=True
     ).order_by("-created_at")
 
     for product in new_arrivals:
-        product.is_out_of_stock = not product.sizes.filter(
-            is_available=True,
-            stock__gt=0
-        ).exists()
+
+        if product.category and product.category.has_sizes:
+
+            product.first_available_size = product.sizes.filter(
+                is_available=True,
+                stock__gt=0
+            ).order_by("id").first()
+
+            product.is_out_of_stock = (
+                product.first_available_size is None
+            )
+
+        else:
+
+            product.first_available_size = None
+            product.is_out_of_stock = product.stock <= 0
 
     context = {
         "new_arrivals": new_arrivals,
@@ -2185,16 +2194,30 @@ def new_arrivals_page(request):
 
     return render(request, "customer/new_arrivals_page.html", context)
 
+
 def all_products_page(request):
+
     all_products = ProductsModel.objects.filter(
         is_available=True
     ).order_by("-created_at")
 
     for product in all_products:
-        product.is_out_of_stock = not product.sizes.filter(
-            is_available=True,
-            stock__gt=0
-        ).exists()
+
+        if product.category and product.category.has_sizes:
+
+            product.first_available_size = product.sizes.filter(
+                is_available=True,
+                stock__gt=0
+            ).order_by("id").first()
+
+            product.is_out_of_stock = (
+                product.first_available_size is None
+            )
+
+        else:
+
+            product.first_available_size = None
+            product.is_out_of_stock = product.stock <= 0
 
     context = {
         "all_products": all_products,
@@ -2205,8 +2228,6 @@ def all_products_page(request):
         "customer/all_products.html",
         context
     )
-
-
 
 # =========================================================
 # APPLY COUPON
@@ -3026,6 +3047,7 @@ def checkout_page(request):
                 )
 
 
+
                 # =================================================
                 # VALIDATE CART ITEMS + STOCK
                 # =================================================
@@ -3034,79 +3056,77 @@ def checkout_page(request):
 
                     product = cart_item.product
 
+                    quantity = int(cart_item.quantity)
 
-                    quantity = int(
-                        cart_item.quantity
-                    )
-
+                    product_size = None
 
                     # ---------------------------------------------
-                    # GET PRODUCT SIZE WITH ROW LOCK
+                    # SIZE-BASED PRODUCT
                     # ---------------------------------------------
 
-                    if request.user.is_authenticated:
+                    if product.category.has_sizes:
 
-                        product_size = (
-                            ProductSize.objects
-                            .select_for_update()
-                            .filter(
-                                product=product,
-                                size=cart_item.size
+                        if request.user.is_authenticated:
+
+                            product_size = (
+                                ProductSize.objects
+                                .select_for_update()
+                                .filter(
+                                    product=product,
+                                    size=cart_item.size,
+                                    is_available=True
+                                )
+                                .first()
                             )
-                            .first()
-                        )
+
+                        else:
+
+                            product_size = (
+                                ProductSize.objects
+                                .select_for_update()
+                                .filter(
+                                    product=product,
+                                    pk=cart_item.product_size.pk,
+                                    is_available=True
+                                )
+                                .first()
+                            )
+
+                        if not product_size:
+
+                            raise ValueError(
+                                f"{product.name} - "
+                                "selected size is no longer available."
+                            )
+
+                        stock = product_size.stock
+                        selected_size = product_size.size
+
+                    # ---------------------------------------------
+                    # NO-SIZE PRODUCT
+                    # ---------------------------------------------
 
                     else:
 
-                        product_size = (
-                            ProductSize.objects
+                        product = (
+                            ProductsModel.objects
                             .select_for_update()
-                            .filter(
-                                product=product,
-                                pk=cart_item.product_size.pk
-                            )
-                            .first()
+                            .get(pk=product.pk)
                         )
 
-
-                    # ---------------------------------------------
-                    # SIZE EXISTS?
-                    # ---------------------------------------------
-
-                    if not product_size:
-
-                        raise ValueError(
-                            f"{product.name} - "
-                            "selected size is no longer available."
-                        )
-
-
-                    # ---------------------------------------------
-                    # SIZE AVAILABLE?
-                    # ---------------------------------------------
-
-                    if not product_size.is_available:
-
-                        raise ValueError(
-                            f"{product.name} - "
-                            f"{product_size.size} is currently unavailable."
-                        )
-
+                        stock = product.stock
+                        selected_size = ""
 
                     # ---------------------------------------------
                     # STOCK CHECK
                     # ---------------------------------------------
 
-                    if product_size.stock < quantity:
+                    if stock < quantity:
 
                         raise ValueError(
                             f"{product.name} - "
-                            f"only {product_size.stock} piece(s) "
-                            f"are available in size "
-                            f"{product_size.size}."
+                            f"only {stock} piece(s) are available."
                         )
-
-
                     # ---------------------------------------------
                     # GET CURRENT PRODUCT PRICE
                     # ---------------------------------------------
@@ -3141,14 +3161,14 @@ def checkout_page(request):
                     # ---------------------------------------------
 
                     order_items_data.append({
-
+                    
                         "product": product,
 
                         "product_name": product.name,
 
                         "product_code": product.product_code,
 
-                        "size": product_size.size,
+                        "size": selected_size,
 
                         "quantity": quantity,
 
@@ -3159,8 +3179,6 @@ def checkout_page(request):
                         "product_size": product_size,
 
                     })
-
-
                 # =================================================
                 # DELIVERY CHARGE
                 # =================================================
@@ -3407,53 +3425,48 @@ def checkout_page(request):
                     # REDUCE SIZE STOCK
                     # ---------------------------------------------
 
-                    product_size = item_data[
-                        "product_size"
-                    ]
+                    product_size = item_data["product_size"]
 
+                    quantity = item_data["quantity"]
 
-                    product_size.stock -= (
-                        item_data[
-                            "quantity"
-                        ]
-                    )
+                    if product_size:
 
+                        # SIZE-BASED PRODUCT
 
-                    product_size.is_available = (
-                        product_size.stock > 0
-                    )
+                        product_size.stock -= quantity
 
-
-                    product_size.save(
-                        update_fields=[
-                            "stock",
-                            "is_available",
-                            "updated_at",
-                        ]
-                    )
-
-
-                    # ---------------------------------------------
-                    # UPDATE PRODUCT TOTAL STOCK
-                    # ---------------------------------------------
-
-                    product = product_size.product
-
-
-                    total_stock = (
-                        ProductSize.objects
-                        .filter(
-                            product=product
+                        product_size.is_available = (
+                            product_size.stock > 0
                         )
-                        .aggregate(
-                            total=Sum("stock")
-                        )["total"]
-                        or 0
-                    )
 
+                        product_size.save(
+                            update_fields=[
+                                "stock",
+                                "is_available",
+                                "updated_at",
+                            ]
+                        )
 
-                    product.stock = total_stock
+                        product = product_size.product
 
+                        total_stock = (
+                            ProductSize.objects
+                            .filter(product=product)
+                            .aggregate(
+                                total=Sum("stock")
+                            )["total"]
+                            or 0
+                        )
+
+                        product.stock = total_stock
+
+                    else:
+
+                        # NO-SIZE PRODUCT
+
+                        product = item_data["product"]
+
+                        product.stock -= quantity
 
                     product.save(
                         update_fields=[
@@ -3461,7 +3474,6 @@ def checkout_page(request):
                             "updated_at",
                         ]
                     )
-
 
                 # =================================================
                 # INCREMENT COUPON USAGE

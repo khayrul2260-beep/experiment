@@ -75,8 +75,45 @@
 
             </div>
 
+<!-- Category Size Settings -->
+<div class="size-settings-section">
 
-            <!-- Image -->
+    <div class="size-settings-content">
+        <div>
+            <strong>Product Size System</strong>
+            <p>
+                Enable this if products in this category require sizes.
+            </p>
+        </div>
+
+        <label class="size-toggle">
+            {{ form.has_sizes }}
+            <span>Requires Sizes</span>
+        </label>
+    </div>
+
+    <div class="category-sizes-container" id="categorySizesContainer" hidden>
+        <div class="category-sizes-header">
+            <strong>Available Sizes</strong>
+            <p>Add custom sizes for this category.</p>
+        </div>
+
+        <div id="categorySizesList"></div>
+
+        <button type="button" id="addCategorySize">
+            <i class="bi bi-plus-lg"></i>
+            Add Size
+        </button>
+    </div>
+
+    {% if form.has_sizes.errors %}
+        <div class="form-error">
+            {{ form.has_sizes.errors }}
+        </div>
+    {% endif %}
+
+</div>
+
 <!-- Image -->
 <div class="image-upload-box" id="imageUploadBox">
 
@@ -198,6 +235,7 @@
 
 
 {% block js %}
-<script src="{% static 'admin_panel/js/add_categories.js' %}"></script>    
+<script src="{% static 'admin_panel/js/add_categories.js' %}"></script>
+<script src="{% static 'admin_panel/js/category_sizes.js' %}"></script>
 {% endblock  %}
     

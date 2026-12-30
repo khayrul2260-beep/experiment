@@ -109,7 +109,7 @@
                              OUT OF STOCK OVERLAY
                         ========================================== -->
 
-                        {% if product.stock <= 0 %}
+                        {% if product.is_out_of_stock %}
 
                             <div class="featured-out-of-stock-overlay">
 
@@ -128,50 +128,46 @@
                     <!-- =================================================
                          CART — TOP LEFT
                     ================================================== -->
+                    {% if not product.is_out_of_stock %}
 
-                    {% with first_size=product.sizes.all|first %}
+                        <form
+                            method="POST"
+                            action="{% url 'add_to_cart' product.id %}"
+                            class="featured-cart-form"
+                        >
 
-                        {% if first_size and first_size.is_available and first_size.stock > 0 %}
+                            {% csrf_token %}
 
-                            <form
-                                method="POST"
-                                action="{% url 'add_to_cart' product.id %}"
-                                class="featured-cart-form"
-                            >
-
-                                {% csrf_token %}
+                            {% if product.category.has_sizes %}
 
                                 <input
                                     type="hidden"
                                     name="size_id"
-                                    value="{{ first_size.id }}"
+                                    value="{{ product.first_available_size.id }}"
                                 >
 
-                                <input
-                                    type="hidden"
-                                    name="quantity"
-                                    value="1"
-                                >
+                            {% endif %}
 
-                                <button
-                                    type="submit"
-                                    class="featured-cart-btn"
-                                    aria-label="Add {{ product.name }} to cart"
-                                    title="Add to cart"
-                                >
+                            <input
+                                type="hidden"
+                                name="quantity"
+                                value="1"
+                            >
 
-                                    <i class="bi bi-cart3"></i>
+                            <button
+                                type="submit"
+                                class="featured-cart-btn"
+                                aria-label="Add {{ product.name }} to cart"
+                                title="Add to cart"
+                            >
 
-                                </button>
+                                <i class="bi bi-cart3"></i>
 
-                            </form>
+                            </button>
 
-                        {% endif %}
+                        </form>
 
-                    {% endwith %}
-
-
-
+                    {% endif %}
                     <!-- =================================================
                          WISHLIST — TOP RIGHT
                     ================================================== -->

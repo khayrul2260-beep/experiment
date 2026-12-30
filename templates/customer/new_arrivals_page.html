@@ -78,49 +78,41 @@
                 <!-- =============================================
                      CART — TOP LEFT
                 ============================================== -->
+                {% if not product.is_out_of_stock %}
+                    <form
+                        method="POST"
+                        action="{% url 'add_to_cart' product.id %}"
+                        class="new-arrival-cart-form"
+                    >
 
-                {% with first_size=product.sizes.all|first %}
+                        {% csrf_token %}
 
-                    {% if first_size and first_size.is_available and first_size.stock > 0 %}
-
-                        <form
-                            method="POST"
-                            action="{% url 'add_to_cart' product.id %}"
-                            class="new-arrival-cart-form"
-                        >
-
-                            {% csrf_token %}
-
+                        {% if product.category.has_sizes %}
                             <input
                                 type="hidden"
                                 name="size_id"
-                                value="{{ first_size.id }}"
+                                value="{{ product.first_available_size.id }}"
                             >
+                        {% endif %}
 
-                            <input
-                                type="hidden"
-                                name="quantity"
-                                value="1"
-                            >
+                        <input
+                            type="hidden"
+                            name="quantity"
+                            value="1"
+                        >
 
-                            <button
-                                type="submit"
-                                class="new-arrival-cart-btn"
-                                aria-label="Add {{ product.name }} to cart"
-                                title="Add to cart"
-                            >
+                        <button
+                            type="submit"
+                            class="new-arrival-cart-btn"
+                            aria-label="Add {{ product.name }} to cart"
+                            title="Add to cart"
+                        >
+                            <i class="bi bi-cart3"></i>
+                        </button>
 
-                                <i class="bi bi-cart3"></i>
+                    </form>
 
-                            </button>
-
-                        </form>
-
-                    {% endif %}
-
-                {% endwith %}
-
-
+                {% endif %}
 
                 <!-- =============================================
                      WISHLIST — TOP RIGHT

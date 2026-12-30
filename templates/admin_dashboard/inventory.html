@@ -1,3 +1,4 @@
+
 {% extends 'admin_dashboard/master/base.html' %}
 {% load static %}
 
@@ -6,149 +7,71 @@ Inventory
 {% endblock %}
 
 {% block css %}
-<link
-  rel="stylesheet"
-  href="{% static 'admin_panel/css/inventory.css' %}"
-/>
+<link rel="stylesheet" href="{% static 'admin_panel/css/inventory.css' %}" />
 {% endblock %}
 
 {% block content %}
 
 <div class="inventory-page">
 
-  <!-- =========================================================
-       PAGE HEADER
-  ========================================================== -->
+  <!-- PAGE HEADER -->
   <div class="inventory-header">
-
     <div class="inventory-heading">
-      <span class="inventory-eyebrow">INVENTORY</span>
-
+      <span class="inventory-eyebrow">INVENTORY MANAGEMENT</span>
       <h1>Stock Management</h1>
-
-      <p>
-        Monitor product stock and manage size-wise inventory.
-      </p>
+      <p>Monitor inventory levels and manage product stock efficiently.</p>
     </div>
 
-    <button
-      type="button"
-      class="inventory-refresh-btn"
-      id="inventoryRefreshBtn"
-    >
+    <button type="button" class="inventory-refresh-btn" id="inventoryRefreshBtn">
       <i class="bi bi-arrow-clockwise"></i>
       <span>Refresh</span>
     </button>
-
   </div>
 
 
-  <!-- =========================================================
-       SUMMARY CARDS
-  ========================================================== -->
+  <!-- SUMMARY CARDS -->
   <div class="inventory-summary-grid">
 
-    <!-- Total Products -->
     <div class="inventory-summary-card">
-
       <div class="summary-card-top">
-        <span class="summary-label">
-          Total Products
-        </span>
-
-        <span class="summary-icon">
-          <i class="bi bi-box-seam"></i>
-        </span>
+        <span class="summary-label">Total Products</span>
+        <span class="summary-icon"><i class="bi bi-box-seam"></i></span>
       </div>
-
-      <div class="summary-value" id="totalProductsCount">
-        {{ total_products }}
-      </div>
-
-      <div class="summary-description">
-        Products in inventory
-      </div>
-
+      <div class="summary-value" id="totalProductsCount">{{ total_products }}</div>
+      <div class="summary-description">Products in inventory</div>
     </div>
 
-
-    <!-- In Stock -->
     <div class="inventory-summary-card">
-
       <div class="summary-card-top">
-        <span class="summary-label">
-          In Stock
-        </span>
-
-        <span class="summary-icon">
-          <i class="bi bi-check2-circle"></i>
-        </span>
+        <span class="summary-label">In Stock</span>
+        <span class="summary-icon"><i class="bi bi-check2-circle"></i></span>
       </div>
-
-      <div class="summary-value" id="inStockCount">
-        {{ in_stock_count }}
-      </div>
-
-      <div class="summary-description">
-        More than 5 units
-      </div>
-
+      <div class="summary-value" id="inStockCount">{{ in_stock_count }}</div>
+      <div class="summary-description">More than 5 units</div>
     </div>
 
-
-    <!-- Low Stock -->
     <div class="inventory-summary-card">
-
       <div class="summary-card-top">
-        <span class="summary-label">
-          Low Stock
-        </span>
-
-        <span class="summary-icon">
-          <i class="bi bi-exclamation-circle"></i>
-        </span>
+        <span class="summary-label">Low Stock</span>
+        <span class="summary-icon"><i class="bi bi-exclamation-circle"></i></span>
       </div>
-
-      <div class="summary-value" id="lowStockCount">
-        {{ low_stock_count }}
-      </div>
-
-      <div class="summary-description">
-        1 to 5 units remaining
-      </div>
-
+      <div class="summary-value" id="lowStockCount">{{ low_stock_count }}</div>
+      <div class="summary-description">1 to 5 units remaining</div>
     </div>
 
-
-    <!-- Out of Stock -->
     <div class="inventory-summary-card">
-
       <div class="summary-card-top">
-        <span class="summary-label">
-          Out of Stock
-        </span>
-
-        <span class="summary-icon">
-          <i class="bi bi-x-circle"></i>
-        </span>
+        <span class="summary-label">Out of Stock</span>
+        <span class="summary-icon"><i class="bi bi-x-circle"></i></span>
       </div>
-
-      <div class="summary-value" id="outOfStockCount">
-        {{ out_of_stock_count }}
-      </div>
-
-      <div class="summary-description">
-        No stock available
-      </div>
-
+      <div class="summary-value" id="outOfStockCount">{{ out_of_stock_count }}</div>
+      <div class="summary-description">No stock available</div>
     </div>
 
   </div>
 
 
-  <!-- =========================================================
-       FILTER / SEARCH TOOLBAR
-  ========================================================== -->
+  <!-- FILTER TOOLBAR -->
   <form
     method="get"
     action="{% url 'inventory_page' %}"
@@ -156,11 +79,8 @@ Inventory
     id="inventoryFilters"
   >
 
-    <!-- Search -->
     <div class="inventory-search">
-
       <i class="bi bi-search"></i>
-
       <input
         type="text"
         id="inventorySearch"
@@ -169,110 +89,50 @@ Inventory
         placeholder="Search product or code..."
         autocomplete="off"
       />
-
     </div>
 
-
-    <!-- Stock Status -->
     <div class="inventory-filter">
-
       <select id="stockStatusFilter" name="status">
-
-        <option value="all" {% if status_filter == "all" %}selected{% endif %}>
-          All Stock
-        </option>
-
-        <option value="in-stock" {% if status_filter == "in-stock" %}selected{% endif %}>
-          In Stock
-        </option>
-
-        <option value="low-stock" {% if status_filter == "low-stock" %}selected{% endif %}>
-          Low Stock
-        </option>
-
-        <option value="out-of-stock" {% if status_filter == "out-of-stock" %}selected{% endif %}>
-          Out of Stock
-        </option>
-
+        <option value="all" {% if status_filter == "all" %}selected{% endif %}>All Stock</option>
+        <option value="in-stock" {% if status_filter == "in-stock" %}selected{% endif %}>In Stock</option>
+        <option value="low-stock" {% if status_filter == "low-stock" %}selected{% endif %}>Low Stock</option>
+        <option value="out-of-stock" {% if status_filter == "out-of-stock" %}selected{% endif %}>Out of Stock</option>
       </select>
-
     </div>
 
-
-    <!-- Category -->
     <div class="inventory-filter">
-
       <select id="inventoryCategoryFilter" name="category">
-
-        <option value="all" {% if category_filter == "all" %}selected{% endif %}>
-          All Categories
-        </option>
+        <option value="all" {% if category_filter == "all" %}selected{% endif %}>All Categories</option>
 
         {% for category in categories %}
-              
-          <option value="{{ category.name|lower }}" {% if category_filter|lower == category.name|lower %}selected{% endif %}>
+          <option
+            value="{{ category.name|lower }}"
+            {% if category_filter|lower == category.name|lower %}selected{% endif %}
+          >
             {{ category.name }}
           </option>
-        
         {% endfor %}
-
       </select>
-
     </div>
 
   </form>
 
-  <!-- =========================================================
-       DESKTOP INVENTORY TABLE
-  ========================================================== -->
+
+  <!-- DESKTOP INVENTORY TABLE -->
   <div class="inventory-table-wrapper">
 
     <table class="inventory-table">
 
       <thead>
-
         <tr>
-
-          <th class="inventory-product-column">
-            Product
-          </th>
-
-          <th>
-            M
-          </th>
-
-          <th>
-            L
-          </th>
-
-          <th>
-            XL
-          </th>
-
-          <th>
-            XXL
-          </th>
-
-          <th>
-            Total
-          </th>
-
-          <th>
-            Status
-          </th>
-
-          <th>
-            Updated
-          </th>
-
-          <th class="inventory-action-column">
-            Action
-          </th>
-
+          <th class="inventory-product-column">Product</th>
+          <th>Stock Breakdown</th>
+          <th>Total</th>
+          <th>Status</th>
+          <th>Updated</th>
+          <th class="inventory-action-column">Action</th>
         </tr>
-
       </thead>
-
 
       <tbody id="inventoryTableBody">
 
@@ -288,191 +148,147 @@ Inventory
           data-total="{{ product.total }}"
         >
 
-          <!-- Product -->
+          <!-- PRODUCT -->
           <td>
-
             <div class="inventory-product">
 
               <div class="inventory-product-image">
-
                 {% if product.image %}
-
-                  <img
-                    src="{{ product.image }}"
-                    alt="{{ product.name }}"
-                    loading="lazy"
-                  />
-
+                  <img src="{{ product.image }}" alt="{{ product.name }}" loading="lazy" />
                 {% else %}
-
                   <div class="inventory-no-image">
                     <i class="bi bi-image"></i>
                   </div>
-
                 {% endif %}
-
               </div>
 
-
               <div class="inventory-product-info">
-
-                <span class="inventory-product-name">
-                  {{ product.name }}
-                </span>
-
-                <span class="inventory-product-code">
-                  {{ product.product_code }}
-                </span>
-
+                <span class="inventory-product-name">{{ product.name }}</span>
+                <span class="inventory-product-code">{{ product.product_code }}</span>
+                <span class="inventory-product-category">{{ product.category|default:"Uncategorized" }}</span>
               </div>
 
             </div>
-
           </td>
 
 
-          <!-- M -->
+          <!-- DYNAMIC STOCK BREAKDOWN -->
+
+          <td class="inventory-stock-cell">
+          
+            <div class="inventory-stock-overview">
+            
+              {% if product.has_sizes %}
+            
+                <div class="inventory-size-stock-list">
+                
+                  {% for size in product.sizes %}
+                    <div
+                      class="inventory-size-stock-item"
+                      data-size-id="{{ size.id }}"
+                    >
+                      <span class="inventory-size-label">{{ size.name }}</span>
+                      <strong data-size-stock>{{ size.stock }}</strong>
+                    </div>
+                  {% empty %}
+                    <span class="inventory-no-stock-config">
+                      No sizes configured
+                    </span>
+                  {% endfor %}
+                  
+                </div>
+              
+              {% else %}
+              
+                <div class="inventory-general-stock-overview">
+                  <div class="inventory-general-stock-icon">
+                    <i class="bi bi-box-seam"></i>
+                  </div>
+                
+                  <div class="inventory-general-stock-info">
+                    <span>Available Quantity</span>
+                    <strong data-general-stock>{{ product.general_stock }}</strong>
+                  </div>
+                </div>
+              
+              {% endif %}
+              
+            </div>
+          
+          </td>
+
+          <!-- TOTAL -->
           <td>
-            <span
-              class="stock-number"
-              data-size="M"
-            >
-              {{ product.M }}
-            </span>
+            <span class="inventory-total" data-total>{{ product.total }}</span>
           </td>
 
 
-          <!-- L -->
+          <!-- STATUS -->
           <td>
-            <span
-              class="stock-number"
-              data-size="L"
-            >
-              {{ product.L }}
-            </span>
-          </td>
-
-
-          <!-- XL -->
-          <td>
-            <span
-              class="stock-number"
-              data-size="XL"
-            >
-              {{ product.XL }}
-            </span>
-          </td>
-
-
-          <!-- XXL -->
-          <td>
-            <span
-              class="stock-number"
-              data-size="XXL"
-            >
-              {{ product.XXL }}
-            </span>
-          </td>
-
-
-          <!-- Total -->
-          <td>
-
-            <span
-              class="inventory-total"
-              data-total
-            >
-              {{ product.total }}
-            </span>
-
-          </td>
-
-
-          <!-- Status -->
-          <td>
-
             {% if product.status == "in-stock" %}
-
-              <span class="inventory-status status-in-stock">
-                In Stock
-              </span>
-
+              <span class="inventory-status status-in-stock" data-status-element>In Stock</span>
             {% elif product.status == "low-stock" %}
-
-              <span class="inventory-status status-low-stock">
-                Low Stock
-              </span>
-
+              <span class="inventory-status status-low-stock" data-status-element>Low Stock</span>
             {% else %}
-
-              <span class="inventory-status status-out-of-stock">
-                Out of Stock
-              </span>
-
+              <span class="inventory-status status-out-of-stock" data-status-element>Out of Stock</span>
             {% endif %}
-
           </td>
 
 
-          <!-- Updated -->
+          <!-- UPDATED -->
           <td>
-
-            <span class="inventory-updated">
-
+            <span class="inventory-updated" data-updated-element>
               {{ product.updated_at|date:"d M Y" }}
-
             </span>
-
           </td>
 
 
-          <!-- Action -->
+          <!-- ACTION -->
           <td>
-
             <button
               type="button"
               class="inventory-manage-btn"
               data-product-id="{{ product.id }}"
               data-product-name="{{ product.name }}"
-              data-stock-m="{{ product.M }}"
-              data-stock-l="{{ product.L }}"
-              data-stock-xl="{{ product.XL }}"
-              data-stock-xxl="{{ product.XXL }}"
             >
-
-              <i class="bi bi-pencil"></i>
-
-              <span>
-                Manage
-              </span>
-
+              <i class="bi bi-sliders"></i>
+              <span>Manage</span>
             </button>
-
           </td>
 
+        </tr>
+
+
+        <!-- STOCK DATA FOR MODAL -->
+        <tr class="inventory-stock-data-row" hidden data-product-id="{{ product.id }}">
+          <td colspan="6">
+
+            <div
+              class="inventory-stock-data"
+              data-has-sizes="{{ product.has_sizes|yesno:'true,false' }}"
+              data-general-stock="{{ product.general_stock }}"
+            >
+              {% for size in product.sizes %}
+                <span
+                  data-size-id="{{ size.id }}"
+                  data-size-name="{{ size.name }}"
+                  data-stock="{{ size.stock }}"
+                ></span>
+              {% endfor %}
+            </div>
+
+          </td>
         </tr>
 
         {% empty %}
 
         <tr>
-
-          <td
-            colspan="9"
-            class="inventory-empty-table"
-          >
-
+          <td colspan="6" class="inventory-empty-table">
             <div>
-
               <i class="bi bi-box-seam"></i>
-
-              <span>
-                No products found.
-              </span>
-
+              <span>No products found.</span>
             </div>
-
           </td>
-
         </tr>
 
         {% endfor %}
@@ -482,41 +298,24 @@ Inventory
     </table>
 
 
-    <!-- =======================================================
-         EMPTY FILTER STATE
-    ======================================================== -->
+    <!-- EMPTY FILTER STATE -->
     <div
       class="inventory-empty-state"
       id="inventoryEmptyState"
       style="{% if inventory_products %}display: none;{% else %}display: block;{% endif %}"
     >
-
       <div class="inventory-empty-icon">
-
         <i class="bi bi-search"></i>
-
       </div>
-
-      <h3>
-        No products found
-      </h3>
-
-      <p>
-        Try changing your search or filter.
-      </p>
-
+      <h3>No products found</h3>
+      <p>Try changing your search or filter.</p>
     </div>
 
   </div>
 
 
-  <!-- =========================================================
-       MOBILE INVENTORY LIST
-  ========================================================== -->
-  <div
-    class="inventory-mobile-list"
-    id="inventoryMobileList"
-  >
+  <!-- MOBILE INVENTORY LIST -->
+  <div class="inventory-mobile-list" id="inventoryMobileList">
 
     {% for product in inventory_products %}
 
@@ -530,153 +329,113 @@ Inventory
       data-total="{{ product.total }}"
     >
 
-      <!-- Mobile Product Header -->
+      <!-- PRODUCT HEADER -->
       <div class="mobile-inventory-product">
 
         <div class="mobile-inventory-image">
-
           {% if product.image %}
-
-            <img
-              src="{{ product.image }}"
-              alt="{{ product.name }}"
-              loading="lazy"
-            />
-
+            <img src="{{ product.image }}" alt="{{ product.name }}" loading="lazy" />
           {% else %}
-
             <div class="inventory-no-image">
               <i class="bi bi-image"></i>
             </div>
-
           {% endif %}
-
         </div>
-
 
         <div class="mobile-inventory-product-info">
-
-          <span class="mobile-inventory-product-name">
-            {{ product.name }}
-          </span>
-
-          <span class="mobile-inventory-product-code">
-            {{ product.product_code }}
-          </span>
-
+          <span class="mobile-inventory-product-name">{{ product.name }}</span>
+          <span class="mobile-inventory-product-code">{{ product.product_code }}</span>
+          <span class="mobile-inventory-product-category">{{ product.category|default:"Uncategorized" }}</span>
         </div>
 
-
         {% if product.status == "in-stock" %}
-
-          <span class="inventory-status status-in-stock">
-            In Stock
-          </span>
-
+          <span class="inventory-status status-in-stock" data-status-element>In Stock</span>
         {% elif product.status == "low-stock" %}
-
-          <span class="inventory-status status-low-stock">
-            Low Stock
-          </span>
-
+          <span class="inventory-status status-low-stock" data-status-element>Low Stock</span>
         {% else %}
-
-          <span class="inventory-status status-out-of-stock">
-            Out of Stock
-          </span>
-
+          <span class="inventory-status status-out-of-stock" data-status-element>Out of Stock</span>
         {% endif %}
 
       </div>
 
-
-      <!-- Mobile Size Stock -->
-      <div class="mobile-stock-grid">
-
-        <div class="mobile-stock-item">
-
-          <span>M</span>
-
-          <strong>
-            {{ product.M }}
-          </strong>
-
+      <!-- MOBILE STOCK OVERVIEW -->
+      <div class="mobile-inventory-stock-overview">
+      
+        <div class="mobile-stock-heading">
+          <span>STOCK BREAKDOWN</span>
+          <span class="mobile-stock-total-label">
+            Total: <strong data-total>{{ product.total }}</strong>
+          </span>
         </div>
-
-
-        <div class="mobile-stock-item">
-
-          <span>L</span>
-
-          <strong>
-            {{ product.L }}
-          </strong>
-
-        </div>
-
-
-        <div class="mobile-stock-item">
-
-          <span>XL</span>
-
-          <strong>
-            {{ product.XL }}
-          </strong>
-
-        </div>
-
-
-        <div class="mobile-stock-item">
-
-          <span>XXL</span>
-
-          <strong>
-            {{ product.XXL }}
-          </strong>
-
-        </div>
-
-
-        <div class="mobile-stock-item mobile-stock-total">
-
-          <span>Total</span>
-
-          <strong>
-            {{ product.total }}
-          </strong>
-
-        </div>
-
+      
+        {% if product.has_sizes %}
+      
+          <div class="mobile-inventory-size-list">
+          
+            {% for size in product.sizes %}
+              <div
+                class="mobile-inventory-size-item"
+                data-size-id="{{ size.id }}"
+              >
+                <span>{{ size.name }}</span>
+                <strong data-size-stock>{{ size.stock }}</strong>
+              </div>
+            {% empty %}
+              <div class="mobile-stock-empty">
+                No sizes configured
+              </div>
+            {% endfor %}
+            
+          </div>
+        
+        {% else %}
+        
+          <div class="mobile-inventory-general-stock">
+            <div>
+              <i class="bi bi-box-seam"></i>
+              <span>General Stock</span>
+            </div>
+            <strong data-general-stock>{{ product.general_stock }}</strong>
+          </div>
+        
+        {% endif %}
+        
       </div>
 
-
-      <!-- Mobile Footer -->
+      <!-- MOBILE FOOTER -->
       <div class="mobile-inventory-footer">
 
-        <span class="mobile-inventory-updated">
+        <span class="mobile-inventory-updated" data-updated-element>
           Updated {{ product.updated_at|date:"d M Y" }}
         </span>
-
 
         <button
           type="button"
           class="inventory-manage-btn mobile-manage-btn"
           data-product-id="{{ product.id }}"
           data-product-name="{{ product.name }}"
-          data-stock-m="{{ product.M }}"
-          data-stock-l="{{ product.L }}"
-          data-stock-xl="{{ product.XL }}"
-          data-stock-xxl="{{ product.XXL }}"
         >
-
-          <i class="bi bi-pencil"></i>
-
-          <span>
-            Manage
-          </span>
-
+          <i class="bi bi-sliders"></i>
+          <span>Manage Stock</span>
         </button>
 
+      </div>
+
+
+      <!-- MOBILE STOCK DATA FOR MODAL -->
+      <div
+        class="inventory-stock-data"
+        hidden
+        data-has-sizes="{{ product.has_sizes|yesno:'true,false' }}"
+        data-general-stock="{{ product.general_stock }}"
+      >
+        {% for size in product.sizes %}
+          <span
+            data-size-id="{{ size.id }}"
+            data-size-name="{{ size.name }}"
+            data-stock="{{ size.stock }}"
+          ></span>
+        {% endfor %}
       </div>
 
     </div>
@@ -685,19 +444,15 @@ Inventory
 
   </div>
 
+
+  <!-- PAGINATION -->
   {% include 'admin_dashboard/partials/pagination.html' %}
 
-  <!-- =========================================================
-       MANAGE STOCK MODAL
-  ========================================================== -->
-  <div
-    class="inventory-modal"
-    id="inventoryStockModal"
-    aria-hidden="true"
-  >
+
+  <!-- MANAGE STOCK MODAL -->
+  <div class="inventory-modal" id="inventoryStockModal" aria-hidden="true">
 
     <div class="inventory-modal-overlay"></div>
-
 
     <div
       class="inventory-modal-dialog"
@@ -706,25 +461,14 @@ Inventory
       aria-labelledby="inventoryModalTitle"
     >
 
-      <!-- Modal Header -->
+      <!-- MODAL HEADER -->
       <div class="inventory-modal-header">
 
         <div>
-
-          <span class="inventory-modal-eyebrow">
-            MANAGE STOCK
-          </span>
-
-          <h2 id="inventoryModalTitle">
-            Product Stock
-          </h2>
-
-          <p id="inventoryModalProductName">
-            -
-          </p>
-
+          <span class="inventory-modal-eyebrow">INVENTORY CONTROL</span>
+          <h2 id="inventoryModalTitle">Manage Stock</h2>
+          <p id="inventoryModalProductName">-</p>
         </div>
-
 
         <button
           type="button"
@@ -732,127 +476,76 @@ Inventory
           id="inventoryModalClose"
           aria-label="Close"
         >
-
           <i class="bi bi-x-lg"></i>
-
         </button>
 
       </div>
 
 
-      <!-- Modal Body -->
+      <!-- MODAL BODY -->
       <div class="inventory-modal-body">
 
-        <div class="inventory-stock-input-grid">
-
-          <!-- M -->
-          <div class="inventory-stock-field">
-
-            <label for="stockSizeM">
-              Size M
-            </label>
-
-            <input
-              type="number"
-              id="stockSizeM"
-              min="0"
-              step="1"
-              value="0"
-              inputmode="numeric"
-            />
-
+        <div class="inventory-modal-section-heading">
+          <div>
+            <h3>Stock Quantity</h3>
+            <p>Update the available inventory for this product.</p>
           </div>
-
-
-          <!-- L -->
-          <div class="inventory-stock-field">
-
-            <label for="stockSizeL">
-              Size L
-            </label>
-
-            <input
-              type="number"
-              id="stockSizeL"
-              min="0"
-              step="1"
-              value="0"
-              inputmode="numeric"
-            />
-
-          </div>
-
-
-          <!-- XL -->
-          <div class="inventory-stock-field">
-
-            <label for="stockSizeXL">
-              Size XL
-            </label>
-
-            <input
-              type="number"
-              id="stockSizeXL"
-              min="0"
-              step="1"
-              value="0"
-              inputmode="numeric"
-            />
-
-          </div>
-
-
-          <!-- XXL -->
-          <div class="inventory-stock-field">
-
-            <label for="stockSizeXXL">
-              Size XXL
-            </label>
-
-            <input
-              type="number"
-              id="stockSizeXXL"
-              min="0"
-              step="1"
-              value="0"
-              inputmode="numeric"
-            />
-
-          </div>
-
+          <span class="inventory-modal-section-icon">
+            <i class="bi bi-box-seam"></i>
+          </span>
         </div>
 
 
-        <!-- Total -->
+        <!-- DYNAMIC SIZE INPUTS -->
+        <div
+          class="inventory-stock-input-grid"
+          id="inventoryStockInputGrid"
+        >
+        </div>
+
+
+        <!-- GENERAL STOCK INPUT -->
+        <div
+          class="inventory-general-stock-field"
+          id="inventoryGeneralStockField"
+          style="display: none;"
+        >
+          <label for="inventoryGeneralStockInput">Available Stock</label>
+          <input
+            type="number"
+            id="inventoryGeneralStockInput"
+            min="0"
+            step="1"
+            value="0"
+            inputmode="numeric"
+            placeholder="Enter available stock"
+          />
+          <span>Enter the total available quantity for this product.</span>
+        </div>
+
+
+        <!-- TOTAL -->
         <div class="inventory-modal-total">
-
-          <span>
-            Total Stock
-          </span>
-
-          <strong id="inventoryModalTotal">
-            0
-          </strong>
-
+          <div>
+            <span>Total Available Stock</span>
+            <small>Automatically calculated</small>
+          </div>
+          <strong id="inventoryModalTotal">0</strong>
         </div>
 
 
-        <!-- Information -->
+        <!-- NOTE -->
         <div class="inventory-modal-note">
-
           <i class="bi bi-info-circle"></i>
-
-          <span>
-            Stock is managed separately for each size.
-            Total stock is automatically calculated.
+          <span id="inventoryModalNote">
+            Stock quantities are managed separately for each configured size.
           </span>
-
         </div>
 
       </div>
 
 
-      <!-- Modal Footer -->
+      <!-- MODAL FOOTER -->
       <div class="inventory-modal-footer">
 
         <button
@@ -863,19 +556,13 @@ Inventory
           Cancel
         </button>
 
-
         <button
           type="button"
           class="inventory-modal-save"
           id="inventoryModalSave"
         >
-
           <i class="bi bi-check2"></i>
-
-          <span>
-            Save Stock
-          </span>
-
+          <span>Save Changes</span>
         </button>
 
       </div>
@@ -885,21 +572,14 @@ Inventory
   </div>
 
 
-  <!-- =========================================================
-       CSRF TOKEN
-  ========================================================== -->
+  <!-- CSRF TOKEN AND UPDATE URL -->
   <script>
-      const inventoryUpdateUrl =
-          "{% url 'update_inventory_stock' %}";
+    const inventoryUpdateUrl = "{% url 'update_inventory_stock' %}";
   </script>
 
-  <form
-    id="inventoryCsrfForm"
-    style="display: none;"
-  >
+  <form id="inventoryCsrfForm" style="display: none;">
     {% csrf_token %}
   </form>
-
 
 </div>
 
@@ -907,7 +587,5 @@ Inventory
 
 
 {% block js %}
-
 <script src="{% static 'admin_panel/js/inventory.js' %}"></script>
-
 {% endblock %}

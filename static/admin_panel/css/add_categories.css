@@ -584,3 +584,144 @@
     }
 
 }
+
+
+/* ================================
+   CATEGORY SIZE SETTINGS
+================================ */
+
+.size-settings-section {
+    margin-top: 24px;
+    margin-bottom: 24px;
+    padding: 20px;
+    background: #10111b;
+    border: 1px solid #292b3a;
+    border-radius: 12px;
+}
+
+.size-settings-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.size-settings-content strong,
+.category-sizes-header strong {
+    display: block;
+    color: #fff;
+    font-size: 15px;
+}
+
+.size-settings-content p,
+.category-sizes-header p {
+    margin: 6px 0 0;
+    color: #999bad;
+    font-size: 13px;
+}
+
+.size-toggle {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.size-toggle input {
+    width: 17px;
+    height: 17px;
+    accent-color: #1e9bff;
+    cursor: pointer;
+}
+
+.category-sizes-container {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #292b3a;
+}
+
+.category-sizes-container[hidden] {
+    display: none !important;
+}
+
+.category-sizes-header {
+    margin-bottom: 15px;
+}
+
+#categorySizesList {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.category-size-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.category-size-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 13px;
+    color: #fff;
+    background: #080911;
+    border: 1px solid #343647;
+    border-radius: 7px;
+    outline: none;
+}
+
+.category-size-row input:focus {
+    border-color: #1e9bff;
+}
+
+.remove-category-size {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    color: #ff6b6b;
+    background: #25151a;
+    border: 1px solid #48252d;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.remove-category-size:hover {
+    background: #3a1b23;
+}
+
+#addCategorySize {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 10px 15px;
+    color: #1e9bff;
+    background: transparent;
+    border: 1px solid #1e9bff;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#addCategorySize:hover {
+    color: #fff;
+    background: #1e9bff;
+}
+
+@media (max-width: 576px) {
+    .size-settings-section {
+        padding: 15px;
+        margin-top: 15px;
+        margin-bottom: 15px;
+    }
+
+    .size-settings-content {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+

@@ -59,11 +59,9 @@
         <form
             method="POST"
             enctype="multipart/form-data"
+            id="productForm"
         >
-
             {% csrf_token %}
-
-
 
             <!-- =================================================
                  BASIC INFORMATION
@@ -86,8 +84,6 @@
                     </div>
 
                 </div>
-
-
 
                 <!-- Product Name -->
 
@@ -144,13 +140,10 @@
 
                             <option
                                 value="{{ category.id }}"
-                                {% if product.category_id == category.id %}
-                                    selected
-                                {% endif %}
+                                data-has-sizes="{{ category.has_sizes|yesno:'true,false' }}"
+                                {% if product.category_id == category.id %}selected{% endif %}
                             >
-
                                 {{ category.name }}
-
                             </option>
 
                         {% endfor %}
@@ -284,19 +277,12 @@
 
                     </div>
 
-
-
                     <!-- Total Stock -->
 
-                    <div class="form-group">
-
+                    <div class="form-group" id="generalStockSection" hidden>
                         <label for="ProductStock">
-
-                            Total Stock
-
+                            Stock Quantity <span>*</span>
                         </label>
-
-
                         <input
                             name="stock"
                             type="number"
@@ -304,16 +290,11 @@
                             min="0"
                             class="form-control"
                             id="ProductStock"
-                            readonly
+                            placeholder="Enter stock quantity"
                         >
-
-
                         <small class="field-help">
-
-                            Total stock is calculated automatically from size inventory.
-
+                            Enter the available product stock quantity.
                         </small>
-
                     </div>
 
                 </div>
@@ -326,267 +307,38 @@
                  SIZE & INVENTORY
             ================================================== -->
 
-            <div class="form-section">
+            <div class="form-section" id="sizeInventorySection" hidden>
 
                 <div class="section-heading">
 
                     <div class="section-icon">
-
                         <i class="bi bi-rulers"></i>
-
                     </div>
 
-
                     <div>
-
-                        <h3>
-                            Size & Inventory
-                        </h3>
-
+                        <h3>Size & Inventory</h3>
                         <p>
-                            Manage available sizes and stock quantity for each size.
+                            Select the available sizes and manage stock quantity for each size.
                         </p>
-
                     </div>
 
                 </div>
 
-
-
                 <div class="form-group size-inventory-group">
 
                     <label>
-
-                        Available Sizes
-
-                        <span>*</span>
-
+                        Available Sizes <span>*</span>
                     </label>
 
-
                     <p class="field-help">
-
-                        Select available sizes and enter stock quantity for each size.
-
+                        Select at least one size and enter the stock quantity for each selected size.
                     </p>
 
-
-
-                    <div class="size-inventory-grid">
-
-
-                        <!-- =================================================
-                             M
-                        ================================================== -->
-
-                        <div class="size-stock-row">
-
-                            <label class="size-checkbox">
-
-                                <input
-                                    type="checkbox"
-                                    name="size_M"
-                                    value="M"
-                                    class="size-toggle"
-
-                                    data-size="M"
-
-                                    {% if existing_sizes.M %}
-                                        checked
-                                    {% endif %}
-                                >
-
-                                <span>M</span>
-
-                            </label>
-
-
-                            <input
-                                type="number"
-
-                                name="stock_M"
-
-                                min="0"
-
-                                value="{% if existing_sizes.M %}{{ existing_sizes.M.stock }}{% else %}0{% endif %}"
-
-                                class="size-stock-input"
-
-                                data-stock="M"
-
-                                placeholder="Stock"
-
-                                {% if not existing_sizes.M %}
-                                    disabled
-                                {% endif %}
-                            >
-
-                        </div>
-
-
-
-                        <!-- =================================================
-                             L
-                        ================================================== -->
-
-                        <div class="size-stock-row">
-
-                            <label class="size-checkbox">
-
-                                <input
-                                    type="checkbox"
-                                    name="size_L"
-                                    value="L"
-                                    class="size-toggle"
-
-                                    data-size="L"
-
-                                    {% if existing_sizes.L %}
-                                        checked
-                                    {% endif %}
-                                >
-
-                                <span>L</span>
-
-                            </label>
-
-
-                            <input
-                                type="number"
-
-                                name="stock_L"
-
-                                min="0"
-
-                                value="{% if existing_sizes.L %}{{ existing_sizes.L.stock }}{% else %}0{% endif %}"
-
-                                class="size-stock-input"
-
-                                data-stock="L"
-
-                                placeholder="Stock"
-
-                                {% if not existing_sizes.L %}
-                                    disabled
-                                {% endif %}
-                            >
-
-                        </div>
-
-
-
-                        <!-- =================================================
-                             XL
-                        ================================================== -->
-
-                        <div class="size-stock-row">
-
-                            <label class="size-checkbox">
-
-                                <input
-                                    type="checkbox"
-                                    name="size_XL"
-                                    value="XL"
-                                    class="size-toggle"
-
-                                    data-size="XL"
-
-                                    {% if existing_sizes.XL %}
-                                        checked
-                                    {% endif %}
-                                >
-
-                                <span>XL</span>
-
-                            </label>
-
-
-                            <input
-                                type="number"
-
-                                name="stock_XL"
-
-                                min="0"
-
-                                value="{% if existing_sizes.XL %}{{ existing_sizes.XL.stock }}{% else %}0{% endif %}"
-
-                                class="size-stock-input"
-
-                                data-stock="XL"
-
-                                placeholder="Stock"
-
-                                {% if not existing_sizes.XL %}
-                                    disabled
-                                {% endif %}
-                            >
-
-                        </div>
-
-
-
-                        <!-- =================================================
-                             XXL
-                        ================================================== -->
-
-                        <div class="size-stock-row">
-
-                            <label class="size-checkbox">
-
-                                <input
-                                    type="checkbox"
-                                    name="size_XXL"
-                                    value="XXL"
-                                    class="size-toggle"
-
-                                    data-size="XXL"
-
-                                    {% if existing_sizes.XXL %}
-                                        checked
-                                    {% endif %}
-                                >
-
-                                <span>XXL</span>
-
-                            </label>
-
-
-                            <input
-                                type="number"
-
-                                name="stock_XXL"
-
-                                min="0"
-
-                                value="{% if existing_sizes.XXL %}{{ existing_sizes.XXL.stock }}{% else %}0{% endif %}"
-
-                                class="size-stock-input"
-
-                                data-stock="XXL"
-
-                                placeholder="Stock"
-
-                                {% if not existing_sizes.XXL %}
-                                    disabled
-                                {% endif %}
-                            >
-
-                        </div>
-
-                    </div>
-
-
-
-                    <!-- Total Stock -->
+                    <div class="size-inventory-grid" id="sizeInventoryGrid"></div>
 
                     <div class="total-stock-display">
-
                         Total Stock:
-
-                        <strong id="totalStock">
-                            {{ product.stock }}
-                        </strong>
-
+                        <strong id="totalStock">{{ product.stock }}</strong>
                     </div>
 
                 </div>
@@ -1268,6 +1020,9 @@
 
 {% block js %}
 <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+
+{{ category_sizes|json_script:"categorySizesData" }}
+{{ existing_size_stock|json_script:"existingSizeStockData" }}
 
 <script src="{% static 'admin_panel/js/edit_product.js' %}"></script>
 

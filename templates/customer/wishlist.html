@@ -2,11 +2,9 @@
 {% extends 'customer/master/base.html' %}
 {% load static %}
 
-
 {% block title %}
     Wishlist | SAFALOOM
 {% endblock %}
-
 
 {% block extra_css %}
 
@@ -18,36 +16,41 @@
 {% endblock %}
 
 {% block content %}
+
 <!-- =====================================================
-     HEADER - it's css in customer base.css
+     HEADER
 ====================================================== -->
+
 <div class="all-pages-header">
+
     <span class="all-pages-eyebrow">
         SAFALOOM COLLECTION
     </span>
+
     <h1>
         YOUR FAVOURITES
     </h1>
+
     <p>
         Pieces you've chosen to keep close.
     </p>
+
 </div>
 
 <section class="nafi-wishlist-page">
 
     {% if wishlist_items %}
+
         <!-- =================================================
              WISHLIST GRID
         ================================================== -->
 
         <div class="wishlist-grid">
 
-
             {% for item in wishlist_items %}
 
-
                 <!-- =================================================
-                     PRODUCT SIZE DATA
+                     PRODUCT DATA
                 ================================================== -->
 
                 <div
@@ -55,6 +58,8 @@
                     id="wishlist-product-{{ item.product.id }}"
                     data-product-id="{{ item.product.id }}"
                     data-add-url="{% url 'add_to_cart' item.product.id %}"
+                    data-has-sizes="{{ item.product.category.has_sizes|yesno:'true,false' }}"
+                    data-stock="{{ item.product.stock }}"
                 >
 
                     {% for product_size in item.product.sizes.all %}
@@ -108,22 +113,15 @@
 
                     </a>
 
-
-
                     <!-- PRODUCT INFORMATION -->
 
                     <div class="wishlist-info">
 
-
                         <!-- CATEGORY -->
 
                         <span class="wishlist-category">
-
                             {{ item.product.category.name }}
-
                         </span>
-
-
 
                         <!-- PRODUCT NAME -->
 
@@ -132,9 +130,7 @@
                             <a
                                 href="{% url 'product_detail_page' item.product.slug %}"
                             >
-
                                 {{ item.product.name }}
-
                             </a>
 
                         </h2>
@@ -146,30 +142,22 @@
                             {% if item.product.discount_price %}
 
                                 <span class="wishlist-current-price">
-
                                     ৳ {{ item.product.discount_price }}
-
                                 </span>
 
                                 <span class="wishlist-old-price">
-
                                     ৳ {{ item.product.price }}
-
                                 </span>
 
                             {% else %}
 
                                 <span class="wishlist-current-price">
-
                                     ৳ {{ item.product.price }}
-
                                 </span>
 
                             {% endif %}
 
                         </div>
-
-
 
                         <!-- =================================================
                              ACTIONS
@@ -177,43 +165,44 @@
 
                         <div class="wishlist-actions">
 
-
                             <!-- VIEW PRODUCT -->
 
                             <a
                                 href="{% url 'product_detail_page' item.product.slug %}"
                                 class="wishlist-view-btn"
                             >
-
                                 DETAILS
-
                             </a>
-
-
 
                             <!-- =================================================
                                  ADD TO CART
                             ================================================== -->
 
-                            {% with available_size=item.product.sizes.all %}
+                            {% if item.product.category.has_sizes %}
 
-                                {% if available_size %}
+                                {% if item.product.sizes.all %}
 
                                     <button
                                         type="button"
                                         class="wishlist-cart-btn"
                                         onclick="openWishlistCartModal({{ item.product.id }})"
                                     >
-
                                         ADD TO BAG
-
                                     </button>
 
                                 {% endif %}
 
-                            {% endwith %}
+                            {% elif item.product.stock > 0 %}
 
+                                <button
+                                    type="button"
+                                    class="wishlist-cart-btn"
+                                    onclick="openWishlistCartModal({{ item.product.id }})"
+                                >
+                                    ADD TO BAG
+                                </button>
 
+                            {% endif %}
 
                             <!-- REMOVE FROM WISHLIST -->
 
@@ -230,26 +219,18 @@
                                     class="wishlist-remove-btn"
                                     aria-label="Remove from wishlist"
                                 >
-
                                     <i class="bi bi-heart-fill"></i>
-
                                 </button>
 
                             </form>
 
-
                         </div>
-
 
                     </div>
 
-
                 </article>
 
-
             {% endfor %}
-
-
 
             <!-- =====================================================
                  WISHLIST ADD TO CART MODAL
@@ -267,12 +248,9 @@
                     onclick="closeWishlistCartModal()"
                 ></div>
 
-
-
                 <!-- MODAL BOX -->
 
                 <div class="wishlist-cart-box">
-
 
                     <!-- CLOSE -->
 
@@ -282,28 +260,18 @@
                         onclick="closeWishlistCartModal()"
                         aria-label="Close"
                     >
-
                         <i class="bi bi-x-lg"></i>
-
                     </button>
-
-
 
                     <!-- HEADER -->
 
                     <span class="wishlist-modal-eyebrow">
-
                         SELECT OPTIONS
-
                     </span>
 
                     <h3>
-
                         ADD TO CART
-
                     </h3>
-
-
 
                     <!-- =================================================
                          ADD TO CART FORM
@@ -316,12 +284,7 @@
 
                         {% csrf_token %}
 
-
-
-                        <!-- =================================================
-                             IMPORTANT:
-                             THIS VALUE IS SENT TO add_to_cart()
-                        ================================================== -->
+                        <!-- SIZE ID -->
 
                         <input
                             type="hidden"
@@ -330,53 +293,41 @@
                             value=""
                         >
 
+                        <!-- SIZE FIELD -->
 
-
-                        <!-- SIZE -->
-
-                        <div class="wishlist-modal-field">
+                        <div
+                            class="wishlist-modal-field"
+                            id="wishlistSizeField"
+                        >
 
                             <label>
-
                                 SIZE
-
                             </label>
-
 
                             <div
                                 class="wishlist-modal-sizes"
                                 id="wishlistModalSizes"
                             >
-
                             </div>
 
                         </div>
-
-
 
                         <!-- QUANTITY -->
 
                         <div class="wishlist-modal-field">
 
                             <label>
-
                                 QUANTITY
-
                             </label>
 
-
                             <div class="wishlist-modal-quantity">
-
 
                                 <button
                                     type="button"
                                     onclick="changeWishlistQuantity(-1)"
                                 >
-
                                     −
-
                                 </button>
-
 
                                 <input
                                     type="number"
@@ -384,24 +335,19 @@
                                     id="wishlistQuantity"
                                     value="1"
                                     min="1"
+                                    required
                                 >
-
 
                                 <button
                                     type="button"
                                     onclick="changeWishlistQuantity(1)"
                                 >
-
                                     +
-
                                 </button>
-
 
                             </div>
 
                         </div>
-
-
 
                         <!-- SUBMIT -->
 
@@ -409,83 +355,56 @@
                             type="submit"
                             class="wishlist-modal-add-btn"
                         >
-
                             ADD TO CART
-
                         </button>
 
-
                     </form>
-
 
                 </div>
 
             </div>
 
-
         </div>
-
-
 
     {% else %}
 
-
-        <!-- =================================================
+        <!-- =====================================================
              EMPTY WISHLIST
-        ================================================== -->
+        ====================================================== -->
 
         <div class="wishlist-empty">
 
-
             <div class="wishlist-empty-icon">
-
                 <i class="bi bi-heart"></i>
-
             </div>
 
-
             <h2>
-
                 YOUR WISHLIST IS EMPTY
-
             </h2>
 
-
             <p>
-
                 Save pieces you love and find them here later.
-
             </p>
-
 
             <a
                 href="{% url 'home_page' %}"
                 class="wishlist-shop-btn"
             >
-
                 EXPLORE COLLECTION
-
                 <i class="bi bi-arrow-right"></i>
-
             </a>
-
 
         </div>
 
-
     {% endif %}
-
 
 </section>
 
 {% endblock %}
 
-
-
 {% block extra_js %}
 
 <script>
-
 
 /* =========================================================
    GLOBAL VARIABLES
@@ -495,7 +414,7 @@ let wishlistSelectedSize = null;
 
 let wishlistSelectedStock = 1;
 
-
+let wishlistHasSizes = true;
 
 /* =========================================================
    OPEN WISHLIST CART MODAL
@@ -503,11 +422,9 @@ let wishlistSelectedStock = 1;
 
 function openWishlistCartModal(productId) {
 
-
     const productData = document.getElementById(
         "wishlist-product-" + productId
     );
-
 
     if (!productData) {
 
@@ -520,33 +437,29 @@ function openWishlistCartModal(productId) {
 
     }
 
-
-
     const modal = document.getElementById(
         "wishlistCartModal"
     );
-
 
     const form = document.getElementById(
         "wishlistCartForm"
     );
 
-
     const sizeContainer = document.getElementById(
         "wishlistModalSizes"
     );
 
+    const sizeField = document.getElementById(
+        "wishlistSizeField"
+    );
 
     const quantityInput = document.getElementById(
         "wishlistQuantity"
     );
 
-
     const selectedSizeInput = document.getElementById(
         "wishlistSelectedSize"
     );
-
-
 
     /* =====================================================
        SET ADD TO CART URL
@@ -554,7 +467,15 @@ function openWishlistCartModal(productId) {
 
     form.action = productData.dataset.addUrl;
 
+    /* =====================================================
+       GET PRODUCT INFORMATION
+    ===================================================== */
 
+    wishlistHasSizes =
+        productData.dataset.hasSizes === "true";
+
+    const productStock =
+        parseInt(productData.dataset.stock, 10) || 0;
 
     /* =====================================================
        RESET
@@ -572,164 +493,135 @@ function openWishlistCartModal(productId) {
 
     quantityInput.removeAttribute("max");
 
-
-
     /* =====================================================
-       GET AVAILABLE SIZES
+       NO-SIZE PRODUCT
     ===================================================== */
 
-    const sizes = productData.querySelectorAll(
-        ".wishlist-size-data"
-    );
+    if (!wishlistHasSizes) {
 
+        sizeField.style.display = "none";
 
+        wishlistSelectedStock = productStock;
 
-    /* =====================================================
-       NO AVAILABLE SIZE
-    ===================================================== */
+        quantityInput.max = productStock;
 
-    if (sizes.length === 0) {
+        if (productStock <= 0) {
 
-        sizeContainer.innerHTML =
-            '<span class="wishlist-no-size-message">' +
-            'Currently unavailable' +
-            '</span>';
+            alert(
+                "This product is currently out of stock."
+            );
 
-        modal.classList.add("active");
+            return;
 
-        document.body.classList.add(
-            "wishlist-modal-open"
-        );
-
-        return;
+        }
 
     }
 
-
-
     /* =====================================================
-       CREATE SIZE BUTTONS
+       SIZE-BASED PRODUCT
     ===================================================== */
 
-    sizes.forEach(function (sizeData) {
+    else {
 
+        sizeField.style.display = "";
 
-        const button =
-            document.createElement("button");
+        const sizes = productData.querySelectorAll(
+            ".wishlist-size-data"
+        );
 
+        /* NO AVAILABLE SIZE */
 
-        button.type = "button";
+        if (sizes.length === 0) {
 
+            sizeContainer.innerHTML =
+                '<span class="wishlist-no-size-message">' +
+                'Currently unavailable' +
+                '</span>';
 
-        button.className =
-            "wishlist-modal-size-btn";
+            wishlistSelectedStock = 0;
 
+        }
 
-        button.textContent =
-            sizeData.dataset.size;
+        /* CREATE SIZE BUTTONS */
 
+        sizes.forEach(function (sizeData) {
 
-        button.dataset.sizeId =
-            sizeData.dataset.sizeId;
+            const button =
+                document.createElement("button");
 
+            button.type = "button";
 
-        button.dataset.stock =
-            sizeData.dataset.stock;
+            button.className =
+                "wishlist-modal-size-btn";
 
+            button.textContent =
+                sizeData.dataset.size;
 
+            button.dataset.sizeId =
+                sizeData.dataset.sizeId;
 
-        /* =================================================
-           SIZE CLICK
-        ================================================= */
+            button.dataset.stock =
+                sizeData.dataset.stock;
 
-        button.addEventListener(
-            "click",
-            function () {
+            /* SIZE CLICK */
 
+            button.addEventListener(
+                "click",
+                function () {
 
-                /* Remove previous selection */
-
-                document
-                    .querySelectorAll(
-                        ".wishlist-modal-size-btn"
-                    )
-                    .forEach(
-                        function (btn) {
+                    document
+                        .querySelectorAll(
+                            ".wishlist-modal-size-btn"
+                        )
+                        .forEach(function (btn) {
 
                             btn.classList.remove(
                                 "selected"
                             );
 
-                        }
+                        });
+
+                    button.classList.add(
+                        "selected"
                     );
 
+                    /* SELECTED SIZE */
 
+                    wishlistSelectedSize =
+                        button.dataset.sizeId;
 
-                /* Add selected state */
+                    selectedSizeInput.value =
+                        wishlistSelectedSize;
 
-                button.classList.add(
-                    "selected"
-                );
+                    /* SELECTED STOCK */
 
+                    wishlistSelectedStock =
+                        parseInt(
+                            button.dataset.stock,
+                            10
+                        ) || 0;
 
+                    /* QUANTITY LIMIT */
 
-                /* Store selected size */
+                    quantityInput.max =
+                        wishlistSelectedStock;
 
-                wishlistSelectedSize =
-                    button.dataset.sizeId;
+                    quantityInput.value = 1;
 
+                }
+            );
 
+            sizeContainer.appendChild(button);
 
-                /* IMPORTANT:
-                   Send size_id to Django */
+        });
 
-                selectedSizeInput.value =
-                    wishlistSelectedSize;
-
-
-
-                /* Store stock */
-
-                wishlistSelectedStock =
-                    parseInt(
-                        button.dataset.stock,
-                        10
-                    ) || 1;
-
-
-
-                /* Set quantity limit */
-
-                quantityInput.max =
-                    wishlistSelectedStock;
-
-
-
-                /* Reset quantity */
-
-                quantityInput.value = 1;
-
-            }
-        );
-
-
-
-        sizeContainer.appendChild(
-            button
-        );
-
-    });
-
-
+    }
 
     /* =====================================================
        OPEN MODAL
     ===================================================== */
 
-    modal.classList.add(
-        "active"
-    );
-
+    modal.classList.add("active");
 
     document.body.classList.add(
         "wishlist-modal-open"
@@ -737,34 +629,23 @@ function openWishlistCartModal(productId) {
 
 }
 
-
-
 /* =========================================================
    CLOSE MODAL
 ========================================================= */
 
 function closeWishlistCartModal() {
 
-
-    const modal =
-        document.getElementById(
-            "wishlistCartModal"
-        );
-
-
-    modal.classList.remove(
-        "active"
+    const modal = document.getElementById(
+        "wishlistCartModal"
     );
 
+    modal.classList.remove("active");
 
     document.body.classList.remove(
         "wishlist-modal-open"
     );
 
-
 }
-
-
 
 /* =========================================================
    QUANTITY CONTROL
@@ -772,22 +653,16 @@ function closeWishlistCartModal() {
 
 function changeWishlistQuantity(change) {
 
-
-    const input =
-        document.getElementById(
-            "wishlistQuantity"
-        );
-
+    const input = document.getElementById(
+        "wishlistQuantity"
+    );
 
     let quantity =
         parseInt(input.value, 10) || 1;
 
-
     quantity += change;
 
-
-
-    /* Minimum */
+    /* MINIMUM */
 
     if (quantity < 1) {
 
@@ -795,28 +670,20 @@ function changeWishlistQuantity(change) {
 
     }
 
-
-
-    /* Maximum */
+    /* MAXIMUM */
 
     if (
-        wishlistSelectedStock &&
+        wishlistSelectedStock > 0 &&
         quantity > wishlistSelectedStock
     ) {
 
-        quantity =
-            wishlistSelectedStock;
+        quantity = wishlistSelectedStock;
 
     }
 
-
-
-    input.value =
-        quantity;
+    input.value = quantity;
 
 }
-
-
 
 /* =========================================================
    FORM VALIDATION
@@ -826,60 +693,47 @@ document.addEventListener(
     "DOMContentLoaded",
     function () {
 
-
-        const form =
-            document.getElementById(
-                "wishlistCartForm"
-            );
-
+        const form = document.getElementById(
+            "wishlistCartForm"
+        );
 
         if (!form) {
-
             return;
-
         }
-
-
 
         form.addEventListener(
             "submit",
             function (event) {
-
 
                 const selectedSizeInput =
                     document.getElementById(
                         "wishlistSelectedSize"
                     );
 
-
                 const quantityInput =
                     document.getElementById(
                         "wishlistQuantity"
                     );
 
-
-
                 /* =========================================
-                   SIZE REQUIRED
+                   SIZE VALIDATION
                 ========================================== */
 
-                if (
-                    !selectedSizeInput.value
-                ) {
+                if (wishlistHasSizes) {
 
-                    event.preventDefault();
+                    if (!selectedSizeInput.value) {
 
+                        event.preventDefault();
 
-                    alert(
-                        "Please select a size."
-                    );
+                        alert(
+                            "Please select a size."
+                        );
 
+                        return;
 
-                    return;
+                    }
 
                 }
-
-
 
                 /* =========================================
                    QUANTITY VALIDATION
@@ -889,37 +743,50 @@ document.addEventListener(
                     parseInt(
                         quantityInput.value,
                         10
-                    ) || 1;
+                    );
 
+                if (
+                    !Number.isInteger(quantity) ||
+                    quantity < 1
+                ) {
 
+                    event.preventDefault();
 
-                if (quantity < 1) {
+                    alert(
+                        "Please enter a valid quantity."
+                    );
 
-                    quantity = 1;
+                    return;
 
                 }
 
-
+                /* =========================================
+                   STOCK VALIDATION
+                ========================================== */
 
                 if (
-                    wishlistSelectedStock &&
                     quantity > wishlistSelectedStock
                 ) {
 
-                    quantity =
+                    event.preventDefault();
+
+                    alert(
+                        "Only " +
+                        wishlistSelectedStock +
+                        " piece(s) are available."
+                    );
+
+                    quantityInput.value =
                         wishlistSelectedStock;
+
+                    return;
 
                 }
 
-
-
-                quantityInput.value =
-                    quantity;
-
+                quantityInput.value = quantity;
 
             }
         );
-
 
     }
 );

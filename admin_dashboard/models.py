@@ -47,6 +47,11 @@ class Category(models.Model):
         null=True
     )
 
+    has_sizes = models.BooleanField(
+        default=False,
+        help_text="Enable this if products in this category require sizes."
+    )
+
     image = models.ImageField(
         upload_to='categories/',
         blank=True,
@@ -77,7 +82,34 @@ class Category(models.Model):
         return f'{self.name}'
 
 
+class CategorySize(models.Model):
 
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.CASCADE,
+        related_name="available_sizes"
+    )
+
+    name = models.CharField(
+        max_length=30
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    class Meta:
+        ordering = ["id"]
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=["category", "name"],
+                name="unique_category_size"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.category.name} - {self.name}"
 
 class ProductsModel(models.Model):
 
@@ -223,8 +255,7 @@ class ProductSize(models.Model):
     )
 
     size = models.CharField(
-        max_length=10,
-        choices=SIZE_CHOICES
+        max_length=30
     )
 
     stock = models.PositiveIntegerField(

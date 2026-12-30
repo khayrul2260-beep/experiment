@@ -1715,3 +1715,481 @@ body.inventory-modal-open {
   }
 
 }
+
+
+/* =========================================================
+   INVENTORY PROFESSIONAL STOCK DESIGN
+========================================================= */
+
+/* TABLE STRUCTURE */
+
+.inventory-table {
+  min-width: 1020px;
+  table-layout: fixed;
+}
+
+.inventory-table th:nth-child(1) {
+  width: 27%;
+}
+
+.inventory-table th:nth-child(2) {
+  width: 31%;
+}
+
+.inventory-table th:nth-child(3) {
+  width: 8%;
+}
+
+.inventory-table th:nth-child(4) {
+  width: 13%;
+}
+
+.inventory-table th:nth-child(5) {
+  width: 11%;
+}
+
+.inventory-table th:nth-child(6) {
+  width: 10%;
+}
+
+.inventory-table th {
+  height: 46px;
+  padding: 0 15px;
+  background: #111318;
+  color: #858b98;
+  font-size: 9px;
+  letter-spacing: 0.8px;
+}
+
+.inventory-table td {
+  height: 76px;
+  padding: 12px 15px;
+  border-bottom: 1px solid #20232b;
+  vertical-align: middle;
+}
+
+.inventory-row:hover {
+  background: #141821;
+}
+
+
+/* PRODUCT INFORMATION */
+
+.inventory-product {
+  gap: 12px;
+}
+
+.inventory-product-image {
+  width: 44px;
+  height: 54px;
+  border-radius: 6px;
+  border-color: #292e39;
+  background: #171b24;
+}
+
+.inventory-product-info {
+  gap: 5px;
+}
+
+.inventory-product-name {
+  max-width: 190px;
+  color: #f1f3f7;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.inventory-product-code {
+  color: #858c9a;
+  font-size: 8px;
+}
+
+.inventory-product-category {
+  color: #5e9bdc;
+  font-size: 8px;
+  font-weight: 500;
+}
+
+
+/* STOCK OVERVIEW */
+
+.inventory-stock-cell {
+  white-space: normal !important;
+}
+
+.inventory-stock-overview {
+  width: 100%;
+  min-width: 0;
+}
+
+.inventory-size-stock-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.inventory-size-stock-item {
+  min-width: 48px;
+  height: 39px;
+  padding: 5px 8px;
+
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+
+  border: 1px solid #29313e;
+  border-radius: 5px;
+
+  background: #151b25;
+}
+
+.inventory-size-stock-item .inventory-size-label {
+  color: #8593a6;
+  font-size: 8px;
+  font-weight: 500;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.inventory-size-stock-item strong {
+  color: #e7f2ff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* GENERAL STOCK */
+
+.inventory-general-stock-overview {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.inventory-general-stock-icon {
+  width: 36px;
+  height: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid #293c52;
+  border-radius: 6px;
+
+  background: #142131;
+  color: #66b7ff;
+}
+
+.inventory-general-stock-icon i {
+  font-size: 14px;
+}
+
+.inventory-general-stock-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.inventory-general-stock-info span {
+  color: #8490a0;
+  font-size: 8px;
+}
+
+.inventory-general-stock-info strong {
+  color: #e7f2ff;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.inventory-no-stock-config {
+  color: #858b98;
+  font-size: 9px;
+}
+
+
+/* TOTAL */
+
+.inventory-total {
+  display: inline-flex;
+  min-width: 34px;
+  min-height: 30px;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0 8px;
+
+  border: 1px solid #303b4b;
+  border-radius: 5px;
+
+  background: #182333;
+  color: #8ecbff;
+
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* STATUS */
+
+.inventory-status {
+  min-width: 76px;
+  height: 25px;
+  padding: 0 9px;
+  border-radius: 20px;
+  font-size: 7px;
+  letter-spacing: 0.4px;
+}
+
+.status-in-stock {
+  color: #77d9b0;
+  background: rgba(38, 160, 111, 0.10);
+  border-color: rgba(65, 190, 140, 0.25);
+}
+
+.status-low-stock {
+  color: #e7bd72;
+  background: rgba(205, 150, 48, 0.10);
+  border-color: rgba(205, 150, 48, 0.25);
+}
+
+.status-out-of-stock {
+  color: #ed8585;
+  background: rgba(210, 75, 75, 0.10);
+  border-color: rgba(210, 75, 75, 0.25);
+}
+
+
+/* UPDATED */
+
+.inventory-updated {
+  color: #8992a0;
+  font-size: 8px;
+}
+
+
+/* MANAGE BUTTON */
+
+.inventory-manage-btn {
+  height: 31px;
+  padding: 0 11px;
+
+  border: 1px solid #303b4a;
+  border-radius: 5px;
+
+  background: #172231;
+  color: #9bcfff;
+
+  font-size: 8px;
+  font-weight: 500;
+}
+
+.inventory-manage-btn:hover {
+  background: #20334a;
+  border-color: #426487;
+  color: #ffffff;
+}
+
+
+/* =========================================================
+   MOBILE STOCK OVERVIEW
+========================================================= */
+
+.mobile-inventory-stock-overview {
+  margin-top: 15px;
+  padding: 12px;
+
+  border: 1px solid #262e3b;
+  border-radius: 7px;
+
+  background: #0e131c;
+}
+
+.mobile-stock-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  margin-bottom: 11px;
+}
+
+.mobile-stock-heading > span:first-child {
+  color: #8491a2;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.9px;
+}
+
+.mobile-stock-total-label {
+  color: #8591a0;
+  font-size: 9px;
+}
+
+.mobile-stock-total-label strong {
+  margin-left: 3px;
+  color: #8ecbff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mobile-inventory-size-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
+  gap: 7px;
+}
+
+.mobile-inventory-size-item {
+  min-width: 0;
+  min-height: 48px;
+  padding: 7px 5px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  border: 1px solid #293544;
+  border-radius: 5px;
+
+  background: #151e2b;
+}
+
+.mobile-inventory-size-item span {
+  color: #8798ad;
+  font-size: 8px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.mobile-inventory-size-item strong {
+  color: #e6f3ff;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.mobile-inventory-general-stock {
+  min-height: 48px;
+  padding: 9px 11px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  border: 1px solid #293544;
+  border-radius: 5px;
+
+  background: #151e2b;
+}
+
+.mobile-inventory-general-stock > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: #93a3b6;
+  font-size: 9px;
+}
+
+.mobile-inventory-general-stock i {
+  color: #66b7ff;
+  font-size: 13px;
+}
+
+.mobile-inventory-general-stock > strong {
+  color: #e6f3ff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mobile-stock-empty {
+  grid-column: 1 / -1;
+  color: #858b98;
+  font-size: 9px;
+}
+
+
+/* MOBILE CARD */
+
+.inventory-mobile-card {
+  padding: 13px;
+  border-color: #262c37;
+  border-radius: 8px;
+  background: #11151d;
+}
+
+.mobile-inventory-product-name {
+  color: #f0f2f6;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.mobile-inventory-product-code {
+  color: #858c9a;
+  font-size: 8px;
+}
+
+.mobile-inventory-product-category {
+  color: #5e9bdc;
+  font-size: 8px;
+}
+
+.mobile-inventory-footer {
+  margin-top: 12px;
+  padding-top: 11px;
+  border-color: #252c38;
+}
+
+.mobile-inventory-updated {
+  color: #788392;
+  font-size: 8px;
+}
+
+
+/* TABLE RESPONSIVE */
+
+@media (max-width: 700px) {
+
+  .inventory-table {
+    min-width: 1020px;
+  }
+
+  .inventory-mobile-list {
+    gap: 10px;
+  }
+
+}
+
+@media (max-width: 500px) {
+
+  .mobile-inventory-stock-overview {
+    padding: 10px;
+  }
+
+  .mobile-inventory-size-list {
+    gap: 5px;
+  }
+
+  .mobile-inventory-size-item {
+    min-height: 44px;
+  }
+
+}
+
+
+/* ACCESSIBILITY */
+
+.inventory-manage-btn:focus-visible {
+  outline: 2px solid #5e9bdc;
+  outline-offset: 3px;
+}
