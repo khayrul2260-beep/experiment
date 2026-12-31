@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponseForbidden
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import logout
 from django.contrib.admin.views.decorators import staff_member_required
@@ -24,6 +24,7 @@ from django.contrib.auth.models import Group
 from decimal import Decimal, InvalidOperation
 from sms_service.services import send_order_sms
 from .pagination import paginate_queryset
+from .permissions import can_manage_return_exchange
 
 def dashboard_page(request):
 
@@ -2275,55 +2276,24 @@ def update_payment_status(request, order_number):
 # =========================================================
 
 @require_POST
+@transaction.atomic
 def approve_return_exchange(request, request_id):
+    # Check return/exchange management permission.
+    if not can_manage_return_exchange(request.user):
+        return HttpResponseForbidden(
+            "You do not have permission to manage return/exchange requests."
+        )
 
     return_request = get_object_or_404(
-        OrderReturnExchange.objects.select_related(
+        OrderReturnExchange.objects
+        .select_for_update()
+        .select_related(
             "order",
             "order_item",
             "customer",
         ),
         id=request_id,
     )
-
-    # =====================================================
-    # RETURN / EXCHANGE TIME WINDOW
-    # =====================================================
-
-    if return_request.order.delivered_at is None:
-
-        messages.error(
-            request,
-            "Delivery time is not available for this order."
-        )
-
-        return redirect(
-            "admin_order_details",
-            order_number=return_request.order.order_number
-        )
-
-    order_settings = OrderSettings.get_settings()
-
-    window_hours = (
-        order_settings.return_exchange_window_hours
-    )
-
-    deadline = (
-        return_request.order.delivered_at
-        + timedelta(hours=window_hours)
-    )
-
-    if timezone.now() > deadline:
-
-        messages.error(
-            request,
-            "The return/exchange window has expired."
-        )
-
-        return redirect(
-            "admin_order_details",
-            order_number=return_request.order.order_number
-        )
 
     # =====================================================
     # STATUS VALIDATION
@@ -2366,10 +2336,17 @@ def approve_return_exchange(request, request_id):
 
 
 @require_POST
+@transaction.atomic
 def reject_return_exchange(request, request_id):
-
+    # Check return/exchange management permission.
+    if not can_manage_return_exchange(request.user):
+        return HttpResponseForbidden(
+            "You do not have permission to manage return/exchange requests."
+        )
     return_request = get_object_or_404(
-        OrderReturnExchange.objects.select_related(
+        OrderReturnExchange.objects
+        .select_for_update()
+        .select_related(
             "order",
             "order_item",
             "customer",
@@ -2409,11 +2386,13 @@ def reject_return_exchange(request, request_id):
         order_number=return_request.order.order_number
     )
 
-
-
 @require_POST
 def complete_return_exchange(request, request_id):
-
+    # Check return/exchange management permission.
+    if not can_manage_return_exchange(request.user):
+        return HttpResponseForbidden(
+            "You do not have permission to manage return/exchange requests."
+        )
     return_request = get_object_or_404(
         OrderReturnExchange.objects.select_related(
             "order",
@@ -2514,6 +2493,7 @@ def complete_return_exchange(request, request_id):
             product = (
                 ProductsModel.objects
                 .select_for_update()
+                .select_related("category")
                 .filter(pk=product_id)
                 .first()
             )
@@ -2527,44 +2507,74 @@ def complete_return_exchange(request, request_id):
                     "admin_order_details",
                     order_number=order_number,
                 )
-
-            # Lock the original size inventory.
-            old_size = (
-                ProductSize.objects
-                .select_for_update()
-                .filter(
-                    product=product,
-                    size=order_item.size,
-                )
-                .first()
+            # Determine whether the product uses sizes.
+            has_sizes = (
+                product.category
+                and product.category.has_sizes
             )
 
-            if not old_size:
-                messages.error(
-                    request,
-                    f"Original size {order_item.size} was not found.",
-                )
-                return redirect(
-                    "admin_order_details",
-                    order_number=order_number,
-                )
-
+            old_size = None
             new_size_obj = None
 
-            # Exchange price snapshots.
-            original_unit_price = None
-            replacement_unit_price = None
-            price_difference = None
+            # ---------------------------------------------
+            # VALIDATE ORIGINAL SIZE INVENTORY
+            # ---------------------------------------------
 
-            # Validate replacement size and calculate exchange price.
+            if has_sizes:
+
+                old_size = (
+                    ProductSize.objects
+                    .select_for_update()
+                    .filter(
+                        product=product,
+                        size=order_item.size,
+                    )
+                    .first()
+                )
+
+                if not old_size:
+                    messages.error(
+                        request,
+                        f"Original size {order_item.size} was not found.",
+                    )
+                    return redirect(
+                        "admin_order_details",
+                        order_number=order_number,
+                    )
+
+            # ---------------------------------------------
+            # VALIDATE EXCHANGE
+            # ---------------------------------------------
+
             if return_request.request_type == "Exchange":
+
+                if not has_sizes:
+                    messages.error(
+                        request,
+                        "Size exchange is not available for this product.",
+                    )
+                    return redirect(
+                        "admin_order_details",
+                        order_number=order_number,
+                    )
 
                 new_size = return_request.new_size
 
-                if not new_size or new_size == order_item.size:
+                valid_sizes = set(
+                    product.category.available_sizes.values_list(
+                        "name",
+                        flat=True,
+                    )
+                )
+
+                if (
+                    not new_size
+                    or new_size == order_item.size
+                    or new_size not in valid_sizes
+                ):
                     messages.error(
                         request,
-                        "A different exchange size is required.",
+                        "A valid different exchange size is required.",
                     )
                     return redirect(
                         "admin_order_details",
@@ -2577,6 +2587,7 @@ def complete_return_exchange(request, request_id):
                     .filter(
                         product=product,
                         size=new_size,
+                        is_available=True,
                     )
                     .first()
                 )
@@ -2605,10 +2616,18 @@ def complete_return_exchange(request, request_id):
                         order_number=order_number,
                     )
 
-                # Original price stored in the customer's order.
+            # ---------------------------------------------
+            # EXCHANGE PRICE SNAPSHOTS
+            # ---------------------------------------------
+
+            original_unit_price = None
+            replacement_unit_price = None
+            price_difference = None
+
+            if return_request.request_type == "Exchange":
+
                 original_unit_price = order_item.unit_price
 
-                # Current effective replacement product price.
                 if (
                     product.discount_price is not None
                     and product.discount_price > 0
@@ -2617,27 +2636,37 @@ def complete_return_exchange(request, request_id):
                 else:
                     replacement_unit_price = product.price
 
-                # Positive = extra cost; negative = price reduction.
                 price_difference = (
                     replacement_unit_price - original_unit_price
                 ) * quantity
 
-            # Add returned quantity to stock only if sellable.
+            # ---------------------------------------------
+            # RESTORE RETURNED PRODUCT STOCK
+            # ---------------------------------------------
+
             if returned_item_condition == "sellable":
 
-                old_size.stock += quantity
-                old_size.is_available = old_size.stock > 0
+                if has_sizes:
 
-                old_size.save(
-                    update_fields=[
-                        "stock",
-                        "is_available",
-                        "updated_at",
-                    ]
-                )
+                    old_size.stock += quantity
+                    old_size.is_available = old_size.stock > 0
 
-            # Deduct replacement size stock for an exchange.
-            # This applies even when the returned item is not sellable.
+                    old_size.save(
+                        update_fields=[
+                            "stock",
+                            "is_available",
+                            "updated_at",
+                        ]
+                    )
+
+                else:
+
+                    product.stock += quantity
+
+            # ---------------------------------------------
+            # DEDUCT REPLACEMENT SIZE STOCK
+            # ---------------------------------------------
+
             if new_size_obj is not None:
 
                 new_size_obj.stock -= quantity
@@ -2651,21 +2680,26 @@ def complete_return_exchange(request, request_id):
                     ]
                 )
 
-            # Recalculate total product stock.
-            product.stock = (
-                ProductSize.objects
-                .filter(product=product)
-                .aggregate(total=Sum("stock"))["total"]
-                or 0
-            )
+            # ---------------------------------------------
+            # RECALCULATE SIZE-BASED PRODUCT TOTAL STOCK
+            # ---------------------------------------------
+
+            if has_sizes:
+
+                product.stock = (
+                    ProductSize.objects
+                    .filter(product=product)
+                    .aggregate(total=Sum("stock"))["total"]
+                    or 0
+                )
 
             product.save(
                 update_fields=[
                     "stock",
+                    "status",
                     "updated_at",
                 ]
             )
-
             # Save price snapshots only for exchanges.
             if return_request.request_type == "Exchange":
                 return_request.original_unit_price = original_unit_price
@@ -3105,9 +3139,9 @@ def update_inventory_stock(request):
                 product.stock = total_stock
                 product.save(update_fields=[
                     "stock",
+                    "status",
                     "updated_at"
                 ])
-
                 has_sizes = True
                 general_stock = 0
 
@@ -3142,6 +3176,7 @@ def update_inventory_stock(request):
                 product.stock = total_stock
                 product.save(update_fields=[
                     "stock",
+                    "status",
                     "updated_at"
                 ])
 

@@ -691,7 +691,7 @@ class OrderReturnExchange(models.Model):
         default=1
     )
     new_size = models.CharField(
-        max_length=10,
+        max_length=30,
         blank=True,
         null=True
     )

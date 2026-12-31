@@ -241,13 +241,6 @@ class ProductImage(models.Model):
 
 class ProductSize(models.Model):
 
-    SIZE_CHOICES = [
-        ('M', 'M'),
-        ('L', 'L'),
-        ('XL', 'XL'),
-        ('XXL', 'XXL'),
-    ]
-
     product = models.ForeignKey(
         ProductsModel,
         on_delete=models.CASCADE,

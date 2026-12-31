@@ -3471,6 +3471,7 @@ def checkout_page(request):
                     product.save(
                         update_fields=[
                             "stock",
+                            "status",
                             "updated_at",
                         ]
                     )
@@ -4281,7 +4282,10 @@ def order_details_page(request, order_number):
         return redirect("customer_login")
 
     order = get_object_or_404(
-        Order.objects.prefetch_related("items__product"),
+        Order.objects.prefetch_related(
+            "items__product__sizes",
+            "items__product__category__available_sizes",
+        ),
         order_number=order_number,
         customer=request.user,
     )
@@ -4401,25 +4405,43 @@ def order_details_page(request, order_number):
             and not has_active_request
         )
 
-    # Keep the existing context keys so unrelated template
-    # references do not break.
-    latest_return_exchange_request = (
-        return_exchange_requests[0]
-        if return_exchange_requests
-        else None
-    )
+        # Prepare dynamic exchange sizes for this order item.
+        item.return_exchange_sizes = []
 
-    can_request_return_exchange = deadline_valid
+        product = item.product
+
+        if (
+            product
+            and product.category
+            and product.category.has_sizes
+        ):
+            product_sizes = {
+                size.size: size
+                for size in product.sizes.all()
+            }
+
+            for category_size in product.category.available_sizes.all():
+
+                product_size = product_sizes.get(category_size.name)
+
+                stock = product_size.stock if product_size else 0
+
+                available = (
+                    product_size is not None
+                    and product_size.is_available
+                    and stock > 0
+                )
+
+                item.return_exchange_sizes.append({
+                    "name": category_size.name,
+                    "stock": stock,
+                    "available": available,
+                })
     
     context = {
         "order": order,
         "tracking_steps": tracking_steps,
-        "can_request_return_exchange": (
-            can_request_return_exchange
-        ),
-        "latest_return_exchange_request": (
-            latest_return_exchange_request
-        ),
+
     }
 
     return render(
@@ -4503,9 +4525,27 @@ def request_return_exchange(request, order_number):
 
         # Validate exchange size.
         new_size = request.POST.get("new_size", "").strip()
-        valid_sizes = ("M", "L", "XL", "XXL")
 
         if request_type == "Exchange":
+
+            product = order_item.product
+
+            if (
+                not product
+                or not product.category
+                or not product.category.has_sizes
+            ):
+                return redirect(
+                    "order_details",
+                    order_number=order.order_number,
+                )
+
+            valid_sizes = set(
+                product.category.available_sizes.values_list(
+                    "name",
+                    flat=True
+                )
+            )
 
             if new_size not in valid_sizes:
                 return redirect(
@@ -4552,6 +4592,26 @@ def request_return_exchange(request, order_number):
                 "order_details",
                 order_number=order.order_number,
             )
+
+        # Validate replacement size stock for exchange.
+        if request_type == "Exchange":
+
+            replacement_size = (
+                ProductSize.objects
+                .filter(
+                    product=order_item.product,
+                    size=new_size,
+                    is_available=True,
+                    stock__gte=requested_quantity,
+                )
+                .first()
+            )
+
+            if not replacement_size:
+                return redirect(
+                    "order_details",
+                    order_number=order.order_number,
+                )
 
         # Block another request while one is pending or approved.
         has_active_request = (
@@ -4650,57 +4710,81 @@ def cancel_order(request, order_number):
                 order_number=order.order_number
             )
 
-
         # -------------------------------------------------
-        # RESTORE PRODUCT SIZE STOCK
+        # RESTORE PRODUCT STOCK
         # -------------------------------------------------
-
-        items = order.items.select_related(
-            "product"
-        )
-
+        items = order.items.all()
 
         affected_products = set()
 
-
         for item in items:
 
-            if not item.product:
+            if not item.product_id:
                 continue
 
-
-            product_size = (
-                ProductSize.objects
+            product = (
+                ProductsModel.objects
                 .select_for_update()
-                .filter(
-                    product=item.product,
-                    size=item.size
-                )
+                .select_related("category")
+                .filter(id=item.product_id)
                 .first()
             )
 
-
-            if not product_size:
+            if not product:
                 continue
 
+            # ---------------------------------------------
+            # SIZE-BASED PRODUCT
+            # ---------------------------------------------
 
-            product_size.stock += item.quantity
+            if (
+                product.category
+                and product.category.has_sizes
+            ):
 
-            product_size.save(
-                update_fields=[
-                    "stock",
-                    "updated_at"
-                ]
-            )
+                product_size = (
+                    ProductSize.objects
+                    .select_for_update()
+                    .filter(
+                        product=product,
+                        size=item.size
+                    )
+                    .first()
+                )
 
+                if not product_size:
+                    continue
 
-            affected_products.add(
-                item.product.id
-            )
+                product_size.stock += item.quantity
+                product_size.is_available = product_size.stock > 0
+                product_size.save(
+                    update_fields=[
+                        "stock",
+                        "is_available",
+                        "updated_at"
+                    ]
+                )
 
+                affected_products.add(product.id)
+
+            # ---------------------------------------------
+            # NO-SIZE PRODUCT
+            # ---------------------------------------------
+
+            else:
+
+                product.stock += item.quantity
+
+                product.save(
+                    update_fields=[
+                        "stock",
+                        "status",
+                        "updated_at"
+                    ]
+                )
 
         # -------------------------------------------------
-        # RECALCULATE PRODUCT TOTAL STOCK
+        # RECALCULATE SIZE-BASED PRODUCT TOTAL STOCK
         # -------------------------------------------------
 
         for product_id in affected_products:
@@ -4708,23 +4792,17 @@ def cancel_order(request, order_number):
             product = (
                 ProductsModel.objects
                 .select_for_update()
-                .get(
-                    id=product_id
-                )
+                .get(id=product_id)
             )
-
 
             total_stock = (
                 ProductSize.objects
-                .filter(
-                    product=product
-                )
+                .filter(product=product)
                 .aggregate(
                     total=Sum("stock")
                 )["total"]
                 or 0
             )
-
 
             product.stock = total_stock
 
@@ -4735,7 +4813,6 @@ def cancel_order(request, order_number):
                     "updated_at"
                 ]
             )
-
 
         # -------------------------------------------------
         # CANCEL ORDER

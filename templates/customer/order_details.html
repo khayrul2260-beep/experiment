@@ -874,6 +874,7 @@
                                     <option
                                         value="{{ item.id }}"
                                         data-remaining="{{ item.return_exchange_remaining_quantity }}"
+                                        data-current-size="{{ item.size|default:'' }}"
                                     >
                                         {{ item.product_name }}
                                         — {{ item.size }}
@@ -899,19 +900,15 @@
             data-item-id="{{ item.id }}"
         >
 
-            {% if item.product %}
+            {% for size in item.return_exchange_sizes %}
 
-                {% for size in item.product.sizes.all %}
+                <span
+                    data-size="{{ size.name }}"
+                    data-stock="{{ size.stock }}"
+                    data-available="{% if size.available %}true{% else %}false{% endif %}"
+                ></span>
 
-                    <span
-                        data-size="{{ size.size }}"
-                        data-stock="{{ size.stock }}"
-                        data-available="{% if size.is_available %}true{% else %}false{% endif %}"
-                    ></span>
-
-                {% endfor %}
-
-            {% endif %}
+            {% endfor %}
 
         </div>
 
@@ -1000,22 +997,6 @@
                         >
                             <option value="" selected disabled>
                                 Select new size
-                            </option>
-                        
-                            <option value="M">
-                                M
-                            </option>
-                        
-                            <option value="L">
-                                L
-                            </option>
-                        
-                            <option value="XL">
-                                XL
-                            </option>
-                        
-                            <option value="XXL">
-                                XXL
                             </option>
                         </select>
                     
@@ -1219,123 +1200,84 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function updateExchangeSizes() {
 
-        const selectedItemId =
-            orderItemSelect.value;
+        const selectedItemId = orderItemSelect.value;
 
         const requestedQuantity =
-            parseInt(
-                quantityInput.value,
-                10
-            ) || 1;
+            parseInt(quantityInput.value, 10) || 1;
 
-
-        const sizeOptions =
-            newSizeSelect.querySelectorAll(
-                "option"
-            );
-
-
-        sizeOptions.forEach(function (option) {
-
-            if (!option.value) {
-                return;
-            }
-
-            option.disabled = true;
-
-            option.textContent =
-                option.value;
-
-        });
-
+        // Keep the placeholder option.
+        newSizeSelect.innerHTML = `
+            <option value="" selected disabled>
+                Select new size
+            </option>
+        `;
 
         if (!selectedItemId) {
             return;
         }
 
+        const selectedItemOption =
+            orderItemSelect.selectedOptions[0];
+
+        const currentSize =
+            selectedItemOption
+                ? selectedItemOption.dataset.currentSize || ""
+                : "";
 
         const productData =
             exchangeSizeData.querySelector(
-                '[data-item-id="' +
-                selectedItemId +
-                '"]'
+                '[data-item-id="' + selectedItemId + '"]'
             );
-
 
         if (!productData) {
             return;
         }
 
-
         const availableSizes =
-            productData.querySelectorAll(
-                "[data-size]"
-            );
-
+            productData.querySelectorAll("[data-size]");
 
         availableSizes.forEach(function (sizeData) {
 
-            const size =
-                sizeData.dataset.size;
+            const size = sizeData.dataset.size;
 
             const stock =
-                parseInt(
-                    sizeData.dataset.stock,
-                    10
-                ) || 0;
+                parseInt(sizeData.dataset.stock, 10) || 0;
 
             const available =
                 sizeData.dataset.available === "true";
 
+            const option = document.createElement("option");
 
-            const option =
-                newSizeSelect.querySelector(
-                    'option[value="' +
-                    size +
-                    '"]'
-                );
+            option.value = size;
+            option.textContent = size;
 
-
-            if (!option) {
-                return;
-            }
-
-
-            if (
-                available &&
-                stock >= requestedQuantity
-            ) {
-
-                option.disabled = false;
-
-                option.textContent =
-                    size;
-
-            } else {
+            // Same size cannot be selected for exchange.
+            if (size === currentSize) {
 
                 option.disabled = true;
 
                 option.textContent =
-                    size + " — Unavailable";
+                    size + " (Current Size)";
+
+            } else if (
+                !available ||
+                stock < requestedQuantity
+            ) {
+
+                option.disabled = true;
+
+                option.textContent =
+                    size + " (Unavailable)";
 
             }
 
+            newSizeSelect.appendChild(option);
+
         });
 
-
-        if (
-            newSizeSelect.value &&
-            newSizeSelect.selectedOptions[0] &&
-            newSizeSelect.selectedOptions[0].disabled
-        ) {
-
-            newSizeSelect.value = "";
-
-        }
+        newSizeSelect.value = "";
 
     }
-
-
     exchangeOptions.forEach(function (option) {
 
         option.addEventListener(

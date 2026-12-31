@@ -37,6 +37,7 @@ from .forms import (
 )
 
 
+
 def merge_guest_cart_into_user_cart(request, user):
     """Merge valid guest cart items into the authenticated user's cart."""
 
@@ -48,7 +49,9 @@ def merge_guest_cart_into_user_cart(request, user):
     cart, _ = Cart.objects.get_or_create(user=user)
 
     for data in guest_cart.values():
-        product = ProductsModel.objects.filter(
+        product = ProductsModel.objects.select_related(
+            "category"
+        ).filter(
             id=data.get("product_id"),
             is_available=True,
         ).first()
@@ -56,15 +59,28 @@ def merge_guest_cart_into_user_cart(request, user):
         if product is None:
             continue
 
-        product_size = ProductSize.objects.filter(
-            id=data.get("size_id"),
-            product=product,
-            is_available=True,
-            stock__gt=0,
-        ).first()
+        # SIZE-BASED PRODUCT
+        if product.category.has_sizes:
+            product_size = ProductSize.objects.filter(
+                id=data.get("size_id"),
+                product=product,
+                is_available=True,
+                stock__gt=0,
+            ).first()
 
-        if product_size is None:
-            continue
+            if product_size is None:
+                continue
+
+            selected_size = product_size.size
+            available_stock = product_size.stock
+
+        # NO-SIZE PRODUCT
+        else:
+            if product.stock <= 0:
+                continue
+
+            selected_size = ""
+            available_stock = product.stock
 
         try:
             quantity = int(data.get("quantity", 1))
@@ -74,19 +90,19 @@ def merge_guest_cart_into_user_cart(request, user):
         if quantity <= 0:
             continue
 
-        quantity = min(quantity, product_size.stock)
+        quantity = min(quantity, available_stock)
 
         cart_item, created = CartItem.objects.get_or_create(
             cart=cart,
             product=product,
-            size=product_size.size,
+            size=selected_size,
             defaults={"quantity": quantity},
         )
 
         if not created:
             new_quantity = min(
                 cart_item.quantity + quantity,
-                product_size.stock,
+                available_stock,
             )
 
             if new_quantity != cart_item.quantity:
