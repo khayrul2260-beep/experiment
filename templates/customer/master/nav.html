@@ -199,14 +199,55 @@
 
             <!-- SEARCH -->
 
-            <a
-                href="#"
-                class="nafi-action"
-                title="Search"
-                aria-label="Search"
-            >
-                <i class="bi bi-search"></i>
-            </a>
+
+<!-- LIVE PRODUCT SEARCH -->
+
+<button
+    type="button"
+    class="nafi-action"
+    id="liveSearchToggle"
+    title="Search Products"
+    aria-label="Search Products"
+    aria-expanded="false"
+    aria-controls="liveSearchPanel"
+>
+    <i class="bi bi-search"></i>
+</button>
+
+<div
+    class="live-search-panel"
+    id="liveSearchPanel"
+    data-search-url="{% url 'live_product_search' %}"
+    hidden
+>
+    <form
+        method="GET"
+        action="{% url 'product_search' %}"
+        class="live-search-form"
+    >
+        <i class="bi bi-search"></i>
+
+        <input
+            type="search"
+            name="q"
+            id="liveSearchInput"
+            placeholder="Search products..."
+            maxlength="100"
+            autocomplete="off"
+            aria-label="Search products"
+        >
+
+        <button type="submit">SEARCH</button>
+    </form>
+
+    <div
+        class="live-search-results"
+        id="liveSearchResults"
+        role="listbox"
+        aria-label="Product suggestions"
+    ></div>
+</div>
+
 
 
             <!-- NOTIFICATIONS -->

@@ -1,0 +1,524 @@
+
+{% extends "customer/master/base.html" %}
+{% load static %}
+
+{% block title %}Search Results | SAFALOOM{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'customer/css/new_arrivals.css' %}">
+
+<style>
+    .search-results-page {
+        padding-top: 10px;
+    }
+
+    .search-results-summary {
+        text-align: center;
+        color: #aaa;
+        font-size: 14px;
+        margin: -12px 0 30px;
+    }
+
+    .search-results-summary strong {
+        color: #f5f5f3;
+    }
+
+    .search-results-empty {
+        text-align: center;
+        padding: 65px 20px;
+        color: #aaa;
+    }
+
+    .search-results-empty i {
+        display: block;
+        font-size: 42px;
+        margin-bottom: 18px;
+        color: #777;
+    }
+
+    .search-results-empty h2 {
+        color: #f5f5f3;
+        font-size: 24px;
+        margin-bottom: 12px;
+    }
+
+    .search-results-empty p {
+        font-size: 14px;
+        line-height: 1.7;
+        margin-bottom: 8px;
+    }
+
+    .search-results-empty a {
+        display: inline-block;
+        margin-top: 18px;
+        padding: 11px 25px;
+        background: #f5f5f3;
+        color: #111;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        transition: .2s ease;
+    }
+
+    .search-results-empty a:hover {
+        background: #ddd;
+    }
+
+    @media (max-width: 767px) {
+        .search-results-summary {
+            margin-bottom: 22px;
+            font-size: 13px;
+        }
+
+        .search-results-empty {
+            padding: 45px 15px;
+        }
+
+        .search-results-empty h2 {
+            font-size: 21px;
+        }
+    }
+
+    .product-search-container {
+        width: min(600px, 92%);
+        margin: 0 auto 35px;
+    }
+
+    .product-search-form {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 10px 8px 17px;
+        background: #171717;
+        border: 1px solid #383838;
+        border-radius: 4px;
+    }
+
+    .product-search-form > i {
+        color: #aaa;
+        font-size: 17px;
+    }
+
+    .product-search-form input {
+        flex: 1;
+        min-width: 0;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: #f5f5f3;
+        font-size: 14px;
+    }
+
+    .product-search-form input::placeholder {
+        color: #888;
+    }
+
+    .product-search-form button {
+        border: none;
+        background: #f5f5f3;
+        color: #111;
+        padding: 11px 18px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        cursor: pointer;
+    }
+
+    .product-search-form button:hover {
+        background: #ddd;
+    }
+
+    .search-clear-btn {
+        color: #aaa;
+        text-decoration: none;
+        padding: 5px;
+    }
+
+    .search-clear-btn:hover {
+        color: #fff;
+    }
+
+    @media (max-width: 500px) {
+        .product-search-container {
+            margin-bottom: 25px;
+        }
+
+        .product-search-form {
+            gap: 8px;
+            padding-left: 12px;
+        }
+
+        .product-search-form button {
+            padding: 10px 12px;
+            font-size: 10px;
+        }
+
+        .product-search-form input {
+            font-size: 12px;
+        }
+    }
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- SEARCH RESULTS HEADER -->
+<div class="all-pages-header">
+    <span class="all-pages-eyebrow">
+        SAFALOOM COLLECTION
+    </span>
+
+    <h1>
+        SEARCH RESULTS
+    </h1>
+</div>
+
+
+<section class="nafi-new-arrivals all-products-page search-results-page">
+<!-- SEARCH FORM -->
+<div class="product-search-container">
+    <form method="GET" action="{% url 'product_search' %}" class="product-search-form">
+
+        <i class="bi bi-search"></i>
+
+        <input
+            type="search"
+            name="q"
+            value="{{ query }}"
+            placeholder="Search products, categories, product code..."
+            maxlength="100"
+            aria-label="Search products"
+            required
+        >
+
+        {% if query %}
+            <a href="{% url 'product_search' %}" class="search-clear-btn" aria-label="Clear search">
+                <i class="bi bi-x-lg"></i>
+            </a>
+        {% endif %}
+
+        <button type="submit">
+            SEARCH
+        </button>
+
+    </form>
+</div>
+    {% if query %}
+
+        <div class="search-results-summary">
+            {% if result_count %}
+                Found <strong>{{ result_count }}</strong>
+                product{{ result_count|pluralize }} for
+                "<strong>{{ query }}</strong>"
+            {% else %}
+                No products found for
+                "<strong>{{ query }}</strong>"
+            {% endif %}
+        </div>
+
+    {% endif %}
+
+
+    {% if search_products %}
+
+        <div class="new-arrivals-grid">
+
+            {% for product in search_products %}
+
+                <article class="new-arrival-product">
+
+                    <!-- PRODUCT IMAGE -->
+                    <div class="new-arrival-image-wrapper">
+
+                        <a
+                            href="{% url 'product_detail_page' product.slug %}"
+                            class="product-image-link"
+                        >
+
+                            {% if product.image %}
+                                <img
+                                    src="{{ product.image.url }}"
+                                    alt="{{ product.name }}"
+                                    class="new-arrival-image main-product-image"
+                                    loading="lazy"
+                                >
+                            {% endif %}
+
+                            {% for product_image in product.images.all %}
+                                {% if product_image.image_type == "secondary" %}
+                                    <img
+                                        src="{{ product_image.image.url }}"
+                                        alt="{{ product.name }}"
+                                        class="new-arrival-image secondary-product-image"
+                                        loading="lazy"
+                                    >
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if not product.image %}
+                                <div class="product-no-image">
+                                    <i class="bi bi-image"></i>
+                                </div>
+                            {% endif %}
+
+                            {% if product.is_out_of_stock %}
+                                <div class="out-of-stock-overlay">
+                                    <span>OUT OF STOCK</span>
+                                </div>
+                            {% endif %}
+
+                        </a>
+
+
+                        <!-- ADD TO CART -->
+                        {% if not product.is_out_of_stock %}
+
+                            <form
+                                method="POST"
+                                action="{% url 'add_to_cart' product.id %}"
+                                class="new-arrival-cart-form"
+                            >
+
+                                {% csrf_token %}
+
+                                {% if product.category.has_sizes %}
+                                    <input
+                                        type="hidden"
+                                        name="size_id"
+                                        value="{{ product.first_available_size.id }}"
+                                    >
+                                {% endif %}
+
+                                <input
+                                    type="hidden"
+                                    name="quantity"
+                                    value="1"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="new-arrival-cart-btn"
+                                    aria-label="Add {{ product.name }} to cart"
+                                    title="Add to cart"
+                                >
+                                    <i class="bi bi-cart3"></i>
+                                </button>
+
+                            </form>
+
+                        {% endif %}
+
+
+                        <!-- WISHLIST -->
+                        {% if user.is_authenticated %}
+
+                            <form
+                                method="POST"
+                                action="{% url 'add_to_wishlist' product.id %}"
+                                class="new-arrival-wishlist-form"
+                            >
+
+                                {% csrf_token %}
+
+                                <button
+                                    type="button"
+                                    class="new-arrival-wishlist-btn {% if product.id in wishlist_product_ids %}active{% endif %}"
+                                    data-product-id="{{ product.id }}"
+                                    data-url="{% url 'add_to_wishlist' product.id %}"
+                                    aria-label="Add {{ product.name }} to wishlist"
+                                    title="Add to wishlist"
+                                >
+                                    <i class="bi bi-heart-fill"></i>
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <div class="new-arrival-wishlist-form">
+
+                                <a
+                                    href="{% url 'customer_login' %}"
+                                    class="new-arrival-wishlist-btn"
+                                    aria-label="Login to add {{ product.name }} to wishlist"
+                                    title="Add to wishlist"
+                                >
+                                    <i class="bi bi-heart-fill"></i>
+                                </a>
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- PRODUCT INFORMATION -->
+                    <div class="new-arrival-info">
+
+                        <a
+                            href="{% url 'product_detail_page' product.slug %}"
+                            class="new-arrival-name"
+                        >
+                            {{ product.name }}
+                        </a>
+
+                        {% if product.available_colors %}
+                            <div class="new-arrival-colors">
+                                {{ product.available_colors }}
+                            </div>
+                        {% endif %}
+
+                        <div class="new-arrival-price">
+
+                            {% if product.discount_price %}
+
+                                <span class="product-old-price">
+                                    ৳{{ product.price }}
+                                </span>
+
+                                <span class="product-discount-price">
+                                    ৳{{ product.discount_price }}
+                                </span>
+
+                            {% else %}
+
+                                <span class="product-price">
+                                    ৳{{ product.price }}
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <!-- NO RESULTS -->
+        <div class="search-results-empty">
+
+            <i class="bi bi-search"></i>
+
+            {% if query %}
+
+                <h2>No Products Found</h2>
+
+                <p>
+                    We couldn't find any products matching
+                    "{{ query }}".
+                </p>
+
+                <p>
+                    Try another product name, code or category.
+                </p>
+
+            {% else %}
+
+                <h2>Search for Products</h2>
+
+                <p>
+                    Enter a product name, product code or category
+                    to discover our collection.
+                </p>
+
+            {% endif %}
+
+            <a href="{% url 'all_products_page' %}">
+                EXPLORE PRODUCTS
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+document.addEventListener("click", async function (event) {
+
+    const button = event.target.closest(
+        ".new-arrival-wishlist-btn"
+    );
+
+    if (!button) return;
+
+    const url = button.dataset.url;
+
+    if (!url) return;
+
+    const icon = button.querySelector("i");
+
+    const csrfInput = document.querySelector(
+        "[name=csrfmiddlewaretoken]"
+    );
+
+    if (!csrfInput) return;
+
+    try {
+
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": csrfInput.value,
+                "X-Requested-With": "XMLHttpRequest"
+            }
+        });
+
+        const data = await response.json();
+
+        document
+            .querySelectorAll(".navbar-wishlist-count")
+            .forEach(element => {
+                element.textContent = data.wishlist_count;
+            });
+
+        if (!data.success) return;
+
+        if (data.is_wishlisted) {
+
+            button.classList.add("active");
+
+            if (icon) {
+                icon.classList.remove("bi-heart");
+                icon.classList.add("bi-heart-fill");
+            }
+
+        } else {
+
+            button.classList.remove("active");
+
+            if (icon) {
+                icon.classList.remove("bi-heart-fill");
+                icon.classList.add("bi-heart");
+            }
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Wishlist request failed:",
+            error
+        );
+
+    }
+
+});
+</script>
+
+{% endblock %}

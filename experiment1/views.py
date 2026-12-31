@@ -5,7 +5,7 @@ from django.http import JsonResponse
 from types import SimpleNamespace
 from django.db import transaction
 from django.views.decorators.http import require_POST
-from django.db.models import Sum
+from django.db.models import Q, Sum
 from decimal import Decimal
 from datetime import timedelta
 from django.utils import timezone
@@ -2228,6 +2228,143 @@ def all_products_page(request):
         "customer/all_products.html",
         context
     )
+
+
+# =========================================================
+# PRODUCT SEARCH
+# =========================================================
+
+def product_search_page(request):
+
+    query = request.GET.get("q", "").strip()[:100]
+
+    products = ProductsModel.objects.filter(
+        is_available=True
+    )
+
+    if query:
+        products = products.filter(
+            Q(name__icontains=query) |
+            Q(product_code__icontains=query) |
+            Q(description__icontains=query) |
+            Q(category__name__icontains=query)
+        ).distinct().order_by("-created_at")
+    else:
+        products = ProductsModel.objects.none()
+
+    for product in products:
+
+        if product.category and product.category.has_sizes:
+
+            product.first_available_size = product.sizes.filter(
+                is_available=True,
+                stock__gt=0
+            ).order_by("id").first()
+
+            product.is_out_of_stock = (
+                product.first_available_size is None
+            )
+
+        else:
+
+            product.first_available_size = None
+            product.is_out_of_stock = product.stock <= 0
+    # ==================================================
+    # WISHLIST PRODUCTS
+    # ==================================================
+
+    wishlist_product_ids = set()
+
+    if request.user.is_authenticated:
+        wishlist_product_ids = set(
+            WishlistItem.objects.filter(
+                wishlist__user=request.user,
+                product__in=products
+            ).values_list(
+                "product_id",
+                flat=True
+            )
+        )
+    context = {
+        "query": query,
+        "search_products": products,
+        "result_count": products.count(),
+        "wishlist_product_ids": wishlist_product_ids,
+    }
+
+    return render(
+        request,
+        "customer/search_results.html",
+        context
+    )
+
+
+# =========================================================
+# LIVE PRODUCT SEARCH API
+# =========================================================
+
+def live_product_search(request):
+
+    query = request.GET.get("q", "").strip()[:100]
+
+    if len(query) < 2:
+        return JsonResponse({
+            "results": []
+        })
+
+    products = ProductsModel.objects.filter(
+        is_available=True
+    ).filter(
+        Q(name__icontains=query) |
+        Q(product_code__icontains=query) |
+        Q(description__icontains=query) |
+        Q(category__name__icontains=query)
+    ).select_related(
+        "category"
+    ).order_by(
+        "-created_at"
+    ).distinct()[:8]
+
+    results = []
+
+    for product in products:
+
+        # STOCK STATUS
+        if product.category and product.category.has_sizes:
+
+            is_out_of_stock = not product.sizes.filter(
+                is_available=True,
+                stock__gt=0
+            ).exists()
+
+        else:
+            is_out_of_stock = product.stock <= 0
+
+        # PRODUCT IMAGE
+        image_url = ""
+
+        if product.image:
+            image_url = product.image.url
+
+        # PRODUCT PRICE
+        display_price = (
+            product.discount_price
+            if product.discount_price
+            else product.price
+        )
+
+        results.append({
+            "name": product.name,
+            "product_code": product.product_code,
+            "image": image_url,
+            "price": str(display_price),
+            "url": f"/product/{product.slug}/",
+            "is_out_of_stock": is_out_of_stock,
+        })
+
+    return JsonResponse({
+        "results": results
+    })
 
 # =========================================================
 # APPLY COUPON

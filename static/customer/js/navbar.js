@@ -515,7 +515,259 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
     );
-
+    
+    
+    /* =====================================================
+       SAFALOOM LIVE PRODUCT SEARCH
+    ===================================================== */
+    
+    const searchToggle = document.getElementById("liveSearchToggle");
+    const searchPanel = document.getElementById("liveSearchPanel");
+    const searchInput = document.getElementById("liveSearchInput");
+    const searchResults = document.getElementById("liveSearchResults");
+    
+    if (searchToggle && searchPanel && searchInput && searchResults) {
+    
+        const searchUrl = searchPanel.dataset.searchUrl;
+    
+        let searchTimer = null;
+        let activeController = null;
+    
+        function openSearch() {
+        
+            searchPanel.hidden = false;
+            searchToggle.setAttribute("aria-expanded", "true");
+        
+            searchInput.focus();
+        
+        }
+    
+        function closeSearch() {
+        
+            searchPanel.hidden = true;
+            searchToggle.setAttribute("aria-expanded", "false");
+        
+            searchResults.replaceChildren();
+        
+            searchInput.value = "";
+        
+            clearTimeout(searchTimer);
+        
+            if (activeController) {
+                activeController.abort();
+                activeController = null;
+            }
+        
+        }
+    
+        searchToggle.addEventListener("click", function () {
+        
+            if (searchPanel.hidden) {
+                openSearch();
+            } else {
+                closeSearch();
+            }
+        
+        });
+    
+        document.addEventListener("click", function (event) {
+        
+            if (
+                !searchPanel.contains(event.target) &&
+                !searchToggle.contains(event.target)
+            ) {
+                closeSearch();
+            }
+        
+        });
+    
+        function showSearchMessage(message) {
+        
+            searchResults.replaceChildren();
+        
+            const messageElement = document.createElement("div");
+        
+            messageElement.className = "live-search-message";
+            messageElement.textContent = message;
+        
+            searchResults.appendChild(messageElement);
+        
+        }
+    
+        function renderSearchResults(products) {
+        
+            searchResults.replaceChildren();
+        
+            if (!products.length) {
+                showSearchMessage("No products found.");
+                return;
+            }
+        
+            products.forEach(function (product) {
+            
+                const link = document.createElement("a");
+            
+                link.className = "live-search-item";
+                link.href = product.url;
+                link.setAttribute("role", "option");
+            
+                const image = document.createElement("img");
+            
+                image.className = "live-search-image";
+                image.alt = product.name;
+                image.loading = "lazy";
+            
+                if (product.image) {
+                    image.src = product.image;
+                }
+            
+                const details = document.createElement("div");
+                details.className = "live-search-details";
+            
+                const name = document.createElement("div");
+                name.className = "live-search-name";
+                name.textContent = product.name;
+            
+                const code = document.createElement("div");
+                code.className = "live-search-code";
+                code.textContent = product.product_code || "";
+            
+                const price = document.createElement("div");
+                price.className = "live-search-price";
+                price.textContent = "৳" + product.price;
+            
+                details.appendChild(name);
+                details.appendChild(code);
+                details.appendChild(price);
+            
+                link.appendChild(image);
+                link.appendChild(details);
+            
+                if (product.is_out_of_stock) {
+                
+                    const status = document.createElement("span");
+                
+                    status.className = "live-search-stock";
+                    status.textContent = "Out of Stock";
+                
+                    link.appendChild(status);
+                
+                }
+            
+                searchResults.appendChild(link);
+            
+            });
+        
+            const viewAll = document.createElement("button");
+        
+            viewAll.type = "submit";
+            viewAll.className = "live-search-view-all";
+            viewAll.textContent = "VIEW ALL RESULTS";
+        
+            viewAll.addEventListener("click", function () {
+            
+                searchPanel.querySelector("form").requestSubmit();
+            
+            });
+        
+            searchResults.appendChild(viewAll);
+        
+        }
+    
+        async function fetchSearchResults(query) {
+        
+            if (activeController) {
+                activeController.abort();
+            }
+        
+            activeController = new AbortController();
+        
+            showSearchMessage("Searching...");
+        
+            try {
+            
+                const url = new URL(
+                    searchUrl,
+                    window.location.origin
+                );
+            
+                url.searchParams.set("q", query);
+            
+                const response = await fetch(url, {
+                    method: "GET",
+                    credentials: "same-origin",
+                    cache: "no-store",
+                    signal: activeController.signal,
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                });
+            
+                if (!response.ok) {
+                    throw new Error("Search request failed.");
+                }
+            
+                const data = await response.json();
+            
+                if (searchInput.value.trim() !== query) {
+                    return;
+                }
+            
+                renderSearchResults(data.results || []);
+            
+            } catch (error) {
+            
+                if (error.name === "AbortError") {
+                    return;
+                }
+            
+                console.error("SAFALOOM Live Search Error:", error);
+            
+                showSearchMessage("Unable to search. Please try again.");
+            
+            }
+        
+        }
+    
+        searchInput.addEventListener("input", function () {
+        
+            const query = searchInput.value.trim();
+        
+            clearTimeout(searchTimer);
+        
+            if (activeController) {
+                activeController.abort();
+            }
+        
+            if (query.length < 2) {
+            
+                searchResults.replaceChildren();
+            
+                if (query.length === 1) {
+                    showSearchMessage("Type at least 2 characters.");
+                }
+            
+                return;
+            
+            }
+        
+            searchTimer = setTimeout(function () {
+            
+                fetchSearchResults(query);
+            
+            }, 300);
+        
+        });
+    
+        searchInput.addEventListener("keydown", function (event) {
+        
+            if (event.key === "Escape") {
+                closeSearch();
+            }
+        
+        });
+    
+    }
 
     /* =====================================================
        SAFALOOM LIVE NOTIFICATION SYSTEM

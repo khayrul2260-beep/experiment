@@ -39,6 +39,8 @@ urlpatterns = [
     path("wishlist/toggle/<int:product_id>/", add_to_wishlist, name="add_to_wishlist"),
     path("new-arrivals/", new_arrivals_page, name="new_arrivals_page"),
     path("shop/", all_products_page, name="all_products_page"),
+    path("search/", product_search_page, name="product_search"),
+    path("search/live/", live_product_search, name="live_product_search"),
 
     path("notifications/", customer_notifications, name="customer_notifications"),
     path("notifications/<int:recipient_id>/read/", mark_notification_read, name="mark_notification_read"),

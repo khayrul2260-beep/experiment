@@ -1468,3 +1468,282 @@ body.nafi-menu-open {
     }
 
 }
+
+/* =====================================================
+   SAFALOOM LIVE PRODUCT SEARCH
+===================================================== */
+
+.nafi-actions {
+    position: relative;
+}
+
+/* SEARCH PANEL */
+
+.live-search-panel {
+    position: absolute;
+    top: calc(100% + 14px);
+    right: 0;
+    width: 440px;
+    max-width: calc(100vw - 30px);
+
+    background: #ffffff;
+    color: #151515;
+
+    border: 1px solid #e8e8e8;
+    border-radius: 10px;
+
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.16);
+
+    z-index: 9999;
+    overflow: hidden;
+}
+
+.live-search-panel[hidden] {
+    display: none !important;
+}
+
+/* SEARCH FORM */
+
+.live-search-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 14px 16px;
+
+    border-bottom: 1px solid #eeeeee;
+}
+
+.live-search-form > i {
+    color: #777777;
+    font-size: 17px;
+}
+
+.live-search-form input {
+    flex: 1;
+    min-width: 0;
+
+    border: none;
+    outline: none;
+    background: transparent;
+
+    color: #151515;
+    font-size: 14px;
+}
+
+.live-search-form input::placeholder {
+    color: #999999;
+}
+
+.live-search-form button {
+    border: none;
+    background: #111111;
+    color: #ffffff;
+
+    padding: 9px 13px;
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.live-search-form button:hover {
+    background: #333333;
+}
+
+/* SEARCH RESULTS */
+
+.live-search-results {
+    max-height: 380px;
+    overflow-y: auto;
+}
+
+.live-search-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    padding: 12px 15px;
+
+    text-decoration: none;
+    color: #151515;
+
+    border-bottom: 1px solid #f1f1f1;
+
+    transition: background 0.2s ease;
+}
+
+.live-search-item:hover {
+    background: #f7f7f7;
+}
+
+/* PRODUCT IMAGE */
+
+.live-search-image {
+    width: 55px;
+    height: 62px;
+
+    flex-shrink: 0;
+
+    object-fit: cover;
+    background: #f3f3f3;
+
+    border-radius: 4px;
+}
+
+/* PRODUCT DETAILS */
+
+.live-search-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.live-search-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #171717;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.live-search-code {
+    margin-top: 4px;
+
+    font-size: 10px;
+    color: #888888;
+}
+
+.live-search-price {
+    margin-top: 5px;
+
+    font-size: 13px;
+    font-weight: 700;
+    color: #111111;
+}
+
+/* OUT OF STOCK */
+
+.live-search-stock {
+    flex-shrink: 0;
+
+    font-size: 10px;
+    font-weight: 600;
+
+    color: #a33b3b;
+    background: #f9eeee;
+
+    padding: 6px 8px;
+    border-radius: 3px;
+}
+
+/* SEARCH MESSAGE */
+
+.live-search-message {
+    padding: 22px 15px;
+
+    text-align: center;
+
+    font-size: 13px;
+    color: #777777;
+}
+
+/* VIEW ALL */
+
+.live-search-view-all {
+    display: block;
+    width: 100%;
+
+    padding: 15px;
+
+    border: none;
+    background: #111111;
+    color: #ffffff;
+
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.live-search-view-all:hover {
+    background: #333333;
+}
+
+/* MOBILE */
+
+@media (max-width: 575px) {
+
+    .live-search-panel {
+        top: calc(100% + 12px);
+        right: -5px;
+
+        width: calc(100vw - 30px);
+        max-width: calc(100vw - 30px);
+    }
+
+    .live-search-form {
+        padding: 12px;
+        gap: 9px;
+    }
+
+    .live-search-form input {
+        font-size: 13px;
+    }
+
+    .live-search-item {
+        gap: 10px;
+        padding: 10px 12px;
+    }
+
+    .live-search-image {
+        width: 48px;
+        height: 56px;
+    }
+
+    .live-search-name {
+        font-size: 12px;
+    }
+
+    .live-search-stock {
+        font-size: 9px;
+        padding: 5px 6px;
+    }
+
+    .live-search-results {
+        max-height: 330px;
+    }
+}
+
+/* LIVE SEARCH TOGGLE — RESTORE NAVBAR ICON DESIGN */
+
+#liveSearchToggle {
+    appearance: none;
+    -webkit-appearance: none;
+
+    border: none;
+    outline: none;
+    padding: 0;
+    margin: 0;
+
+    background: transparent;
+    font: 14px;
+
+    cursor: pointer;
+    color: var(--nafi-white);
+}
+
+#liveSearchToggle:hover {
+    color: var(--nafi-blue);
+}
+
+#liveSearchToggle:focus-visible {
+    outline: 2px solid var(--nafi-white);
+    outline-offset: 5px;
+}
